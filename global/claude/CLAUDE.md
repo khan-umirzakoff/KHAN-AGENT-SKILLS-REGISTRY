@@ -88,8 +88,12 @@ permission boundaries, release decisions, and the final verification story.
 - Search with the Exa plugin (`web_search_exa`, then `web_fetch_exa` for full pages) first.
 - Backup and quick "what Google shows" check: Serper MCP (`google_search`, `scrape`; raw Google results,
   about 1 s). Use it when Exa fails, runs out of credit, or to cross-check a fresh fact.
-- Deep multi-source research: Gemini through `agy -p "<packet>" --mode plan` in the background; start
-  the packet with "use only built-in search_web and URL reading, never MCP tools".
+- Deep multi-source research: Gemini through
+  `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` in the background (owner,
+  2026-11-30: enough quality, other models cost too many tokens). Search in hybrid mode: the packet
+  asks for built-in `search_web` plus the Exa MCP tools and no other MCP tools, and the run passes
+  `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'`,
+  because print mode silently denies MCP calls otherwise.
 - "Most popular repo for X": `gh search repos --sort stars`; no search engine found the top repo.
 
 ## Autonomy and safety
