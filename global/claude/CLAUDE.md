@@ -30,8 +30,9 @@ permission boundaries, release decisions, and the final verification story.
       reviews go to an `"opus"` Claude critic that gets screenshots of every screen plus the diff.
     - Plugin `codex@openai-codex` (user scope): `/codex:review --base <branch>`,
       `/codex:adversarial-review <focus>`, `/codex:rescue --background` (agent `codex:codex-rescue`).
-    - Direct: `codex exec --sandbox read-only -c model_reasoning_effort=medium "<packet>"`
-      (`high` for security, migrations, money and permissions). Its MCP servers stay on, so a review can
+    - Direct: `codex exec --sandbox read-only -c model_reasoning_effort=high - < <packet file>`
+      (`xhigh` for security, migrations, money and permissions; owner, 2026-11-30). Write packets with
+      a quoted heredoc (`<<'EOF'`): an unquoted one runs any backticks in the text as commands. Its MCP servers stay on, so a review can
       check the live state (e.g. Coolify apps, deployments, logs). The Coolify servers also carry write
       tools, which the sandbox does not limit: the packet says Coolify is for reading only (no deploy,
       restart, env or settings changes).
@@ -42,11 +43,20 @@ permission boundaries, release decisions, and the final verification story.
     - Codex writes code only when asked, only in its own worktree, and its diff is reviewed like any
       other. Keep the plugin's review-gate Stop hook off.
     - A trivial Codex call costs about 12k Codex tokens: batch questions into one packet.
-  - **Claude subagents:** wide code search or log/test digestion (`Explore` or `model: "haiku"`; never
-    for judgements), and parallel independent implementation in separate worktrees (`"opus"`, routine
-    slices included). Pass `model` explicitly on every Agent call. Never `"sonnet"` anywhere (owner,
-    2026-11-09: weak output and token-hungry, so not cheaper in practice). Never `"fable"` for
-    subagents or reviews (too expensive); without Codex, review with `"opus"`.
+  - **Claude models, by task** (owner, 2026-12-01; replaces the 2026-11-09 "never Sonnet" rule). Pass
+    `model` and effort explicitly on every Agent call and session:
+
+    | Model | Tasks | Effort |
+    | --- | --- | --- |
+    | Opus | architecture, money and ledger, security and auth, production migrations, release decisions | xhigh |
+    | Opus | design-heavy slices (identity, monorepo, AI cards), UI and UX, the UI critic | high |
+    | Opus | routine slices that follow an existing pattern (a new tool, CRUD with tests) | medium |
+    | Sonnet | precisely specified mechanical work a gate can verify: file splits, renames, component-by-component migrations, tests for existing behavior, docs and AGENTS.md edits, contract syncs, dependency bumps | high |
+    | Haiku | wide search, log and test-output digestion, inventories; never judgements | low or medium |
+    | Fable | never for subagents or reviews (too expensive) | — |
+
+    Sonnet and Haiku output passes the same gates as any other, and a non-trivial change gets a
+    review from a different model (Codex, or Opus without Codex).
   - **Codex desktop (in ChatGPT.app):** GUI and computer-control tasks.
 - **Reviews:** one per finished change, at the end, against the real diff, when the change is
   non-trivial or risky; not per edit and not as a ritual. The reviewer is a different model from the
