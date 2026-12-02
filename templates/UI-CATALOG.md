@@ -49,6 +49,7 @@ All namespaces below are pre-wired in `templates/components.json`:
 | **Drawers & bottom sheets** | `Base UI Drawer` / `@beui` / `vaul` | Native-feeling swipe/snap sheets *(prefer Base UI Drawer in strict Base UI apps; `vaul` is mature but low-maintenance)* |
 | **OTP / PIN inputs** | `input-otp` or `@beui` OTP Input | Accessible paste, autofill, and keyboard navigation |
 | **Motion engine** | `motion` (+ `npx motion-ai` MCP/kit) | Standard spring & layout transition engine |
+| **Custom complex interactive widgets** *(canvas, timeline, spreadsheet, token input, resizable panes, custom pickers, agent-drivable UI)* | `@ui-sdk/core` + `@ui-sdk/react` (`ui-sdk.dev`, Apache 2.0, beta by `shadcn` / Vercel Labs) | **Mandatory before hand-rolling complex UI logic:** when no ready component above fits, compose from its 50+ accessible behaviors (`createPopup`, `createSelection`, `createReorder`, `createResize`, `createViewport`, `createVirtualizer`) and install its skill on demand (`npx skills add vercel-labs/ui --skill ui-sdk`). Do **not** use for standard buttons/cards/tabs/drawers where HeroUI/shadcn is already stable. |
 | **Mobile (Expo / React Native)** | `beUI` RN (76 Reanimated components), `HeroUI Native` (`@heroui/native-mcp`), `morphicons/react-native` | Matching consumer Apple craft on iOS/Android |
 
 ## 4. Explicitly Rejected (DO NOT INSTALL)

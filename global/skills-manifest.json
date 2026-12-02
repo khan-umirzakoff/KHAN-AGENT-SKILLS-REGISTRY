@@ -97,6 +97,9 @@
     ],
     "personal-memory": [
       "omi"
+    ],
+    "complex-interactive-ui": [
+      "vercel-labs/ui:ui-sdk"
     ]
   },
   "nativePlugins": {
