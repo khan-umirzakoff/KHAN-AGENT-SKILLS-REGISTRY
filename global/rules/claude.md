@@ -1,0 +1,46 @@
+## Claude Code Orchestration & Tools
+
+### Agent orchestration (owner, 2026-10-14, updated 2026-12-01)
+
+The main session (Claude Code on Opus) is the architect, implementer, and final integrator.
+
+- **Token budget is a design constraint.** One strong session implementing is faster and better than a crowd of implementer subagents (multi-agent costs ~4x–15x more tokens). Implement normal slices yourself; delegate only when it clearly pays:
+  - independent second-model review (security, migrations, money, non-trivial diffs);
+  - wide read-only searches whose raw output should stay out of main context;
+  - precisely specified mechanical work verifiable by a gate;
+  - genuinely parallel work in isolated git worktrees.
+- **Claude models by task** (pass `model` and effort explicitly on every Agent call):
+
+  | Model | Tasks | Effort |
+  | --- | --- | --- |
+  | Opus | architecture, money/ledger, security/auth, production migrations, releases | xhigh |
+  | Opus | design-heavy slices, UI/UX craft, visual critic (with screenshots) | high |
+  | Opus | routine slices following an existing pattern | medium |
+  | Sonnet | precisely specified mechanical work verifiable by a gate (splits, renames, migrations, tests, docs, dep bumps) | high |
+  | Haiku | wide search, log/test digestion, inventories; never judgement calls | low or medium |
+  | Fable | never for subagents or reviews (too expensive) | — |
+
+- **Codex delegation (OpenAI, ChatGPT Plus — separate quota):**
+  - Use for independent diff review, security/migration review, adversarial checks, large read-only analysis, tests, and precisely specified mechanical work. Read-only by default.
+  - **Never** use Codex for UI, UX, visual design, or motion (owner, 2026-10-30): send visual reviews to an Opus critic with screenshots + diff.
+  - Plugin `codex@openai-codex`: `/codex:review --base <branch>`, `/codex:adversarial-review <focus>`, `/codex:rescue --background`. Keep the plugin's review-gate Stop hook off.
+  - Direct: `codex exec --sandbox read-only -c model_reasoning_effort=high - < <packet>` (`xhigh` for security, migrations, money, permissions; owner, 2026-11-30). Use quoted heredocs (`<<'EOF'`). If Coolify MCP is enabled in the project profile, state read-only in the packet (no deploy, restart, env, or settings changes).
+  - Model: newest `-sol` default (pass no `-m`); newest `-astra` only when asked or for high-stakes reviews while Plus limits allow (check `~/.codex/models_cache.json`). Batch questions (each call costs ~12k Codex tokens).
+- **Reviews & safety:** one review per finished non-trivial change against the real diff, by a different model where possible. Agent output is not completion evidence — inspect diffs and run checks yourself. Delegated agents never merge production branches, deploy, mutate production data, or handle production secrets.
+
+### Web search
+
+- Built-in `WebSearch` is denied (benchmark 2026-11-22: 1/9 fresh facts; Exa 9/9).
+- Primary: Exa (`web_search_exa`, then `web_fetch_exa` for full pages).
+- Backup & live Google check: `serper` MCP (`google_search`, `scrape`).
+- Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'` (owner, 2026-11-30).
+- Popular GitHub repos: `gh search repos --sort stars`.
+
+### MCP & Code Mode
+
+- Global MCPs stay minimal (Core + `serper` + `serena`). Attach heavy/write servers (`coolify`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
+- `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
+
+### Sync note
+
+- Generated from `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/{core,claude}.md` via `bin/sync.sh`. Edit source files there, not `~/.claude/CLAUDE.md` directly. Keep secrets and private hostnames out.

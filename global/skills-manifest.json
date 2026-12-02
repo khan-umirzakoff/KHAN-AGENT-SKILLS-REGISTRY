@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-02",
+  "globalSkills": [
+    {
+      "name": "modern-web-guidance",
+      "source": "GoogleChrome/modern-web-guidance",
+      "purpose": "Current HTML/CSS/browser APIs before coding frontend"
+    },
+    {
+      "name": "find-skills",
+      "source": "vercel-labs/skills",
+      "purpose": "Discover vetted skills on demand via skills.sh"
+    },
+    {
+      "name": "transitions-dev",
+      "source": "Jakubantalik/transitions.dev",
+      "purpose": "Production CSS micro-transitions & motion tokens"
+    },
+    {
+      "name": "transitions-polish",
+      "source": "Jakubantalik/transitions.dev",
+      "purpose": "Audit & refine transition timing/easing"
+    },
+    {
+      "name": "apple-design",
+      "source": "emilkowalski/skills",
+      "purpose": "Apple WWDC interface & fluid motion principles"
+    },
+    {
+      "name": "emil-design-eng",
+      "source": "emilkowalski/skills",
+      "purpose": "Linear/Vercel design-engineering judgement & motion taste"
+    },
+    {
+      "name": "pick-ui-library",
+      "source": "emilkowalski/skills",
+      "purpose": "Select vetted specialist UI libraries instead of hand-rolling"
+    },
+    {
+      "name": "animate",
+      "source": "emilkowalski/skills",
+      "purpose": "Build spring/ease animations with proper interruption & exit"
+    },
+    {
+      "name": "better-ui",
+      "source": "jakubkrehel/skills",
+      "purpose": "Concentric border radius, optical alignment, soft shadows, icons"
+    },
+    {
+      "name": "better-interface",
+      "source": "jakubkrehel/skills",
+      "purpose": "End-to-end UI polish review across layout, type, color, motion, a11y"
+    },
+    {
+      "name": "interface-review",
+      "source": "jakubkrehel/skills",
+      "purpose": "Diff/PR interface regression review"
+    },
+    {
+      "name": "dogfood",
+      "source": "local",
+      "purpose": "Exploratory QA of web apps with screenshots & evidence"
+    },
+    {
+      "name": "crosstalk",
+      "source": "local:/Users/khan/PROJECTS/agent-crosstalk/skill",
+      "purpose": "Cross-agent messaging on this Mac"
+    },
+    {
+      "name": "note-taking-obsidian",
+      "source": "local",
+      "purpose": "Read/write Obsidian vault notes"
+    },
+    {
+      "name": "pen-design",
+      "source": "local",
+      "purpose": "Design workflows with OpenPencil / Pencil"
+    }
+  ],
+  "stackSkills": {
+    "mobile-expo": [
+      "eas-update-insights",
+      "emilkowalski/skills:animate-expo"
+    ],
+    "cloudflare": [
+      "cloudflare-platform-skills",
+      "cloudflare-computer"
+    ],
+    "godot": [
+      "headless-godot"
+    ],
+    "reverse": [
+      "reverse-engineer-anything",
+      "mobile-app-reconstruction",
+      "app-reconstruction"
+    ],
+    "personal-memory": [
+      "omi"
+    ]
+  },
+  "nativePlugins": {
+    "claude": [
+      "ponytail@ponytail",
+      "codex@openai-codex",
+      "exa@claude-plugins-official",
+      "buzzi-security@buzzi-skills"
+    ],
+    "codex": [
+      "ponytail@ponytail"
+    ]
+  },
+  "coreMcps": [
+    "context7",
+    "exa",
+    "serper",
+    "serena",
+    "shadcn",
+    "heroui-react",
+    "kokonutui",
+    "playwright"
+  ],
+  "profileMcps": {
+    "coolify": ["coolify_uz_write", "coolify_de_write", "coolify_khan_write", "glitchtip"],
+    "mobile": ["mobile-mcp"],
+    "telegram": ["telegram_readonly", "telegram_help"],
+    "design": ["pencil"],
+    "reverse": ["rea"],
+    "cloudflare": ["cloudflare"]
+  }
+}
