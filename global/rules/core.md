@@ -16,8 +16,8 @@ Universal owner principles synced across Claude Code, Codex, and Antigravity on 
 
 ## Workspace bootstrap & MCP profiles (owner, 2026-12-02)
 
-- **New projects:** when scaffolding a web, mobile, backend or Cloudflare repo, run `agent-init . --stack <web|mobile|backend|cloudflare>` (plus `--profile <names>` if needed) to copy `SPEC.md`, `DESIGN.md`, `UI-CATALOG.md`, `components.json`, and `AGENTS.md`.
-- **Existing web or mobile repos without `DESIGN.md` / `UI-CATALOG.md`:** fall back automatically to `~/Projects/AGENT-SKILLS-REGISTRY/templates/{DESIGN.md,UI-CATALOG.md,components.json}` unless the repo's own `AGENTS.md`/`DESIGN.md` defines a different design system.
+- **New projects:** scaffold TypeScript monorepos with `Better-T-Stack` (`bun create better-t-stack@latest`) or multi-language/extended stacks with `Better Fullstack` (`bun create better-fullstack@latest`), then run `agent-init . --stack <web|fullstack|mobile|backend|cloudflare>` (plus `--profile <names>` if needed) to copy `SPEC.md`, `AGENTS.md`, and the matching catalogs.
+- **Existing repos without local catalogs:** fall back automatically to `~/Projects/AGENT-SKILLS-REGISTRY/templates/{DESIGN.md,UI-CATALOG.md,components.json}` for web/mobile UI, `BACKEND-CATALOG.md` for backend/API choices, and `STACK-HUB.md` for on-demand skills & stack builders — unless the repo's own `AGENTS.md`/`DESIGN.md` defines a different system.
 - **Per-project MCP profiles:** local-only profiles (on machines that have them) live at `~/.config/khan-agent-profiles/{coolify,mobile,telegram,design,reverse,cloudflare}.mcp.json`. When a task in a repo needs one of these MCPs and it is not active yet, attach it via `agent-init . --profile <name>` (writes git-excluded `.mcp.json` and `.codex/config.toml`) and note if a session reload is needed.
 
 ## Engineering & verification

@@ -13,7 +13,7 @@ global/
   linux/           # systemd user timer for Ubuntu
   hooks/           # Deterministic shell guards
   skills-manifest.json
-templates/         # Drop-in starters: DESIGN.md, UI-CATALOG.md, components.json, SPEC.md, project-AGENTS.md
+templates/         # Drop-in catalogs & starters: DESIGN.md, UI-CATALOG.md, BACKEND-CATALOG.md, STACK-HUB.md, components.json, SPEC.md, project-AGENTS.md
 stacks/            # Stack playbooks: web-consumer, mobile-expo, backend-api, cloudflare
 profiles/          # Public docs for per-project MCP profiles
 bin/

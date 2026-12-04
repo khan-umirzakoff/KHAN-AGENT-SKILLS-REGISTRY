@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: $0 [target_dir] [--stack web|mobile|backend|cloudflare] [--profile coolify,mobile,telegram,design,reverse,cloudflare] [--force]"
+      echo "Usage: $0 [target_dir] [--stack web|fullstack|mobile|backend|cloudflare] [--profile coolify,mobile,telegram,design,reverse,cloudflare] [--force]"
       exit 0
       ;;
     *)
@@ -61,18 +61,26 @@ if [[ -n "$STACK" ]]; then
       copy_tpl "$ROOT_DIR/templates/UI-CATALOG.md" "$TARGET_DIR/UI-CATALOG.md"
       copy_tpl "$ROOT_DIR/templates/components.json" "$TARGET_DIR/components.json"
       ;;
+    fullstack)
+      copy_tpl "$ROOT_DIR/templates/DESIGN.md" "$TARGET_DIR/DESIGN.md"
+      copy_tpl "$ROOT_DIR/templates/UI-CATALOG.md" "$TARGET_DIR/UI-CATALOG.md"
+      copy_tpl "$ROOT_DIR/templates/BACKEND-CATALOG.md" "$TARGET_DIR/BACKEND-CATALOG.md"
+      copy_tpl "$ROOT_DIR/templates/components.json" "$TARGET_DIR/components.json"
+      ;;
     mobile)
       copy_tpl "$ROOT_DIR/templates/DESIGN.md" "$TARGET_DIR/DESIGN.md"
       copy_tpl "$ROOT_DIR/stacks/mobile-expo.md" "$TARGET_DIR/STACK.md"
       ;;
     backend)
+      copy_tpl "$ROOT_DIR/templates/BACKEND-CATALOG.md" "$TARGET_DIR/BACKEND-CATALOG.md"
       copy_tpl "$ROOT_DIR/stacks/backend-api.md" "$TARGET_DIR/STACK.md"
       ;;
     cloudflare)
+      copy_tpl "$ROOT_DIR/templates/BACKEND-CATALOG.md" "$TARGET_DIR/BACKEND-CATALOG.md"
       copy_tpl "$ROOT_DIR/stacks/cloudflare.md" "$TARGET_DIR/STACK.md"
       ;;
     *)
-      echo "Unknown stack: $STACK (expected web|mobile|backend|cloudflare)" >&2
+      echo "Unknown stack: $STACK (expected web|fullstack|mobile|backend|cloudflare)" >&2
       exit 1
       ;;
   esac
