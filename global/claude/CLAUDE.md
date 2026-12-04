@@ -34,9 +34,9 @@ Universal owner principles synced across Claude Code, Codex, and Antigravity on 
 
 - **Code comments:** only when the code cannot explain *why* — one short plain line, no history essays.
 - **UI copy:** understood at a glance by an ordinary person; few words, zero technical jargon.
-  - Empty states: show nothing, or a short phrase with a muted icon.
-  - Errors: state what failed and what to do next in plain words.
-  - Explanations: cut them; hide truly needed context behind an info icon.
+  - Empty states (first use, no results, filtered out): a muted icon, a short title, one line on why it is empty, and the next action (e.g. «Kirim qo'shish»). Never a blank area; never a paragraph.
+  - Errors: state what failed and what to do next in plain words. Form errors sit under the field that caused them and mark it; toasts are for results of background or server actions.
+  - Explanations: keep them short. Money, deletion consequences, legal consent and risky toggles stay visible; only secondary "why/how" context may move behind an info icon.
 
 ## Show, don't tell (owner, 2026-11-23)
 
