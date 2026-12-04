@@ -9,6 +9,7 @@
   - Loaders: `loading-dev`
   - Shaders: `@paper-design/shaders-react`
   - Charts: `@evilcharts` / Recharts 3
+  - AI Chat / Agent surfaces: `@ai-elements` (Vercel, Apache 2.0)
 - **Custom complex widgets (when no ready component exists):** before writing custom focus/keyboard/drag/pan-zoom/virtualizer logic from scratch (e.g., canvas, timeline, spreadsheet, token input, custom picker), install `@ui-sdk/core` + `@ui-sdk/react` (`ui-sdk.dev`, beta) and add its project skill on demand: `npx skills add vercel-labs/ui --skill ui-sdk`. Style the resulting parts with `DESIGN.md` tokens.
 - **Skills to invoke:** `modern-web-guidance`, `apple-design`, `pick-ui-library`, `better-ui`, `transitions-dev`, `interface-review`, `dogfood`.
-- **QA gate:** Check `390px`, `768px`, `1440px` in Playwright, verify keyboard focus + `Escape`, and run an Opus visual review with screenshots.
+- **QA gate:** Check `390px`, `768px`, `1440px` in Playwright, verify keyboard focus + `Escape`, optionally use `benjitaylor/agentation` for click-to-fix UI feedback, and run an Opus visual review with screenshots.

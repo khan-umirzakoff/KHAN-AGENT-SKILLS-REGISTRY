@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02",
+  "updatedAt": "2026-12-05",
   "globalSkills": [
     {
       "name": "modern-web-guidance",
@@ -100,6 +100,18 @@
     ],
     "complex-interactive-ui": [
       "vercel-labs/ui:ui-sdk"
+    ],
+    "web-nextjs": [
+      "vercel-labs/agent-skills:vercel-react-best-practices",
+      "vercel-labs/agent-skills:web-design-guidelines",
+      "addyosmani/web-quality-skills:web-quality-audit"
+    ],
+    "backend-auth": [
+      "better-auth/skills"
+    ],
+    "security-audit": [
+      "getsentry/skills:skill-scanner",
+      "trailofbits/skills"
     ]
   },
   "nativePlugins": {
