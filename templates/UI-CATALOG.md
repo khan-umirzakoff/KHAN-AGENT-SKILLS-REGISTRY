@@ -23,7 +23,6 @@ All namespaces below are pre-wired in `templates/components.json`:
 | **`@interior`** (`interior.dev`) | 63 frame-tuned micro-interactions (`Hold to Confirm`, `Slider Detents`, `Segmented Control`, `Tooltip Group`, `Like Burst`, `CopyButton`) | MIT |
 | **`@rare-ui`** (`rareui.com`) | Apple frosted-glass & spring pieces (`folder-component`, `fluid-orb`, `emoji-reaction`, `notification-bell`, `step-player`) | Free for personal & commercial products |
 | **`@motion-primitives`** | Subdued product micro-interactions (`morphing-dialog`, `morphing-popover`, `floating-toolbar`, `animated-background`, `text-effect`) | MIT |
-| **`@lucide-animated`** | 469 smooth Motion-animated Lucide icons | MIT |
 | **`@evilcharts`** (`evilcharts.com`) | Animated interactive charts on Recharts / Apache ECharts styled for shadcn | Public source |
 | **`@ui-layouts`** (`ui-layouts.com`) | Curved navbars, animated drawers/tabs, motion numbers, structural landing blocks | MIT |
 | **`@fancy`** (`fancycomponents.dev`) | Playful physics-based creative micro-interactions | MIT |
@@ -36,12 +35,25 @@ All namespaces below are pre-wired in `templates/components.json`:
 - **`@cult-ui`** (MIT) — selective picks only *(note: `family-drawer` uses `vaul`; prefer Base UI Drawer in strict Base UI apps)*
 - **`@smoothui`** — occasional smooth interactive blocks
 
-## 3. Specialist NPM Packages (Never Hand-Roll These!)
+## 3. Icons & Animated Icons (Check ALL Before Falling Back!)
+
+> **Rule:** Keep one stroke family per app (e.g., Lucide OR Hugeicons — never mix stroke styles inside the same nav bar). Animate **navigation, primary buttons, and state toggles**; leave passive/decorative list icons static. **Never** hand-draw dozens of custom SVG icon animations.
+
+| Library | Coverage / Style | Install / Note |
+| :--- | :--- | :--- |
+| **`@animateicons`** (`animateicons.in`, MIT) | **1,500 animated icons** (**999 `lu-*` Lucide** + **501 `hu-*` Hugeicons**) — covers `lu-house`, `lu-landmark`, `lu-handshake`, `lu-hand-coins`, `lu-target`, `lu-piggy-bank`, `hu-bank`, etc. | `bun add @animateicons/react` (includes `useIconHover`) or `npx shadcn add @animateicons/lu-<name>` |
+| **`@lucide-animated`** (`lucide-animated.com`, MIT) | **469 hand-tuned animated Lucide icons** *(watch alias names: Lucide `House` is `home` here!)* | `npx shadcn add @lucide-animated/<name>` |
+| **`@hugeicons-animated`** (`hugeicons-animated.com`) | **227 animated Hugeicons** — soft rounded Apple/Cash App stroke feel | `npx shadcn add @hugeicons-animated/<name>` |
+| **`@heroicons-animated`** (`heroicons-animated.com`, MIT) | **316 animated Heroicons** (React + React Native) | `npx shadcn add @heroicons-animated/<name>` |
+| **`@itshover`** (`itshover.com`, Apache 2.0) | **263 animated UI, brand, tech & crypto logos** (`github`, `discord`, `bitcoin`, etc.) | `npx shadcn add @itshover/<name>` |
+| **`morphicons`** (`morphicons.com`, MIT) | **Universal spring SVG morph** between *any* two icons (Lucide, Tabler, Heroicons, Phosphor — React & RN, ~7 KB gzip) | `bun add morphicons` (`<MorphIcon icon={open ? X : Menu} />`) |
+| **Static base icon families** | `lucide-react` (default shadcn), `@hugeicons/react` (rounded consumer), `@phosphor-icons/react` (6 weights/duotone), `@tabler/icons-react` | Use for passive/decorative icons matching the active animated set |
+
+## 4. Specialist NPM Packages (Never Hand-Roll These!)
 
 | Need | Approved Package | Why |
 | :--- | :--- | :--- |
 | **Animated numbers / balances / prices** | `@number-flow/react` (`NumberFlow`) | Dependency-free, `Intl.NumberFormat`, exact Cash App/Apple digit spin |
-| **Icon-to-icon spring morphing** | `morphicons` | Zero deps (~7 KB gzip), works with Lucide/Tabler/Heroicons on React & React Native |
 | **Physics toasts** | `sileo` (Motion physics) or `sonner` | Proper stacking, swipe dismissal, and timing |
 | **Refined loading indicators** | `loading-dev` (`loading.dev`, React 19+) | 30+ tasteful lightweight loaders (`Arc`, `Morph`, `Orbit`, `Trace`) |
 | **Lightweight GPU backgrounds** | `@paper-design/shaders-react` (Apache 2.0) | Zero-dep canvas `MeshGradient` & `DotOrbit` without Three.js weight |
@@ -52,7 +64,7 @@ All namespaces below are pre-wired in `templates/components.json`:
 | **Custom complex interactive widgets** *(canvas, timeline, spreadsheet, token input, resizable panes, custom pickers, agent-drivable UI)* | `@ui-sdk/core` + `@ui-sdk/react` (`ui-sdk.dev`, Apache 2.0, beta by `shadcn` / Vercel Labs) | **Mandatory before hand-rolling complex UI logic:** when no ready component above fits, compose from its 50+ accessible behaviors (`createPopup`, `createSelection`, `createReorder`, `createResize`, `createViewport`, `createVirtualizer`) and install its skill on demand (`npx skills add vercel-labs/ui --skill ui-sdk`). Do **not** use for standard buttons/cards/tabs/drawers where HeroUI/shadcn is already stable. |
 | **Mobile (Expo / React Native)** | `beUI` RN (76 Reanimated components), `HeroUI Native` (`@heroui/native-mcp`), `morphicons/react-native` | Matching consumer Apple craft on iOS/Android |
 
-## 4. Explicitly Rejected (DO NOT INSTALL)
+## 5. Explicitly Rejected (DO NOT INSTALL)
 
 - `@kibo-ui` — boxy admin-template look
 - `@reui` — rigid enterprise grid look

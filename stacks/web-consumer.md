@@ -4,7 +4,7 @@
 - **Component discovery:** Read `DESIGN.md` and `UI-CATALOG.md`, then query the `shadcn`, `heroui-react`, or `kokonutui` MCP before writing any UI component.
 - **Specialists (never hand-roll):**
   - Numbers: `@number-flow/react`
-  - Icon morphing / motion icons: `morphicons`, `@lucide-animated`
+  - Icon morphing / motion icons: `@animateicons` (1,500 `lu-*`/`hu-*`), `@lucide-animated`, `@hugeicons-animated`, `@heroicons-animated`, `@itshover`, `morphicons`
   - Toasts: `sileo` or `sonner`
   - Loaders: `loading-dev`
   - Shaders: `@paper-design/shaders-react`
