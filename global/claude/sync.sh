@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# LaunchAgent bridge invoked by ~/Library/LaunchAgents/com.khan.global-claude-sync.plist.
+# Timer bridge: launchd on the Mac (~/Library/LaunchAgents/com.khan.global-claude-sync.plist),
+# systemd on Ubuntu (global/linux/agent-registry-sync.timer). Pulls the latest rules, then renders them.
 # Keeps local agent rules in sync cleanly without leaking secrets or failing when offline.
 set -euo pipefail
 
@@ -7,4 +8,7 @@ REAL_SCRIPT="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' 
 SCRIPT_DIR="$(cd "$(dirname "$REAL_SCRIPT")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+# Offline, a local edit or an unpushed commit must not stop the render: skip the pull and say so.
+GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 \
+  git -C "$ROOT_DIR" pull --ff-only --quiet || echo "git pull skipped ($(date '+%Y-%m-%d %H:%M:%S'))"
 exec "$ROOT_DIR/bin/sync.sh"

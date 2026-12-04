@@ -30,16 +30,16 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 ### Web search
 
-- Built-in `WebSearch` is denied (benchmark 2026-11-22: 1/9 fresh facts; Exa 9/9).
+- Prefer Exa over built-in `WebSearch` (benchmark 2026-11-22: WebSearch 1/9 fresh facts, Exa 9/9).
 - Primary: Exa (`web_search_exa`, then `web_fetch_exa` for full pages).
-- Backup & live Google check: `serper` MCP (`google_search`, `scrape`).
+- Backup & live Google check: `serper` MCP where installed (`google_search`, `scrape`).
 - Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'` (owner, 2026-11-30).
 - Popular GitHub repos: `gh search repos --sort stars`.
 
 ### MCP & Code Mode
 
 - Global MCPs stay minimal (Core + `serper` + `serena`). Attach heavy/write servers (`coolify`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
-- `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
+- `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in the Mac's `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
 
 ### Sync note
 

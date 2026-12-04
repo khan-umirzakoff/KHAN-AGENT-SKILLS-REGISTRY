@@ -1,0 +1,6 @@
+[Unit]
+Description=Pull AGENT-SKILLS-REGISTRY and re-render global agent rules
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash %h/Projects/AGENT-SKILLS-REGISTRY/global/claude/sync.sh

@@ -9,7 +9,8 @@ Lean, 2026-grade global rules, curated UI catalog, MCP profiles, and anti-rot to
 ```text
 global/
   rules/           # core.md + per-agent adapters (claude.md, codex.md, gemini.md)
-  claude/sync.sh   # LaunchAgent bridge -> bin/sync.sh
+  claude/sync.sh   # Timer bridge (launchd on the Mac, systemd on Ubuntu): git pull, then bin/sync.sh
+  linux/           # systemd user timer for Ubuntu
   hooks/           # Deterministic shell guards
   skills-manifest.json
 templates/         # Drop-in starters: DESIGN.md, UI-CATALOG.md, components.json, SPEC.md, project-AGENTS.md
@@ -32,6 +33,11 @@ bin/
 
 # Run monthly/weekly anti-rot check
 ~/Projects/AGENT-SKILLS-REGISTRY/bin/doctor.sh
+
+# Ubuntu once: case-sensitive ~/Projects link + 30-minute pull & render timer (the Mac uses launchd)
+ln -s PROJECTS ~/Projects
+systemctl --user link ~/Projects/AGENT-SKILLS-REGISTRY/global/linux/agent-registry-sync.{service,timer}
+systemctl --user enable --now agent-registry-sync.timer
 ```
 
 ## Ponytail Compatibility Note
