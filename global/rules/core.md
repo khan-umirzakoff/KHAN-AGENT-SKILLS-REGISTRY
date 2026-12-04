@@ -5,8 +5,14 @@ Universal owner principles synced across Claude Code, Codex, and Antigravity. Ke
 ## Research first, then build (owner, 2026-11-30)
 
 - Before non-trivial work, verify current docs for the **installed version** (`context7`), fresh web sources (`Exa` first, `Serper` backup), and `modern-web-guidance` for HTML/CSS/browser APIs. Never code from stale memory.
-- **Build, adapt or buy:** use a mature library or framework feature first; next adapt from a vetted open-source repo (respecting its license); write custom code **only** for business-unique logic.
-- **Ponytail boundary (owner, 2026-12-02):** Ponytail's minimal-code ladder governs backend, APIs, refactoring, and business logic. It **explicitly overrides** Ponytail rungs 3–4 (`native widget` / `never add a dependency`) for UI, motion, auth, payments, and charts: NEVER fall back to `<input type="date">`, native `alert()`, or hand-rolled UI/auth/billing. Always pick the best vetted library from `DESIGN.md` / `UI-CATALOG.md` / `pick-ui-library`.
+
+## Libraries before custom code (owner, 2026-12-04)
+
+- **Order:** the platform's, framework's or engine's own feature → a mature, maintained library → adapt a vetted open-source repo (license respected) → our own code, only for logic unique to the project. Search before choosing (docs for the installed version, then the web), check the version against the live registry, pin it, and record why when you skip a step.
+- **Ponytail boundary:** Ponytail's "never add a dependency for a few lines" covers small helpers. It never justifies hand-rolling what a maintained library does well: UI components, motion, auth, payments, charts, physics, audio, networking, parsers, crypto.
+- **Web and mobile UI:** native browser widgets (`<input type="date">`, `alert()`) are not finished UI. Use the library the repo's `DESIGN.md` / `UI-CATALOG.md` names, else the best vetted one (the `pick-ui-library` skill where installed).
+- **Games (Godot, Unity, Bevy):** the engine's own node or setting is the first step. Web UI rules and design templates do not apply.
+- The repo's own `AGENTS.md` / `DESIGN.md` wins over this section.
 
 ## Workspace bootstrap & MCP profiles (owner, 2026-12-02)
 
