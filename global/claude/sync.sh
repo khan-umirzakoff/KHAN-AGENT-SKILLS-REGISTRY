@@ -8,6 +8,8 @@ REAL_SCRIPT="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' 
 SCRIPT_DIR="$(cd "$(dirname "$REAL_SCRIPT")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
+# global/claude/CLAUDE.md is rendered by bin/sync.sh below; drop the local render so it cannot block the pull.
+git -C "$ROOT_DIR" checkout -- global/claude/CLAUDE.md 2>/dev/null || true
 # Offline, a local edit or an unpushed commit must not stop the render: skip the pull and say so.
 GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 \
   git -C "$ROOT_DIR" pull --ff-only --quiet || echo "git pull skipped ($(date '+%Y-%m-%d %H:%M:%S'))"

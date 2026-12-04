@@ -2,7 +2,7 @@
 
 # Global Core Rules
 
-Universal owner principles synced across Claude Code, Codex, and Antigravity. Keep edits concise; dated rules `(owner, YYYY-MM-DD)` should be pruned once models no longer need them.
+Universal owner principles synced across Claude Code, Codex, and Antigravity on both laptops (MacBook and Ubuntu). A repo's own `AGENTS.md` / `CLAUDE.md` wins over these global rules. Keep edits concise; dated rules `(owner, YYYY-MM-DD)` should be pruned once models no longer need them.
 
 ## Research first, then build (owner, 2026-11-30)
 
@@ -18,9 +18,9 @@ Universal owner principles synced across Claude Code, Codex, and Antigravity. Ke
 
 ## Workspace bootstrap & MCP profiles (owner, 2026-12-02)
 
-- **New projects:** when scaffolding a repo, run `agent-init . --stack <web|mobile|backend|cloudflare>` (plus `--profile <names>` if needed) to copy `SPEC.md`, `DESIGN.md`, `UI-CATALOG.md`, `components.json`, and `AGENTS.md`.
-- **Existing repos without `DESIGN.md` / `UI-CATALOG.md`:** fall back automatically to `~/Projects/AGENT-SKILLS-REGISTRY/templates/{DESIGN.md,UI-CATALOG.md,components.json}` unless the repo's own `AGENTS.md`/`DESIGN.md` defines a different design system.
-- **Per-project MCP profiles:** local-only profiles live at `~/.config/khan-agent-profiles/{coolify,mobile,telegram,design,reverse,cloudflare}.mcp.json`. When a task in a repo needs one of these MCPs and it is not active yet, attach it via `agent-init . --profile <name>` (writes git-excluded `.mcp.json` and `.codex/config.toml`) and note if a session reload is needed.
+- **New projects:** when scaffolding a web, mobile, backend or Cloudflare repo, run `agent-init . --stack <web|mobile|backend|cloudflare>` (plus `--profile <names>` if needed) to copy `SPEC.md`, `DESIGN.md`, `UI-CATALOG.md`, `components.json`, and `AGENTS.md`.
+- **Existing web or mobile repos without `DESIGN.md` / `UI-CATALOG.md`:** fall back automatically to `~/Projects/AGENT-SKILLS-REGISTRY/templates/{DESIGN.md,UI-CATALOG.md,components.json}` unless the repo's own `AGENTS.md`/`DESIGN.md` defines a different design system.
+- **Per-project MCP profiles:** local-only profiles (on machines that have them) live at `~/.config/khan-agent-profiles/{coolify,mobile,telegram,design,reverse,cloudflare}.mcp.json`. When a task in a repo needs one of these MCPs and it is not active yet, attach it via `agent-init . --profile <name>` (writes git-excluded `.mcp.json` and `.codex/config.toml`) and note if a session reload is needed.
 
 ## Engineering & verification
 
@@ -40,7 +40,7 @@ Universal owner principles synced across Claude Code, Codex, and Antigravity. Ke
 
 ## Show, don't tell (owner, 2026-11-23)
 
-Goal: every screen or card is understood in **3 seconds** without reading prose.
+Web and mobile apps. Goal: every screen or card is understood in **3 seconds** without reading prose.
 
 - Turn numbers inside sentences into visual form: rolling figures (`NumberFlow`), bars, rings, logos, flags.
 - Never show technical strings (raw URLs, UUIDs, UTM params) on screen.
@@ -52,6 +52,7 @@ Goal: every screen or card is understood in **3 seconds** without reading prose.
 
 - When the user is silent, continue clearly needed work and report everything done at the end.
 - Never print, log, or commit secrets, API keys, passwords, or private hostnames. Never force-push or skip git hooks (`--no-verify`).
+- **Rules registry:** edit `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/*.md`, never the generated `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`. Commit and push right away (the repo is public: no secrets or private hostnames); both laptops pull it every 30 minutes.
 - Reply in the user's language (usually Uzbek), concise and concrete; keep code, commits, and technical docs in English.
 
 ---
@@ -88,16 +89,16 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 ### Web search
 
-- Built-in `WebSearch` is denied (benchmark 2026-11-22: 1/9 fresh facts; Exa 9/9).
+- Prefer Exa over built-in `WebSearch` (benchmark 2026-11-22: WebSearch 1/9 fresh facts, Exa 9/9).
 - Primary: Exa (`web_search_exa`, then `web_fetch_exa` for full pages).
-- Backup & live Google check: `serper` MCP (`google_search`, `scrape`).
+- Backup & live Google check: `serper` MCP where installed (`google_search`, `scrape`).
 - Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'` (owner, 2026-11-30).
 - Popular GitHub repos: `gh search repos --sort stars`.
 
 ### MCP & Code Mode
 
 - Global MCPs stay minimal (Core + `serper` + `serena`). Attach heavy/write servers (`coolify`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
-- `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
+- `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in the Mac's `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
 
 ### Sync note
 
