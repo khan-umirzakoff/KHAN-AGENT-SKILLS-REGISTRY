@@ -14,9 +14,9 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
   | Model | Tasks | Effort |
   | --- | --- | --- |
   | Opus | architecture, money/ledger, security/auth, production migrations, releases | xhigh |
-  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots), every review | high |
+  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots), reviews of non-trivial changes | high |
   | Opus | routine slices following an existing pattern | medium |
-  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps); never reviews, never judgement-heavy work (UI, forms, money, security) | high |
+  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps); reviews of small, low-risk diffs | high |
   | Haiku | wide search, log/test digestion, inventories of many files; never judgement calls | low (lookups) or medium (digests that summarise) |
   | Fable | never for subagents or reviews (too expensive) | — |
 
