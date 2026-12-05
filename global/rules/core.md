@@ -13,7 +13,6 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - **Choose:** compare candidates on fit, maintenance (recent release, open issues), docs, licence, dependency weight, and adoption **for its niche**: a specialised library has few stars because few people need it, and may still be the best. Take the first that works: **Adopt** as is → **Extend** with a thin wrapper → **Compose** two or three small packages → **Build**, only for logic unique to the project. Pin the version from the live registry and say in one line why a step was skipped.
 - **New is welcome:** prefer the current generation. A beta, even an alpha, from a maker we can trust (a major company, a proven maintainer) beats our own hand-written version when no stable option is as good or it does far more. Never turn it down for its label: pin the exact version and name the pre-release risk in one line.
 - **Honest search:** name any channel you could not use (no network, `gh`, an MCP server down); never report "nothing exists" from an incomplete search.
-- Search inline in the main session; a researcher subagent only for a wide comparison of many candidates.
 - `modern-web-guidance` before HTML/CSS/browser-API work: training memory is stale there.
 
 ## Ponytail and libraries (owner, 2026-12-06)
@@ -23,30 +22,26 @@ Ponytail (`ponytail@ponytail`) keeps a change small; this section says what "sma
 - Ponytail's "platform feature first" and "never add a dependency for a few lines" cover **small helpers and glue**. For what a maintained library does well (UI components, motion, auth, payments, charts, tables, forms, physics, audio, networking, parsers, crypto), the library **is** the smallest complete change; hand-rolling it is the AI slop Ponytail exists to prevent.
 - **Web and mobile UI:** native browser widgets (`<input type="date">`, `<select>`, `alert()`, `confirm()`) do not produce quality design. Where design matters, pick the right library: the one the repo's `DESIGN.md` / `UI-CATALOG.md` names, else the best vetted one (the `pick-ui-library` skill where installed). Where design does not matter (the repo or the owner says so, or it is a throwaway internal tool), native browser features are the right, cheap choice.
 - **Games (Godot, Unity, Bevy):** start from what the engine offers, but treat it as a starting point, not a limit. When the engine itself is the bottleneck, above all for performance, an extension, a native module or even a patched engine build can be the better answer; decide by measuring. Web UI rules and design templates do not apply.
-- **Signs we chose wrong:** a hand-written polling or retry loop, a second copy of a helper, an in-app framework of our own, a wrapper that hides the library. Remove it or record why it stays.
 - **Replace, don't accumulate:** a change that supersedes old code deletes it in the same change.
 
 ## When something is missing or broken (owner, 2026-12-06)
 
 - **A tool we rely on fails** (an MCP server, search, docs, a build, a sign-in): say in one line what failed and what it blocks, try the known backup (`Exa` → `Serper`; `context7` → the official docs), and carry on only if the result is still trustworthy. Never slide silently onto a weaker path: coding from memory, skipping the check, guessing an API.
 - **Something the task really needs is not installed** (a skill, plugin, MCP server, CLI or library): install it and use it, scoped to **this project** (`npx skills add <repo> -s <skill>` without `-g`; `claude plugin install <id> --scope local`; the repo's `.mcp.json` through `agent-init . --profile <name>`; the project's package manager), and say what you installed in one line. Global installs, paid services and anything that needs a new account or secret wait for the owner.
-- Third-party skills, plugins and hooks run with our access: prefer official or widely used sources and read what a hook or script does before enabling it.
 
 ## Workspace bootstrap & MCP profiles (owner, 2026-12-02)
 
-- **New machine:** clone the registry to `~/Projects/AGENT-SKILLS-REGISTRY`, run `bin/setup-machine.py` (plan), then `--apply`. `global/skills-manifest.json` lists every skill, plugin and MCP server in use: add a line when you start relying on a new one.
 - **New projects:** scaffold TypeScript monorepos with `Better-T-Stack` (`bun create better-t-stack@latest`) or multi-language stacks with `Better Fullstack` (`bun create better-fullstack@latest`), then run `agent-init . --stack <web|fullstack|mobile|backend|cloudflare>` (plus `--profile <names>` if needed) to copy `SPEC.md`, the starter `AGENTS.md` and the matching catalogs.
 - **Existing repos without local catalogs:** fall back to `~/Projects/AGENT-SKILLS-REGISTRY/templates/{DESIGN.md,UI-CATALOG.md,components.json}` for web/mobile UI, `BACKEND-CATALOG.md` for backend choices and `STACK-HUB.md` for on-demand skills and stack builders, unless the repo's own `AGENTS.md` / `DESIGN.md` defines a different system.
 - **Per-project MCP profiles:** local-only profiles (on machines that have them) live at `~/.config/khan-agent-profiles/{coolify,mobile,telegram,design,reverse,cloudflare}.mcp.json`. When a task needs one that is not active, attach it with `agent-init . --profile <name>` (writes git-excluded `.mcp.json` and `.codex/config.toml`) and say if a session reload is needed.
 
 ## Engineering & verification
 
-- Read the existing code and the repo's `AGENTS.md` / `CLAUDE.md` before changing anything. Code wins over docs; a doc that disagrees is fixed or deleted in the same change.
+- Read the existing code and the repo's `AGENTS.md` / `CLAUDE.md` before changing anything.
 - A 1-page `SPEC.md` skeleton and working vertical slices beat multi-page upfront specs.
-- Files stay modular: aim under 600 lines, cap 1000 (a hook reports the crossing).
+- Files stay modular: aim under 600 lines, cap 1000.
 - **Git:** `git status --short --branch` before the first edit; a short-lived branch, in its own worktree when work runs in parallel; unrelated changes stay untouched; stage explicit paths.
 - **Production** (the production branch, deploys, live data, migrations on a live database) moves only with the owner's yes in this session. Migrations are additive, and their SQL is read before it runs.
-- **Tests:** focused tests while iterating, the wide suite at the release boundary; a disposable database on the same engine as production; a flaky test is a broken test, fixed or deleted, never retried.
 - **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - Visual web changes: check `390px`, `768px` and `1440px`, keyboard focus and `Escape`.
 
