@@ -12,7 +12,7 @@ A snapshot (2026-12-06) of the owner's working style, for agents that start with
 - **Done means proved.** Run the smallest real checks, read the diff, name what was not checked. UI is checked in a real browser at 390, 768 and 1440 px, with keyboard focus and `Escape`.
 - **Production moves only with the owner's yes:** the production branch, deploys, live data, migrations on a live database. Secrets never reach chat, logs or git.
 - **Agents.** The main session implements. Subagents by task: Haiku for search and digestion, Sonnet for precisely specified mechanical work a gate verifies, Opus for anything that needs judgement. A second model reviews each non-trivial change: Codex for logic, security and migrations; an Opus critic with screenshots for UI.
-- Reply to the owner in Uzbek, short and concrete; code, commits and docs in English.
+- Reply to the owner in Uzbek: the result first, in plain words about the product rather than the code, and each decision with what it gives, costs and risks. Code, commits and docs in English.
 
 ## This project
 

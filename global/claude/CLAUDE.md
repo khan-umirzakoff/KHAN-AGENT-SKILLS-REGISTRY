@@ -47,6 +47,16 @@ Ponytail (`ponytail@ponytail`) keeps a change small; this section says what "sma
 - **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - Visual web changes: check `390px`, `768px` and `1440px`, keyboard focus and `Escape`.
 
+## Reporting to the owner (owner, 2026-12-06)
+
+The owner reads a reply to decide, not to audit code, and reading is his bottleneck. Write for a smart person who was not in the code with you.
+
+- **Result first**, in one or two sentences: what works now that did not, or what you need from him.
+- **Plain words:** say what it means for the product and its users. File names, lint or test output and tool names appear only when he must act on them; checks that passed get one line.
+- **A decision comes with its meaning:** for each option, what he gets, what it costs and what can go wrong; then your pick and why.
+- **Show when seeing is faster than reading:** a before/after screenshot, a short table, real numbers. A visual must carry every fact of the text it replaces.
+- **One lesson when the task holds one:** the idea behind a choice in two or three sentences with an everyday comparison, so the next such decision is his own. Not repeated within a session.
+
 ## Writing rules (owner, 2026-11-20)
 
 - **Code comments:** only when the code cannot explain *why* — one short plain line, no history essays.
