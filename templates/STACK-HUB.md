@@ -20,6 +20,8 @@
 | **[jakub.kr/skills](https://jakub.kr/skills)** (`jakubkrehel/skills`) | Jakub Krehel's interface craft & review skills | **Global (3):** `better-ui`, `better-interface`, `interface-review` · **On-demand:** `better-typography`, `better-colors`, `better-layout`, `better-accessibility`, `better-writing`, `explain-interface`, `variant`, `state-machine`, `break`, `upskill` |
 | **`pbakaus/impeccable`** | Anti-AI-slop design critique & polish skill | On-demand per web project |
 | **`motiondivision/ai-kit`** (`npx motion-ai`) | Official Motion / spring physics skill + MCP | On-demand when tuning complex Motion animations |
+| **Google Stitch** (`stitch` MCP at `stitch.googleapis.com/mcp` + `google-labs-code/stitch-skills`) | Draws whole screens and 1–5 variants per call; Gemini does the drawing on Google's side, so our agent spends tokens only on the prompt and the result (HTML + screenshot) | On-demand per project for choosing a screen direction. Google Labs beta, free daily credits; needs the owner's API key (kept out of git) |
+| **`jakubkrehel/skills`** → `variant` | Builds several variants of one component in the project and helps pick one | On-demand when a single component is undecided |
 | **`affaan-m/ECC`** (`ecc@ecc`) | Large agent harness: 400+ skills, 70+ agents, hook profiles | On-demand per project (`--scope local`, `minimal` profile); never global (~50k always-on tokens). Its search-first workflow is already in the global rules |
 | **`VoltAgent/awesome-agent-skills`** | Broad community agent skills index | Discovery only — always scan with `skill-scanner` before installing |
 

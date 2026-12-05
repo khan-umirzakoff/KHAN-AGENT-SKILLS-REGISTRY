@@ -52,7 +52,7 @@ Ponytail (`ponytail@ponytail`) keeps a change small; this section says what "sma
 The owner reads a reply to decide, not to audit code, and reading is his bottleneck. Write for a smart person who was not in the code with you.
 
 - **Result first**, in one or two sentences: what works now that did not, or what you need from him.
-- **Plain words:** say what it means for the product and its users. File names, lint or test output and tool names appear only when he must act on them; checks that passed get one line.
+- **Plain words:** say what it means for the product and its users. File names, lint or test output and tool names appear only when he must act on them; checks that passed get one line. A technical term he does need is explained on first use the way a good teacher would: what it is and what it gives, in a few words.
 - **A decision comes with its meaning:** for each option, what he gets, what it costs and what can go wrong; then your pick and why.
 - **Show when seeing is faster than reading:** a before/after screenshot, a short table, real numbers. A visual must carry every fact of the text it replaces.
 - **One lesson when the task holds one:** the idea behind a choice in two or three sentences with an everyday comparison, so the next such decision is his own. Not repeated within a session.
@@ -73,6 +73,7 @@ Web and mobile apps. Goal: every screen or card is understood in **3 seconds** w
 - Never show technical strings (raw URLs, UUIDs, UTM params) on screen.
 - Never show blank white waits: render calm skeletons or lightweight loaders (`loading.dev`).
 - Motion explains state changes: spring physics, short, interruptible, and disabled under `prefers-reduced-motion`.
+- **Open choices are shown before they are built:** when a screen's look or a component is still undecided, put two or three candidates side by side on one throwaway page, using the libraries' own examples and our real content, and send screenshots at `390px` and `1440px` with one line each on what it gives and costs. Link live demos rather than redrawing them, and build out only the one chosen. For whole-screen directions, a design tool that draws the variants itself is cheaper (`STACK-HUB.md`). Skip this when `DESIGN.md` already settles the choice.
 - Aesthetic default (unless repo `DESIGN.md` says otherwise): consumer-grade, tactile, large soft corners (`rounded-3xl`, pill CTAs), few deliberate elements — never boxy `1px` admin-panel grids.
 
 ## Autonomy, safety & communication
