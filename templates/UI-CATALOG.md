@@ -19,12 +19,16 @@ Always check these registries **first** (all pre-wired in `templates/components.
 | Namespace | Best for | License / Note |
 | :--- | :--- | :--- |
 | **`@skiper-ui`** (`skiper-ui.com`) | High-craft Apple/Family-inspired interactive components & smooth showcases | Free tier requires attribution; Pro removes attribution |
-| **`@beui`** (`beui.dev`) | `Dynamic Island`, `Wheel Picker`, `Bloom Menu`, `Card Folder`, `Wave Slider`, `OTP Input`, `QR Code`, `Context Meter` (+ 76 matching React Native components!) | MIT (free tier) + Pro |
-| **`@kokonutui`** (`kokonutui.com`) | Fintech / consumer components (`Amount Pad`, `Spending Ring`, `Receipt Printer`, `AI Checkout`, `Metric Card`) | MIT + keyless remote MCP `https://kokonutui.com/mcp` |
+| **`@beui`** (`beui.dev`) | `Dynamic Island`, `Wheel Picker`, `Bloom Menu`, `Card Folder`, `Wave Slider`, `OTP Input`, `QR Code`, `Context Meter`, AI `voice-note` & `voice-orb` (+ 76 matching React Native components!) | MIT (free tier) + Pro |
+| **`@kokonutui`** (`kokonutui.com`) | Fintech & AI components (`Amount Pad`, `Spending Ring`, `Receipt Printer`, `AI Checkout`, `Metric Card`, `ai-tool-approval` press-and-hold, `ai-voice`, `ai-attachment`, `ai-state-loading`) | MIT + keyless remote MCP `https://kokonutui.com/mcp` |
+| **`@hairline`** (`hairlineui.com`) | Tactile fintech & AI chat polish (`spending-ring`, `hold-to-confirm`, `amount-field`, `currency-input`, `action-receipt`, `approval-card`, `morphing-chart`, `voice-bar`) | MIT (265+ free components; 13 free blocks + paid Pro) + keyless MCP `https://hairlineui.com/api/mcp` |
+| **`@beautifului`** (`beautifului.dev`) | Business-owner "Show, don't tell" AI cards (`insight-cards`, `recommendation-card`, `approval-card`, `diff-table`, `filter-table`, `thinking-state`) | MIT *(skip `SidebarNav` which needs paid icon key)* |
+| **`@monstarx`** (`monstarx.com/ui`) | Business AI blocks (`insight-cards` w/ 7-day bar/sparkline, `recommendation-card`, `approval-card`, `context-cards`, `prompt-bar`) | Free registry + keyless MCP `https://monstarx.com/ui/mcp` |
+| **`@assistant-ui`** (`assistant-ui.com`) | Full chat runtime + **35-component `@assistant-ui/generative-ui`** (`Thread`, `promptUser()`, custom SSE adapters; official Base UI `styles/{style}` support) | MIT (13.5k★; hosted Cloud optional) |
 | **`@interior`** (`interior.dev`) | 63 frame-tuned micro-interactions (`Hold to Confirm`, `Slider Detents`, `Segmented Control`, `Tooltip Group`, `Like Burst`, `CopyButton`) | MIT |
 | **`@rare-ui`** (`rareui.com`) | Apple frosted-glass & spring pieces (`folder-component`, `fluid-orb`, `emoji-reaction`, `notification-bell`, `step-player`) | Free for personal & commercial products |
 | **`@motion-primitives`** | Subdued product micro-interactions (`morphing-dialog`, `morphing-popover`, `floating-toolbar`, `animated-background`, `text-effect`) | MIT |
-| **`@ai-elements`** (`ai-sdk.dev/elements`) | Vercel AI SDK (`useChat`) chat surfaces, prompt inputs, reasoning streams, tool-call cards | Apache 2.0 |
+| **shadcn/ui AI Elements** (`ui.shadcn.com/docs/ai-elements`) | Official Base UI + Radix AI chat building blocks (`Message Scroller`, `Message`, `Bubble`, `Suggestion`, `Confirmation`, `Questionnaire`, `Plan`) | MIT *(replaced deprecated `ai-sdk.dev/elements`)* |
 | **`@evilcharts`** (`evilcharts.com`) | Animated interactive charts on Recharts / Apache ECharts styled for shadcn | Public source |
 | **`@ui-layouts`** (`ui-layouts.com`) | Curved navbars, animated drawers/tabs, motion numbers, structural landing blocks | MIT |
 | **`@fancy`** (`fancycomponents.dev`) | Playful physics-based creative micro-interactions | MIT |
@@ -70,6 +74,8 @@ Use **selectively** when Tier 1 doesn't cover a landing/marketing need — alway
 | **OTP / PIN inputs** | `input-otp` or `@beui` OTP Input | Accessible paste, autofill, and keyboard navigation |
 | **Motion engine** | `motion` (+ `npx motion-ai` MCP/kit) | Standard spring & layout transition engine |
 | **Custom complex interactive widgets** *(canvas, timeline, spreadsheet, token input, resizable panes, custom pickers, agent-drivable UI)* | `@ui-sdk/core` + `@ui-sdk/react` (`ui-sdk.dev`, Apache 2.0, beta by `shadcn` / Vercel Labs) | **Mandatory before hand-rolling complex UI logic:** when no ready component above fits, compose from its 50+ accessible behaviors (`createPopup`, `createSelection`, `createReorder`, `createResize`, `createViewport`, `createVirtualizer`) and install its skill on demand (`npx skills add vercel-labs/ui --skill ui-sdk`). Do **not** use for standard buttons/cards/tabs/drawers where HeroUI/shadcn is already stable. |
+| **Generative UI (LLM JSON/Spec → Live Cards & Charts)** | `@json-render/core` + `@json-render/react` (`json-render.dev`, Apache 2.0, Vercel Labs) or `@openuidev/react-ui` (`openui.com`, MIT, `thesysdev/openui`) | Let AI compose live KPIs, Recharts, tables, and actions strictly from your app's vetted component catalog (`OpenUI Lang` saves ~67% tokens vs raw JSON) |
+| **Voice / Audio AI primitives (specialized)** | `ui.elevenlabs.io` (`elevenlabs/ui`, MIT) or `@beui` (`voice-note` / `voice-orb`) | Waveform players, agent orbs, and push-to-talk recording controls |
 | **Mobile (Expo / React Native)** | `beUI` RN (76 Reanimated components), `HeroUI Native` (`@heroui/native-mcp`), `morphicons/react-native` | Matching consumer Apple craft on iOS/Android |
 
 ## 6. Design References, Visual QA & Discovery
