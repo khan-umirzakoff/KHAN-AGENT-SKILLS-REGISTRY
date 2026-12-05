@@ -166,4 +166,8 @@ else
 fi
 
 echo ""
+echo "[8] Manifest Drift (what setup-machine.py would still change here)"
+"$ROOT_DIR/bin/setup-machine.py" 2>&1 | sed 's/^/  /' || true
+
+echo ""
 echo "Tip: Inside Claude Code, also run '/doctor prompt-audit' and '/skill-doctor' monthly."

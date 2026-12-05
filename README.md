@@ -11,16 +11,27 @@ global/
   rules/           # core.md + per-agent adapters (claude.md, codex.md, gemini.md)
   claude/sync.sh   # Timer bridge (launchd on the Mac, systemd on Ubuntu): git pull, then bin/sync.sh
   linux/           # systemd user timer for Ubuntu
-  hooks/           # Deterministic shell guards
-  skills-manifest.json
+  hooks/           # Deterministic guards: destructive commands (PreToolUse), file size 600/1000 (PostToolUse)
+  skills-manifest.json   # Every skill, plugin, MCP server, setting and hook in use
 templates/         # Drop-in catalogs & starters: DESIGN.md, UI-CATALOG.md, BACKEND-CATALOG.md, STACK-HUB.md, components.json, SPEC.md, project-AGENTS.md
 stacks/            # Stack playbooks: web-consumer, mobile-expo, backend-api, cloudflare
 profiles/          # Public docs for per-project MCP profiles
 bin/
+  setup-machine.py # Brings a new machine to the manifest (plan by default, --apply to run)
   sync.sh          # Renders & syncs global rules to Claude, Codex, and Antigravity
   init-project.sh  # Bootstraps a repo with templates + optional MCP profiles
   doctor.sh        # Anti-rot audit: skills updates, registry health, MCP bloat, Code Mode flags
 ```
+
+## New machine
+
+```bash
+git clone https://github.com/khan-umirzakoff/KHAN-AGENT-SKILLS-REGISTRY ~/Projects/AGENT-SKILLS-REGISTRY
+~/Projects/AGENT-SKILLS-REGISTRY/bin/setup-machine.py          # prints the plan and what is missing
+~/Projects/AGENT-SKILLS-REGISTRY/bin/setup-machine.py --apply  # skills, plugins, MCP servers, settings, hooks, timer, rules
+```
+
+`global/skills-manifest.json` is the single list of every skill, plugin, MCP server, setting and hook in use; the script only installs what that file names. Sign-ins and secrets are never automated: the script lists them at the end.
 
 ## Quick Commands
 
@@ -40,6 +51,8 @@ systemctl --user link ~/Projects/AGENT-SKILLS-REGISTRY/global/linux/agent-regist
 systemctl --user enable --now agent-registry-sync.timer
 ```
 
-## Ponytail Compatibility Note
+## How the pieces fit
 
-`ponytail@ponytail` is installed natively in Claude Code and Codex and is **never hand-edited** so plugin updates never overwrite customizations. Its UI/dependency scope override lives permanently in `global/rules/core.md`.
+- **Ponytail** (`ponytail@ponytail`, native in Claude Code and Codex) keeps changes small. It is **never hand-edited**, so plugin updates cannot overwrite anything; the line between "small helper" and "use a library" lives in `global/rules/core.md`.
+- **Search first** is taken from ECC's `search-first` workflow (adopt → extend → compose → build, honest search), rewritten into a few lines of `core.md`. ECC itself stays out of the global setup because it adds about 50k always-on tokens.
+- **Rules are few on purpose.** Long instruction files cost tokens on every task and bury the lines that matter; hard limits go into `global/hooks/` instead of prose.

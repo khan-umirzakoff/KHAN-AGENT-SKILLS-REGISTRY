@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-05",
+  "version": 2,
+  "updatedAt": "2026-12-06",
   "globalSkills": [
     {
       "name": "modern-web-guidance",
@@ -59,23 +59,33 @@
     },
     {
       "name": "dogfood",
-      "source": "local",
-      "purpose": "Exploratory QA of web apps with screenshots & evidence"
+      "source": "app-managed",
+      "purpose": "Exploratory QA of web apps with screenshots & evidence",
+      "note": "Imported by the Hermes/Codex desktop apps; comes back when those apps are installed."
     },
     {
       "name": "crosstalk",
-      "source": "local:/Users/khan/PROJECTS/agent-crosstalk/skill",
-      "purpose": "Cross-agent messaging on this Mac"
+      "source": "git:https://github.com/khan-umirzakoff/agent-crosstalk",
+      "purpose": "Cross-agent messaging on this Mac",
+      "note": "Clone into ~/Projects/agent-crosstalk and run its own installer."
     },
     {
       "name": "note-taking-obsidian",
-      "source": "local",
-      "purpose": "Read/write Obsidian vault notes"
+      "source": "app-managed",
+      "purpose": "Read/write Obsidian vault notes",
+      "note": "Imported by the Hermes/Codex desktop apps; comes back when those apps are installed."
     },
     {
       "name": "pen-design",
-      "source": "local",
-      "purpose": "Design workflows with OpenPencil / Pencil"
+      "source": "app-managed",
+      "purpose": "Design workflows with OpenPencil / Pencil",
+      "note": "Imported by the Hermes/Codex desktop apps; comes back when those apps are installed."
+    },
+    {
+      "name": "rex",
+      "source": "app-managed",
+      "purpose": "Control Rex terminal sessions",
+      "note": "Stub written by the Rex app."
     }
   ],
   "stackSkills": {
@@ -114,33 +124,210 @@
       "trailofbits/skills"
     ]
   },
-  "nativePlugins": {
-    "claude": [
-      "ponytail@ponytail",
-      "codex@openai-codex",
-      "exa@claude-plugins-official",
-      "buzzi-security@buzzi-skills"
+  "profileMcps": {
+    "coolify": [
+      "coolify_uz_write",
+      "coolify_de_write",
+      "coolify_khan_write",
+      "glitchtip"
     ],
-    "codex": [
-      "ponytail@ponytail"
+    "mobile": [
+      "mobile-mcp"
+    ],
+    "telegram": [
+      "telegram_readonly",
+      "telegram_help"
+    ],
+    "design": [
+      "pencil"
+    ],
+    "reverse": [
+      "rea"
+    ],
+    "cloudflare": [
+      "cloudflare"
     ]
   },
-  "coreMcps": [
-    "context7",
-    "exa",
-    "serper",
-    "serena",
-    "shadcn",
-    "heroui-react",
-    "kokonutui",
-    "playwright"
+  "prerequisites": {
+    "git": "xcode-select --install | apt install git",
+    "node": "https://nodejs.org (LTS) | fnm install --lts",
+    "bun": "curl -fsSL https://bun.sh/install | bash",
+    "uv": "curl -LsSf https://astral.sh/uv/install.sh | sh",
+    "gh": "brew install gh | apt install gh, then: gh auth login",
+    "claude": "curl -fsSL https://claude.ai/install.sh | bash, then: claude (sign in)",
+    "codex": "npm i -g @openai/codex, then: codex login"
+  },
+  "claude": {
+    "marketplaces": {
+      "ponytail": "https://github.com/DietrichGebert/ponytail.git",
+      "openai-codex": "openai/codex-plugin-cc",
+      "buzzi-skills": "private"
+    },
+    "plugins": [
+      {
+        "id": "ponytail@ponytail",
+        "purpose": "Smallest complete change, no AI-slop code; never hand-edited"
+      },
+      {
+        "id": "codex@openai-codex",
+        "purpose": "Second-model review and rescue through Codex"
+      },
+      {
+        "id": "exa@claude-plugins-official",
+        "purpose": "Default web search (built-in WebSearch is denied); sign in once with /mcp"
+      },
+      {
+        "id": "buzzi-security@buzzi-skills",
+        "purpose": "Security baseline for projects on the shared server",
+        "private": true
+      }
+    ],
+    "onDemand": [
+      {
+        "id": "ecc@ecc",
+        "marketplace": "affaan-m/ECC",
+        "scope": "local",
+        "config": {
+          "hook_profile": "minimal",
+          "hooks_enabled": "true"
+        },
+        "purpose": "Reference only: ~50k always-on tokens. Its search-first workflow already lives in global/rules/core.md. Install per project, never globally."
+      }
+    ],
+    "settings": {
+      "deny": [
+        "WebSearch"
+      ],
+      "env": {
+        "ENABLE_TOOL_SEARCH": "auto",
+        "CLAUDE_CODE_EXPERIMENTAL_CODE_MODE": "1"
+      }
+    },
+    "hooks": [
+      {
+        "event": "PreToolUse",
+        "matcher": "Bash",
+        "script": "global/hooks/guard-destructive.sh"
+      },
+      {
+        "event": "PostToolUse",
+        "matcher": "Write|Edit",
+        "script": "global/hooks/file-size-guard.py"
+      }
+    ]
+  },
+  "codex": {
+    "marketplaces": {
+      "ponytail": "https://github.com/DietrichGebert/ponytail.git"
+    },
+    "plugins": [
+      {
+        "id": "ponytail@ponytail",
+        "purpose": "Same discipline as in Claude Code"
+      }
+    ],
+    "hooks": [
+      {
+        "event": "PostToolUse",
+        "matcher": "Write|Edit",
+        "script": "global/hooks/file-size-guard.py"
+      }
+    ]
+  },
+  "mcp": [
+    {
+      "name": "context7",
+      "url": "https://mcp.context7.com/mcp",
+      "agents": [
+        "claude"
+      ],
+      "purpose": "Docs for the installed version"
+    },
+    {
+      "name": "context7",
+      "command": [
+        "npx",
+        "-y",
+        "@upstash/context7-mcp"
+      ],
+      "agents": [
+        "codex"
+      ]
+    },
+    {
+      "name": "kokonutui",
+      "url": "https://kokonutui.com/mcp",
+      "agents": [
+        "claude"
+      ],
+      "purpose": "Kokonut UI registry"
+    },
+    {
+      "name": "shadcn",
+      "command": [
+        "npx",
+        "-y",
+        "shadcn@latest",
+        "mcp"
+      ],
+      "agents": [
+        "claude"
+      ],
+      "purpose": "shadcn registries"
+    },
+    {
+      "name": "heroui-react",
+      "command": [
+        "npx",
+        "-y",
+        "@heroui/react-mcp@latest"
+      ],
+      "agents": [
+        "claude"
+      ],
+      "purpose": "HeroUI v3 docs"
+    },
+    {
+      "name": "playwright",
+      "command": [
+        "npx",
+        "-y",
+        "@playwright/mcp@latest"
+      ],
+      "agents": [
+        "claude",
+        "codex"
+      ],
+      "purpose": "Real-browser checks"
+    },
+    {
+      "name": "serena",
+      "command": [
+        "serena",
+        "start-mcp-server",
+        "--context={agent}"
+      ],
+      "agents": [
+        "claude",
+        "codex"
+      ],
+      "install": "uv tool install serena-agent",
+      "purpose": "Symbol-level code navigation"
+    },
+    {
+      "name": "serper",
+      "manual": "Needs SERPER_API_KEY. Write ~/.local/bin/serper-mcp (chmod 700) that exports the key and runs `npx -y serper-search-scrape-mcp-server`, then `claude mcp add -s user serper -- ~/.local/bin/serper-mcp`.",
+      "agents": [
+        "claude",
+        "codex"
+      ],
+      "purpose": "Backup search and live Google check"
+    }
   ],
-  "profileMcps": {
-    "coolify": ["coolify_uz_write", "coolify_de_write", "coolify_khan_write", "glitchtip"],
-    "mobile": ["mobile-mcp"],
-    "telegram": ["telegram_readonly", "telegram_help"],
-    "design": ["pencil"],
-    "reverse": ["rea"],
-    "cloudflare": ["cloudflare"]
-  }
+  "manualSteps": [
+    "Sign in: `claude`, `codex login`, `gh auth login`; in Claude Code run /mcp and authorize exa.",
+    "Private marketplace buzzi-skills: `claude plugin marketplace add <the private repo>` then `claude plugin install buzzi-security@buzzi-skills`.",
+    "MCP profiles with secrets: copy ~/.config/khan-agent-profiles/ from the old machine by hand (chmod 700); never through git.",
+    "Codex: open /hooks once and trust the new hooks."
+  ]
 }

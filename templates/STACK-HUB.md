@@ -20,6 +20,7 @@
 | **[jakub.kr/skills](https://jakub.kr/skills)** (`jakubkrehel/skills`) | Jakub Krehel's interface craft & review skills | **Global (3):** `better-ui`, `better-interface`, `interface-review` · **On-demand:** `better-typography`, `better-colors`, `better-layout`, `better-accessibility`, `better-writing`, `explain-interface`, `variant`, `state-machine`, `break`, `upskill` |
 | **`pbakaus/impeccable`** | Anti-AI-slop design critique & polish skill | On-demand per web project |
 | **`motiondivision/ai-kit`** (`npx motion-ai`) | Official Motion / spring physics skill + MCP | On-demand when tuning complex Motion animations |
+| **`affaan-m/ECC`** (`ecc@ecc`) | Large agent harness: 400+ skills, 70+ agents, hook profiles | On-demand per project (`--scope local`, `minimal` profile); never global (~50k always-on tokens). Its search-first workflow is already in the global rules |
 | **`VoltAgent/awesome-agent-skills`** | Broad community agent skills index | Discovery only — always scan with `skill-scanner` before installing |
 
 ## 3. UI, Icon & Design System Discovery Catalogs

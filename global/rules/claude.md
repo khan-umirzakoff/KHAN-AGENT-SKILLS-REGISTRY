@@ -1,6 +1,6 @@
 ## Claude Code Orchestration & Tools
 
-### Agent orchestration (owner, 2026-10-14, updated 2026-12-01)
+### Agent orchestration (owner, 2026-10-14, updated 2026-12-06)
 
 The main session (Claude Code on Opus) is the architect, implementer, and final integrator.
 
@@ -14,12 +14,13 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
   | Model | Tasks | Effort |
   | --- | --- | --- |
   | Opus | architecture, money/ledger, security/auth, production migrations, releases | xhigh |
-  | Opus | design-heavy slices, UI/UX craft, visual critic (with screenshots) | high |
+  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots), every review | high |
   | Opus | routine slices following an existing pattern | medium |
-  | Sonnet | precisely specified mechanical work verifiable by a gate (splits, renames, migrations, tests, docs, dep bumps) | high |
-  | Haiku | wide search, log/test digestion, inventories; never judgement calls | low or medium |
+  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps); never reviews, never judgement-heavy work (UI, forms, money, security) | high |
+  | Haiku | wide search, log/test digestion, inventories of many files; never judgement calls | low (lookups) or medium (digests that summarise) |
   | Fable | never for subagents or reviews (too expensive) | — |
 
+- **Effort by stakes, not by size:** `low` when the answer is looked up, not reasoned; `medium` when a clear pattern already exists in the repo; `high` whenever new code or a verdict is produced (the default when unsure); `xhigh` when a mistake is expensive or cannot be undone (money, auth, live data, releases); `max` only when the owner asks.
 - **Codex delegation (OpenAI, ChatGPT Plus — separate quota):**
   - Use for independent diff review, security/migration review, adversarial checks, large read-only analysis, tests, and precisely specified mechanical work. Read-only by default.
   - **Never** use Codex for UI, UX, visual design, or motion (owner, 2026-10-30): send visual reviews to an Opus critic with screenshots + diff.
@@ -30,8 +31,8 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 ### Web search
 
-- Prefer Exa over built-in `WebSearch` (benchmark 2026-11-22: WebSearch 1/9 fresh facts, Exa 9/9).
-- Primary: Exa (`web_search_exa`, then `web_fetch_exa` for full pages).
+- Exa is the default search. The built-in `WebSearch` is denied in `~/.claude/settings.json` (benchmark 2026-11-22: WebSearch 1/9 fresh facts, Exa 9/9), so do not reach for it.
+- Primary: Exa (`web_search_exa`, then `web_fetch_exa` for full pages). If Exa asks for sign-in, say so (the owner authorizes it with `/mcp`) and use the backup meanwhile.
 - Backup & live Google check: `serper` MCP where installed (`google_search`, `scrape`).
 - Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'` (owner, 2026-11-30).
 - Popular GitHub repos: `gh search repos --sort stars`.
@@ -39,6 +40,7 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 ### MCP & Code Mode
 
 - Global MCPs stay minimal (Core + `serper` + `serena`). Attach heavy/write servers (`coolify`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
+- Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).
 - `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in the Mac's `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
 
 ### Sync note
