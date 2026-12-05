@@ -71,7 +71,7 @@ Web and mobile apps. Goal: every screen or card is understood in **3 seconds** w
 - Never show technical strings (raw URLs, UUIDs, UTM params) on screen.
 - Never show blank white waits: render calm skeletons or lightweight loaders (`loading.dev`).
 - Motion explains state changes: spring physics, short, interruptible, and disabled under `prefers-reduced-motion`.
-- **Open choices are shown before they are built:** when a screen's look or a component is still undecided, put two or three candidates side by side on one throwaway page, using the libraries' own examples and our real content, and send screenshots at `390px` and `1440px` with one line each on what it gives and costs. Link live demos rather than redrawing them, and build out only the one chosen. For whole-screen directions, a design tool that draws the variants itself is cheaper (`STACK-HUB.md`). Skip this when `DESIGN.md` already settles the choice.
+- **Open choices are shown before they are built:** when a screen's look or a component is still undecided, put two or three candidates side by side on one throwaway page, built from real library components with our real content, logos and numbers, and send screenshots at `390px` and `1440px` with one line each on what it gives and costs. Never a picture a design tool drew from imagination: it invents content and looks generic. Link live demos rather than redrawing them, and build out only the one chosen. Skip this when `DESIGN.md` already settles the choice.
 - Aesthetic default (unless repo `DESIGN.md` says otherwise): consumer-grade, tactile, large soft corners (`rounded-3xl`, pill CTAs), few deliberate elements — never boxy `1px` admin-panel grids.
 
 ## Autonomy, safety & communication
