@@ -32,6 +32,8 @@ git clone https://github.com/khan-umirzakoff/KHAN-AGENT-SKILLS-REGISTRY ~/Projec
 ~/Projects/AGENT-SKILLS-REGISTRY/bin/setup-machine.py --apply  # skills, plugins, MCP servers, settings, hooks, timer, rules
 ```
 
+Giving this setup to another person: send the repo link and have their agent follow [`INSTALL.md`](INSTALL.md).
+
 `global/skills-manifest.json` is the single list of every skill, plugin, MCP server, setting and hook in use; the script only installs what that file names. Sign-ins and secrets are never automated: the script lists them at the end.
 
 ## Quick Commands
