@@ -21,6 +21,7 @@ bin/
   sync.sh          # Renders & syncs global rules to Claude, Codex, and Antigravity
   init-project.sh  # Bootstraps a repo with templates + optional MCP profiles
   doctor.sh        # Anti-rot audit: skills updates, registry health, MCP bloat, Code Mode flags
+  catalog-usage.py # Fills the `Used` column of UI-CATALOG.md from our projects (--write to save)
 ```
 
 ## New machine
