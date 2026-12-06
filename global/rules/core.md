@@ -77,6 +77,7 @@ Web and mobile apps. Goal: every screen or card is understood in **3 seconds** w
 ## Autonomy, safety & communication
 
 - When the user is silent, continue clearly needed work and report everything done at the end.
-- Never print, log, or commit secrets, API keys, passwords, or private hostnames. Never force-push or skip git hooks (`--no-verify`).
+- **Secrets:** a secret's value (key, token, password) never appears in chat, logs, commits or screenshots, and private hostnames never go into a public repo. Moving a secret where it is needed is part of the job, not a breach: read it from where it lives (`.secrets/`, `.env`, a password-manager CLI) and send it straight to its destination with a command (the Coolify API, `gh secret set`, `wrangler secret put`, stdin over `ssh`), so the value never passes through your reply. Do it when the owner asks; do not hand it back to him as a manual step.
+- Never force-push or skip git hooks (`--no-verify`).
 - **Rules registry:** edit `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/*.md`, never the generated `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`. Commit and push right away (the repo is public: no secrets or private hostnames); both laptops pull it every 30 minutes.
 - Reply in the user's language (usually Uzbek), concise and concrete; keep code, commits, and technical docs in English.
