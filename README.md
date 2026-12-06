@@ -22,6 +22,8 @@ bin/
   init-project.sh  # Bootstraps a repo with templates + optional MCP profiles
   doctor.sh        # Anti-rot audit: skills updates, registry health, MCP bloat, Code Mode flags
   catalog-usage.py # Fills the `Used` column of UI-CATALOG.md from our projects (--write to save)
+  make-client-zip.py # Builds the client edition without the owner's personal lines: dist/agent-setup-<version>.zip
+client/README.md   # The install guide that ships inside the client zip
 ```
 
 ## New machine
@@ -33,6 +35,8 @@ git clone https://github.com/khan-umirzakoff/KHAN-AGENT-SKILLS-REGISTRY ~/Projec
 ```
 
 Giving this setup to another person: send the repo link and have their agent follow [`INSTALL.md`](INSTALL.md).
+
+Giving it to a client: `bin/make-client-zip.py v1` builds a frozen copy with the personal lines removed; it fails if a personal word is left. A machine's own rules go in `global/rules/local.md` (not in git), which `bin/sync.sh` appends to every agent's rules.
 
 `global/skills-manifest.json` is the single list of every skill, plugin, MCP server, setting and hook in use; the script only installs what that file names. Sign-ins and secrets are never automated: the script lists them at the end.
 

@@ -7,3 +7,5 @@
 profiles/local/
 archive/
 node_modules/
+dist/
+global/rules/local.md

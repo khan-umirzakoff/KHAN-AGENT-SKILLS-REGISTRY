@@ -12,7 +12,7 @@ For the agent of a person who received this repo from its owner. Follow the step
 | --- | --- |
 | **Fork** (recommended) | Fork on GitHub and clone the fork. The rules are yours to edit; you take the owner's updates when you choose (`git fetch upstream && git merge upstream/main`). |
 | **Follow** | Clone the owner's repo. A timer pulls it every 30 minutes, so every future rule edit by the owner reaches your agents unreviewed, and edits of your own sooner or later block the pull. |
-| **Zip, no git** | Works: the pull is skipped and nothing ever updates. |
+| **Zip, no git** | Works: no timer is installed and nothing ever updates. |
 
 ## 2. Put it at `~/Projects/AGENT-SKILLS-REGISTRY`
 

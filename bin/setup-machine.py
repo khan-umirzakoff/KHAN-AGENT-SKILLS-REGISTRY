@@ -154,9 +154,11 @@ if have("codex"):
         step("codex hooks.json: file-size guard (trust it once in /hooks)",
              fn=lambda: hooks_path.write_text(json.dumps(hooks, indent=2) + "\n"))
 
-# 6. Pull-and-render timer, every 30 minutes
+# 6. Pull-and-render timer, every 30 minutes (only for a git checkout: a zip copy has nothing to pull)
 sync = ROOT / "global/claude/sync.sh"
-if platform.system() == "Darwin":
+if not (ROOT / ".git").exists():
+    pass
+elif platform.system() == "Darwin":
     plist = HOME / "Library/LaunchAgents/com.khan.global-claude-sync.plist"
     if not plist.exists():
         body = f"""<?xml version="1.0" encoding="UTF-8"?>
