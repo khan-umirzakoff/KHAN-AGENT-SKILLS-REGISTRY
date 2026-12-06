@@ -161,12 +161,17 @@
     "marketplaces": {
       "ponytail": "https://github.com/DietrichGebert/ponytail.git",
       "openai-codex": "openai/codex-plugin-cc",
-      "buzzi-skills": "private"
+      "buzzi-skills": "private",
+      "impeccable": "pbakaus/impeccable"
     },
     "plugins": [
       {
         "id": "ponytail@ponytail",
         "purpose": "Smallest complete change, no AI-slop code; never hand-edited"
+      },
+      {
+        "id": "impeccable@impeccable",
+        "purpose": "Design director on top of our libraries: init, shape, critique, audit, polish; its hook checks every UI file edit"
       },
       {
         "id": "codex@openai-codex",

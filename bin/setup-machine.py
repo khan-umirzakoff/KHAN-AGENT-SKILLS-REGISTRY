@@ -92,6 +92,13 @@ settings = read_json(settings_path)
 before = json.dumps(settings, sort_keys=True)
 deny = settings.setdefault("permissions", {}).setdefault("deny", [])
 deny += [d for d in C["settings"]["deny"] if d not in deny]
+# Third-party marketplaces do not update on their own unless autoUpdate is set (Claude Code default: off)
+known_mkt = settings.setdefault("extraKnownMarketplaces", {})
+for name, source in C["marketplaces"].items():
+    if source == "private" and name not in known_mkt:
+        continue
+    src = {"source": "git", "url": source} if "://" in source else {"source": "github", "repo": source}
+    known_mkt.setdefault(name, {"source": src})["autoUpdate"] = True
 for k, v in C["settings"]["env"].items():
     settings.setdefault("env", {}).setdefault(k, v)
 for h in C["hooks"]:
