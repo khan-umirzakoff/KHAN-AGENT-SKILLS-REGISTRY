@@ -10,7 +10,9 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shad
 
 | Profile | Servers attached to project `.mcp.json` | When to attach |
 | :--- | :--- | :--- |
-| `coolify` | `coolify_uz_write`, `coolify_de_write`, `coolify_khan_write`, `glitchtip` | Repos deployed to Coolify / monitored in GlitchTip |
+| `coolify` | `coolify_khan_write`, `coolify_de_write` | Every own repo deployed to Coolify (attached 2026-12-07 to the 41 own project folders) |
+| `coolify-uz` | `coolify_uz_write` | Only when a task needs the uz server (rarely) |
+| `glitchtip` | `glitchtip` | Repos monitored in GlitchTip |
 | `mobile` | `mobile-mcp` | Expo / React Native / iOS / Android repos |
 | `telegram` | `telegram_shaxsiy`, `telegram_help` | Telegram bot / Mini App / automation repos |
 | `design` | `pencil` | Repos using Pencil / OpenPencil MCP |
@@ -23,4 +25,6 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shad
 ~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh /path/to/repo --profile coolify,design
 ```
 
-This merges the selected profiles into `<repo>/.mcp.json` (and ensures `.mcp.json` is added to `.git/info/exclude` so local credentials/endpoints are never accidentally committed!).
+This merges the selected profiles into `<repo>/.mcp.json` (and ensures `.mcp.json` is added to `.git/info/exclude` so local credentials/endpoints are never accidentally committed!). Desktop worktree sessions read `.mcp.json` from the main checkout, so one file per repo covers them. Where a repo tracks its own `.mcp.json`, add the servers at local scope instead (`claude mcp add-json --scope local <name> '<json>'`).
+
+Coolify tokens live in `~/.local/share/coolify-mcp/credentials/<server>-token` (`chmod 600`) and the profiles point at them with `COOLIFY_ACCESS_TOKEN_FILE`, so the copies in project folders hold a path, never a token.

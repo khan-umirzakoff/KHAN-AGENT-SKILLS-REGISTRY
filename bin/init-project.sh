@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bootstraps a project directory with curated templates and optional local MCP profiles.
-# Usage: init-project.sh [target_dir] [--stack web|mobile|backend|cloudflare] [--profile coolify,mobile,telegram,design,reverse,cloudflare] [--force]
+# Usage: init-project.sh [target_dir] [--stack web|fullstack|mobile|backend|cloudflare] [--profile coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare] [--force]
 set -euo pipefail
 
 REAL_SCRIPT="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
@@ -28,7 +28,7 @@ while [[ $# -gt 0 ]]; do
       shift
       ;;
     -h|--help)
-      echo "Usage: $0 [target_dir] [--stack web|fullstack|mobile|backend|cloudflare] [--profile coolify,mobile,telegram,design,reverse,cloudflare] [--force]"
+      echo "Usage: $0 [target_dir] [--stack web|fullstack|mobile|backend|cloudflare] [--profile coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare] [--force]"
       exit 0
       ;;
     *)
@@ -121,8 +121,10 @@ mcp_file.write_text(json.dumps(merged, indent=2) + "\n")
 print(f"ATTACHED MCP servers to {mcp_file}: {', '.join(attached) if attached else 'none'}")
 
 # Also enable matching servers for Codex in <repo>/.codex/config.toml
-if attached:
-    codex_dir = target / ".codex"
+codex_dir = target / ".codex"
+if attached and codex_dir.is_file():
+    print(f"SKIP Codex config: {codex_dir} is a file, not a folder", file=sys.stderr)
+elif attached:
     codex_dir.mkdir(exist_ok=True)
     codex_cfg = codex_dir / "config.toml"
     existing_toml = codex_cfg.read_text() if codex_cfg.exists() else ""
