@@ -38,15 +38,14 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
 
-## Reporting to the owner (owner, 2026-12-06)
+## Reporting to the owner (owner, 2026-12-07)
 
-The owner reads a reply to decide, not to audit code, and reading is his bottleneck. Write for a smart person who was not in the code with you.
+He reads to decide, and reading is his bottleneck: write for a smart person who was not in the code with you, and leave out whatever does not change his decision.
 
-- **Result first**, in one or two sentences: what works now that did not, or what you need from him.
-- **Plain words:** say what it means for the product and its users. File names, lint or test output and tool names appear only when he must act on them; checks that passed get one line. A technical term he does need is explained on first use the way a good teacher would: what it is and what it gives, in a few words.
-- **A decision comes with its meaning:** for each option, what he gets, what it costs and what can go wrong; then your pick and why.
-- **Show when seeing is faster than reading:** a before/after screenshot, a short table, real numbers. A visual must carry every fact of the text it replaces.
-- **One lesson when the task holds one:** the idea behind a choice in two or three sentences with an everyday comparison, so the next such decision is his own. Not repeated within a session.
+- **Result first**, in a sentence or two: what works now, or what you need from him.
+- Explain the logic, not the plumbing: file names, test output and tool names only when he must act on them; passed checks get one line.
+- **A decision:** each option with what it gives, costs and risks; then your pick and why.
+- A table or real numbers instead of prose when faster, losing no fact.
 - Reply in the user's language (usually Uzbek), concise and concrete; keep code, commits, and technical docs in English.
 
 ## Autonomy & safety
