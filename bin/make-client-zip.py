@@ -39,6 +39,7 @@ EDITS = [
     (RULES + "claude.md", r"; on the owner's machines also the `coolify`[^)]*\)", ")"),
     (RULES + "claude.md", r" Attach other heavy/write servers \([^)]*\) per project", " Attach heavy or write-capable servers per project"),
     (RULES + "core.md", r" On the owner's machines `coolify`[^.]* are attached globally, not per project\.", ""),
+    (RULES + "core.md", r": `mobile` drives [^.]*\.", "."),
     (RULES + "claude.md", r"enabled in the Mac's", "enabled in"),
     ("templates/project-AGENTS.md", r": <https://github\.com/khan-umirzakoff/[^>]+>", "."),
     ("templates/project-AGENTS.md", r"Reply to the owner in Uzbek", "Reply to the owner in his language"),
