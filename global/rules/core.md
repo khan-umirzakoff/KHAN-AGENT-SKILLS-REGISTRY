@@ -35,6 +35,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - Files stay modular: aim under 600 lines, cap 1000.
 - **Git:** `git status --short --branch` before the first edit; a short-lived branch, in its own worktree when work runs in parallel; unrelated changes stay untouched; stage explicit paths. Never force-push or skip git hooks (`--no-verify`).
 - **Production** (the production branch, deploys, live data, migrations on a live database) moves only with the owner's yes in this session. Migrations are additive, and their SQL is read before it runs.
+- **Before coding** (owner, 2026-12-07): when a request reads two ways and the choice changes the result, name both and ask; otherwise state the assumption in one line and go on. A bug fix starts with a test or repro that fails, then makes it pass.
 - **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
 
