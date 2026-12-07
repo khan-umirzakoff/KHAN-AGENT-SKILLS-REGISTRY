@@ -13,9 +13,6 @@ FAKE = r'''#!/usr/bin/env python3
 import os, signal, subprocess, sys, time
 if sys.argv[1:3] == ["login", "status"]:
     sys.exit(0)
-if sys.argv[1:3] == ["features", "list"]:
-    print("apps            stable  true\nplugins         stable  true\nhooks           stable  true")
-    sys.exit(0)
 open(os.environ["FAKE_ARGS"], "w").write("\n".join(sys.argv[1:]))
 prompt = sys.stdin.read()          # must reach EOF: the packet file, not an open pipe
 mode = os.environ.get("FAKE_MODE", "")
@@ -88,12 +85,10 @@ class CodexReviewTest(unittest.TestCase):
         with open(self.packet + ".codex.md") as fh:
             self.assertEqual(fh.read(), "REVIEW OF: check the diff")
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
-        self.assertIn("--ignore-user-config", args)
         self.assertIn("approval_policy=never", args)
+        self.assertTrue(args[-1].startswith("Read-only review."), args[-1])
         self.assertIn("--skip-git-repo-check", args)  # the temp folder is not a git repo
         self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
-        disabled = [args[i + 1] for i, a in enumerate(args) if a == "--disable"]
-        self.assertEqual(disabled, ["apps", "plugins", "hooks"])  # only features Codex knows
 
     def test_stops_a_silent_run_and_its_children(self):
         start = time.monotonic()

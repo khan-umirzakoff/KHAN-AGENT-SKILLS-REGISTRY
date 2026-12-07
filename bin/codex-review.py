@@ -10,9 +10,8 @@ What it fixes (seen in past sessions):
 - Codex refuses to start outside a git repo or in a deleted worktree: checked up front.
 - A stalled run sits silent for hours: its whole process group is stopped after --idle-min
   without output or --timeout-min in total, and when the wrapper itself is cancelled.
-- The reviewer inherited every MCP server, ChatGPT app (Gmail, Drive...) and plugin, and
-  `-c mcp_servers={}` does not remove them: the user config is skipped and those tool
-  sources are switched off, so the reviewer only reads files and searches the web.
+The reviewer keeps the user's MCP servers and plugins for context. Its shell is read-only,
+nobody can approve a tool call, and the packet goes under a read-only instruction.
 Exit codes: 0 done, 2 bad input or setup, 124 stopped by a time limit, 128+N killed by
 signal N, else Codex's own. Run it as a background command and wait for it to finish;
 the answer lands in --out.
@@ -27,9 +26,10 @@ import sys
 import time
 
 EFFORTS = ("low", "medium", "high", "xhigh")
-# Tool sources a reviewer must not have; only the ones this Codex version knows are passed.
-TOOL_FEATURES = ("apps", "plugins", "remote_plugin", "computer_use", "browser_use",
-                 "browser_use_external", "hooks", "memories")
+READ_ONLY = ("Read-only review. Do not change files, and do not call any tool that writes, deploys, "
+             "restarts, sends messages or changes settings or data (Coolify, Cloudflare, Telegram, "
+             "GitHub and the like): read and search only. The review request is in the <stdin> "
+             "block below.")
 CHECK_TIMEOUT_S = 60
 
 
@@ -53,25 +53,15 @@ def quick(cmd, cwd):
         return subprocess.CompletedProcess(cmd, 1, "", str(exc))
 
 
-def features_to_disable(cwd):
-    r = quick(["codex", "features", "list"], cwd)
-    if r.returncode != 0:
-        fail(f"could not read Codex features: {r.stderr.strip()[:300]}")
-    known = {line.split()[0] for line in r.stdout.splitlines() if line.strip()}
-    return [f for f in TOOL_FEATURES if f in known]
-
-
-def build_command(args, workdir, git_ok, disabled):
-    cmd = ["codex", "exec", "--ignore-user-config", "--sandbox", "read-only", "--ephemeral",
-           "--color", "never", "-c", "approval_policy=never",
-           "-c", f"model_reasoning_effort={args.effort}", "-C", workdir, "-o", args.out]
-    for feature in disabled:
-        cmd += ["--disable", feature]
+def build_command(args, workdir, git_ok):
+    cmd = ["codex", "exec", "--sandbox", "read-only", "--ephemeral", "--color", "never",
+           "-c", "approval_policy=never", "-c", f"model_reasoning_effort={args.effort}",
+           "-C", workdir, "-o", args.out]
     if args.model:
         cmd += ["-m", args.model]
     if not git_ok:
         cmd.append("--skip-git-repo-check")
-    cmd.append("-")  # prompt comes from stdin, which is the packet file
+    cmd.append(READ_ONLY)  # Codex appends stdin, which is the packet file, as a <stdin> block
     return cmd
 
 
@@ -196,7 +186,7 @@ def review(args, running):
         fail("Codex is not signed in: run `codex login`")
     r = quick(["git", "-C", workdir, "rev-parse", "--is-inside-work-tree"], workdir)
     git_ok = r.returncode == 0 and r.stdout.strip() == "true"
-    cmd = build_command(args, workdir, git_ok, features_to_disable(workdir))
+    cmd = build_command(args, workdir, git_ok)
 
     print(f"codex-review: effort={args.effort} dir={workdir}"
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)
