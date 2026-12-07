@@ -17,7 +17,7 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shad
 | `telegram` | `telegram_shaxsiy`, `telegram_help` | **Global** since 2026-12-07: both are local daemons (launchd), so sessions only connect and add no memory. Codex gets the read-only `enabled_tools` list (the full set is ~46k tokens per server) |
 | `design` | `pencil` | Repos using Pencil / OpenPencil MCP |
 | `reverse` | `rea` | Reverse-engineering sessions |
-| `cloudflare` | `cloudflare` (`https://mcp.cloudflare.com/mcp`, native Code Mode!) | **Global** since 2026-12-07: remote server, no local process. Sign in once: `/mcp` in Claude, `codex mcp login cloudflare` in Codex |
+| `cloudflare` | `cloudflare` (`https://mcp.cloudflare.com/mcp`, native Code Mode!) | **Global** since 2026-12-07: remote server, no local process. Sign in once (`claude mcp login cloudflare`, `codex mcp login cloudflare`) and pick **Full access** on the consent page |
 
 ## Usage
 
