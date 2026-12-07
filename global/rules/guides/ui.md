@@ -1,6 +1,6 @@
 # Web and mobile UI rules
 
-Read before any web or mobile UI work: a screen, a component, UI copy, motion. A repo's own `DESIGN.md` / `UI-CATALOG.md` wins where it says otherwise.
+Read before any web or mobile UI work: a screen, a component, UI copy, motion. A repo's own `DESIGN.md` / `UI-CATALOG.md` decides the libraries and the look where it says otherwise; the copy rules and the checks always hold.
 
 ## Libraries and the design flow (owner, 2026-12-06)
 

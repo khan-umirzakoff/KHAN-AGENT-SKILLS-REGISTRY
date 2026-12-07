@@ -7,7 +7,8 @@ Usage: codex-review PACKET [--effort high] [--cd DIR] [--out FILE] [--model M]
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
   the packet is always fed from its file.
-- Codex refuses to start outside a git repo or in a deleted worktree: checked up front.
+- Codex refuses to start outside a git repo, in a deleted worktree or when signed out:
+  the folder and the sign-in are checked up front.
 - A stalled run sits silent for hours: its whole process group is stopped after --idle-min
   without output or --timeout-min in total, and when the wrapper itself is cancelled.
 The reviewer keeps the user's MCP servers and plugins for context. Its shell is read-only,

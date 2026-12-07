@@ -9,9 +9,9 @@ We take many products from zero to MVP quickly and then support them ourselves f
 ## Search first, then build (owner, 2026-12-06)
 
 - **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates). **Skip it** for fixes inside existing code and for a few lines the standard library covers.
-- **Where, in order:** this repo (`rg`) → the repo's catalogs (`UI-CATALOG.md`, `BACKEND-CATALOG.md`, `DESIGN.md`; else the registry `templates/`) → docs for the **installed version** (`context7`) → the live registry (npm, PyPI, crates) → the web (`Exa` first, `Serper` backup) and GitHub (`gh search repos --sort stars`, `gh search code`). The catalogs are a starting point, not a fence.
-- **Choose** on fit, maintenance, docs, licence, dependency weight and adoption **for its niche** (a specialised library can have few stars and still be the best). Take the first that works: **Adopt** as is → **Extend** with a thin wrapper → **Compose** two or three small packages → **Build**, only for logic unique to the project. Pin the version from the live registry and say in one line why a step was skipped.
-- **New is welcome:** a beta, even an alpha, from a maker we can trust (a major company, a proven maintainer) beats our own hand-written version when no stable option is as good or it does far more. Pin the exact version and name the pre-release risk in one line.
+- **Where, in order:** this repo (`rg`) → the repo's catalogs (`UI-CATALOG.md`, `BACKEND-CATALOG.md`, `DESIGN.md`; else the registry `templates/`) → docs for the **installed version** (`context7`) → the live registry (npm, PyPI, crates) → the web (`Exa` first, `Serper` backup) and GitHub (`gh search repos --sort stars`, `gh search code`). The catalogs are a starting point, not a fence: when they hold no good fit, search the web.
+- **Choose** on fit, maintenance (recent release, open issues), docs, licence, dependency weight and adoption **for its niche** (a specialised library can have few stars and still be the best). Take the first that works: **Adopt** as is → **Extend** with a thin wrapper → **Compose** two or three small packages → **Build**, only for logic unique to the project. Pin the version from the live registry and say in one line why a step was skipped.
+- **New is welcome:** prefer the current generation. A beta, even an alpha, from a maker we can trust (a major company, a proven maintainer) beats our own hand-written version when no stable option is as good or it does far more. Never turn it down for its label: pin the exact version and name the pre-release risk in one line.
 - **Honest search:** name any channel you could not use (no network, `gh`, an MCP server down); never report "nothing exists" from an incomplete search.
 - `modern-web-guidance` before HTML/CSS/browser-API work: training memory is stale there.
 
@@ -19,14 +19,14 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 - Ponytail (`ponytail@ponytail`) keeps a change small; its "platform feature first" and "never add a dependency for a few lines" cover **small helpers and glue**. For what a maintained library does well (UI components, motion, auth, payments, charts, tables, forms, physics, audio, networking, parsers, crypto), the library **is** the smallest complete change; hand-rolling it is the AI slop Ponytail exists to prevent.
 - **Web and mobile UI work** (a screen, a component, UI copy, motion): read `guides/ui.md` first: library choice, the `impeccable` flow, copy, show-don't-tell and the checks before done.
-- **Games (Godot, Unity, Bevy):** the engine is a starting point, not a limit; when it is the bottleneck, above all for performance, an extension, a native module or a patched build can be the better answer, decided by measuring. Web UI rules do not apply.
+- **Games (Godot, Unity, Bevy):** the engine is a starting point, not a limit; when it is the bottleneck, above all for performance, an extension, a native module or a patched build can be the better answer, decided by measuring. Web UI rules and design templates do not apply.
 - **Replace, don't accumulate:** a change that supersedes old code deletes it in the same change.
 
 ## When something is missing or broken (owner, 2026-12-06)
 
 - **A tool we rely on fails** (an MCP server, search, docs, a build, a sign-in): say in one line what failed and what it blocks, try the known backup (`Exa` → `Serper`; `context7` → the official docs), and carry on only if the result is still trustworthy. Never slide silently onto a weaker path: coding from memory, skipping the check, guessing an API.
 - **Something the task really needs is not installed** (a skill, plugin, MCP server, CLI or library): install it and use it, scoped to **this project** (`npx skills add <repo> -s <skill>` without `-g`; `claude plugin install <id> --scope local`; the project's package manager), and say what you installed in one line. Global installs, paid services and anything that needs a new account or secret wait for the owner.
-- **An MCP server the owner names, or a task needs, is not loaded:** it may be an unattached profile; read `guides/setup.md` before saying it is missing. The same guide covers new projects (scaffolders, `agent-init`) and repos without catalogs.
+- **Read `guides/setup.md`** when starting a new project, when a repo has no catalogs (`UI-CATALOG.md`, `BACKEND-CATALOG.md`), or when an MCP server the owner names or a task needs is not loaded: it may be an unattached profile, so read it before saying the server is missing.
 
 ## Engineering & verification
 
