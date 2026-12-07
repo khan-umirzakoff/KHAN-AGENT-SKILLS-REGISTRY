@@ -272,6 +272,14 @@
       "purpose": "Kokonut UI registry"
     },
     {
+      "name": "shadcn-explorer",
+      "url": "https://shadcn-explorer.inaridiy.com/mcp",
+      "agents": [
+        "claude"
+      ],
+      "purpose": "Search ~90 shadcn registries by meaning, with screenshots"
+    },
+    {
       "name": "shadcn",
       "command": [
         "npx",

@@ -1,6 +1,6 @@
 # Per-Project MCP Profiles
 
-Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shadcn`, `heroui-react`, `kokonutui`, `playwright`). Heavy or production-write servers live in **local-only profiles** outside git at:
+Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shadcn`, `shadcn-explorer`, `heroui-react`, `kokonutui`, `playwright`). Heavy or production-write servers live in **local-only profiles** outside git at:
 
 ```text
 ~/.config/khan-agent-profiles/   (chmod 700, never committed)
