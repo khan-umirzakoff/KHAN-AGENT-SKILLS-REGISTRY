@@ -1,0 +1,132 @@
+"""Self-check for codex-review.py against a fake `codex`. Run: python3 bin/test_codex_review.py"""
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FAKE = r'''#!/usr/bin/env python3
+import os, signal, subprocess, sys, time
+if sys.argv[1:3] == ["login", "status"]:
+    sys.exit(0)
+if sys.argv[1:3] == ["features", "list"]:
+    print("apps            stable  true\nplugins         stable  true\nhooks           stable  true")
+    sys.exit(0)
+open(os.environ["FAKE_ARGS"], "w").write("\n".join(sys.argv[1:]))
+prompt = sys.stdin.read()          # must reach EOF: the packet file, not an open pipe
+mode = os.environ.get("FAKE_MODE", "")
+if mode.startswith("hang"):
+    ignore = ("import signal; signal.signal(signal.SIGINT, signal.SIG_IGN); "
+              "signal.signal(signal.SIGTERM, signal.SIG_IGN); ") if mode == "hang-stubborn" else ""
+    child = subprocess.Popen([sys.executable, "-c", ignore + "import time; time.sleep(120)"])
+    open(os.environ["FAKE_CHILD"], "w").write(str(child.pid))
+    time.sleep(120)
+out = sys.argv[sys.argv.index("-o") + 1]
+open(out, "w").write("REVIEW OF: " + prompt)
+print("done")
+'''
+
+
+def alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+class CodexReviewTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        bindir = os.path.join(self.tmp, "bin")
+        os.mkdir(bindir)
+        fake = os.path.join(bindir, "codex")
+        with open(fake, "w") as fh:
+            fh.write(FAKE)
+        os.chmod(fake, 0o755)
+        self.packet = os.path.join(self.tmp, "packet.md")
+        with open(self.packet, "w") as fh:
+            fh.write("check the diff")
+        self.env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"],
+                        FAKE_ARGS=os.path.join(self.tmp, "args"),
+                        FAKE_CHILD=os.path.join(self.tmp, "child"))
+
+    def start(self, *extra, mode="", packet=None):
+        self.err_path = os.path.join(self.tmp, "stderr")
+        # stdin is a pipe held open for the whole run: the old hang came from exactly this
+        with open(self.err_path, "w") as err:
+            return subprocess.Popen(
+                [sys.executable, os.path.join(HERE, "codex-review.py"), packet or self.packet,
+                 "--cd", self.tmp, *extra],
+                env=dict(self.env, FAKE_MODE=mode), stdin=subprocess.PIPE,
+                stdout=subprocess.DEVNULL, stderr=err)
+
+    def finish(self, proc):
+        try:
+            code = proc.wait(60)
+        finally:
+            proc.stdin.close()
+        with open(self.err_path) as fh:
+            return code, fh.read()
+
+    def child_gone(self):
+        with open(self.env["FAKE_CHILD"]) as fh:
+            pid = int(fh.read())
+        deadline = time.monotonic() + 5
+        while alive(pid) and time.monotonic() < deadline:
+            time.sleep(0.1)
+        return not alive(pid)
+
+    def test_reads_packet_and_writes_answer(self):
+        code, err = self.finish(self.start())
+        self.assertEqual(code, 0, err)
+        with open(self.packet + ".codex.md") as fh:
+            self.assertEqual(fh.read(), "REVIEW OF: check the diff")
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertIn("--ignore-user-config", args)
+        self.assertIn("approval_policy=never", args)
+        self.assertIn("--skip-git-repo-check", args)  # the temp folder is not a git repo
+        self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
+        disabled = [args[i + 1] for i, a in enumerate(args) if a == "--disable"]
+        self.assertEqual(disabled, ["apps", "plugins", "hooks"])  # only features Codex knows
+
+    def test_stops_a_silent_run_and_its_children(self):
+        start = time.monotonic()
+        code, err = self.finish(self.start("--idle-min", "0.05", mode="hang-stubborn"))
+        self.assertEqual(code, 124, err)
+        self.assertIn("printed nothing", err)
+        self.assertTrue(self.child_gone(), "a child that ignores SIGINT and SIGTERM outlived the run")
+        self.assertLess(time.monotonic() - start, 40)
+
+    def test_cancel_stops_codex(self):
+        proc = self.start(mode="hang")
+        deadline = time.monotonic() + 20
+        while not os.path.exists(self.env["FAKE_CHILD"]) and time.monotonic() < deadline:
+            time.sleep(0.1)
+        proc.send_signal(signal.SIGTERM)
+        code, err = self.finish(proc)
+        self.assertEqual(code, 128 + signal.SIGTERM, err)
+        self.assertTrue(self.child_gone())
+
+    def test_rejects_missing_folder(self):
+        code, err = self.finish(self.start("--cd", os.path.join(self.tmp, "gone")))
+        self.assertEqual(code, 2)
+        self.assertIn("does not exist", err)
+
+    def test_never_overwrites_the_packet(self):
+        packet = os.path.join(self.tmp, "p.md.log")
+        with open(packet, "w") as fh:
+            fh.write("keep me")
+        code, err = self.finish(self.start("--out", os.path.join(self.tmp, "p.md"), packet=packet))
+        self.assertEqual(code, 2, err)
+        with open(packet) as fh:
+            self.assertEqual(fh.read(), "keep me")
+
+
+if __name__ == "__main__":
+    unittest.main()

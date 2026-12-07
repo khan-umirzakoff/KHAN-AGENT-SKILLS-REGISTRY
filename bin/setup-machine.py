@@ -51,14 +51,16 @@ for t in missing:
 if not have("claude") or not have("node"):
     sys.exit("Install the missing tools above, then run this again.")
 
-# 2. agent-init command
-link = HOME / ".local/bin/agent-init"
-target = ROOT / "bin/init-project.sh"
-if not link.exists():
-    def make_link():
-        link.parent.mkdir(parents=True, exist_ok=True)
-        link.symlink_to(target)
-    step(f"link {link} -> {target}", fn=make_link)
+# 2. agent-init and codex-review commands
+for name, script in (("agent-init", "init-project.sh"), ("codex-review", "codex-review.py")):
+    link, target = HOME / ".local/bin" / name, ROOT / "bin" / script
+    if not link.exists():  # also true for a dangling link, which is replaced
+        def make_link(link=link, target=target):
+            link.parent.mkdir(parents=True, exist_ok=True)
+            if link.is_symlink():
+                link.unlink()
+            link.symlink_to(target)
+        step(f"link {link} -> {target}", fn=make_link)
 
 # 3. Global skills (vercel-labs/skills CLI), grouped by source repo
 installed = {p.name for d in (".agents/skills", ".claude/skills") for p in (HOME / d).glob("*")}
