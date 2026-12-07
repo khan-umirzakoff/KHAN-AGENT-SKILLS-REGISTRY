@@ -11,12 +11,14 @@ What it fixes (seen in past sessions):
 - A stalled run sits silent for hours: its whole process group is stopped after --idle-min
   without output or --timeout-min in total, and when the wrapper itself is cancelled.
 The reviewer keeps the user's MCP servers and plugins for context. Its shell is read-only,
-nobody can approve a tool call, and the packet goes under a read-only instruction.
+Coolify and Cloudflare servers expose only their reading tools for this run (the user's
+own config is untouched), and the packet goes under a read-only instruction.
 Exit codes: 0 done, 2 bad input or setup, 124 stopped by a time limit, 128+N killed by
 signal N, else Codex's own. Run it as a background command and wait for it to finish;
 the answer lands in --out.
 """
 import argparse
+import json
 import math
 import os
 import shutil
@@ -31,6 +33,19 @@ READ_ONLY = ("Read-only review. Do not change files, and do not call any tool th
              "GitHub and the like): read and search only. The review request is in the <stdin> "
              "block below.")
 CHECK_TIMEOUT_S = 60
+# Reading tools per server, matched by what the server runs rather than its name. An allow-list,
+# so a tool added by an update stays hidden from reviewers until it is listed here.
+# Coolify: tools annotated readOnlyHint in @masonator/coolify-mcp 3.10.1 (TOOL_ANNOTATIONS).
+# Cloudflare: tools whose descriptions only read; `execute` and `submit_feedback` are left out.
+READ_TOOLS = {
+    "@masonator/coolify-mcp": [
+        "get_version", "get_mcp_version", "list_instances", "get_infrastructure_overview",
+        "list_servers", "list_applications", "list_databases", "list_services",
+        "list_deployments", "get_server", "get_application", "get_database", "get_service",
+        "server_resources", "server_domains", "list_destinations", "diagnose_app", "coolify_url",
+        "diagnose_server", "find_issues", "search_docs", "application_logs", "logs", "teams"],
+    "mcp.cloudflare.com": ["d1_studio", "docs", "search", "usage_alert", "whoami"],
+}
 
 
 class Cancelled(Exception):
@@ -53,10 +68,36 @@ def quick(cmd, cwd):
         return subprocess.CompletedProcess(cmd, 1, "", str(exc))
 
 
-def build_command(args, workdir, git_ok):
+def read_only_overrides(cwd):
+    """`-c` flags that narrow matching MCP servers to their reading tools for this run only."""
+    r = quick(["codex", "mcp", "list", "--json"], cwd)
+    try:
+        servers = json.loads(r.stdout) if r.returncode == 0 else None
+    except ValueError:
+        servers = None
+    if not isinstance(servers, list):
+        fail("could not read Codex's MCP servers, so write tools could not be hidden")
+    flags = []
+    for server in servers:
+        transport = json.dumps(server.get("transport") or {})
+        tools = next((t for marker, t in READ_TOOLS.items() if marker in transport), None)
+        if tools is None or not server.get("enabled"):
+            continue
+        name = server["name"]
+        g = quick(["codex", "mcp", "get", name, "--json"], cwd)
+        try:
+            narrowed = json.loads(g.stdout).get("enabled_tools") if g.returncode == 0 else None
+        except ValueError:
+            fail(f"could not read the MCP server {name}")
+        allowed = [t for t in tools if narrowed is None or t in narrowed]  # never widen
+        flags += ["-c", f"mcp_servers.{name}.enabled_tools={json.dumps(allowed)}"]
+    return flags
+
+
+def build_command(args, workdir, git_ok, overrides):
     cmd = ["codex", "exec", "--sandbox", "read-only", "--ephemeral", "--color", "never",
            "-c", "approval_policy=never", "-c", f"model_reasoning_effort={args.effort}",
-           "-C", workdir, "-o", args.out]
+           "-C", workdir, "-o", args.out, *overrides]
     if args.model:
         cmd += ["-m", args.model]
     if not git_ok:
@@ -186,7 +227,7 @@ def review(args, running):
         fail("Codex is not signed in: run `codex login`")
     r = quick(["git", "-C", workdir, "rev-parse", "--is-inside-work-tree"], workdir)
     git_ok = r.returncode == 0 and r.stdout.strip() == "true"
-    cmd = build_command(args, workdir, git_ok)
+    cmd = build_command(args, workdir, git_ok, read_only_overrides(workdir))
 
     print(f"codex-review: effort={args.effort} dir={workdir}"
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)

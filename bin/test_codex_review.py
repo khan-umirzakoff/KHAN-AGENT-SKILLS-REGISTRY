@@ -1,4 +1,5 @@
 """Self-check for codex-review.py against a fake `codex`. Run: python3 bin/test_codex_review.py"""
+import json
 import os
 import shutil
 import signal
@@ -10,8 +11,22 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = r'''#!/usr/bin/env python3
-import os, signal, subprocess, sys, time
+import json, os, signal, subprocess, sys, time
 if sys.argv[1:3] == ["login", "status"]:
+    sys.exit(0)
+if sys.argv[1:4] == ["mcp", "list", "--json"]:
+    print(json.dumps([
+        {"name": "coolify_a", "enabled": True,
+         "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
+        {"name": "coolify_off", "enabled": False,
+         "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
+        {"name": "cloudflare", "enabled": True,
+         "transport": {"type": "streamable_http", "url": "https://mcp.cloudflare.com/mcp"}},
+        {"name": "docs", "enabled": True, "transport": {"type": "stdio", "args": ["docs-mcp"]}}]))
+    sys.exit(0)
+if sys.argv[1:3] == ["mcp", "get"]:
+    narrowed = ["whoami", "execute"] if sys.argv[3] == "cloudflare" else None
+    print(json.dumps({"name": sys.argv[3], "enabled_tools": narrowed}))
     sys.exit(0)
 open(os.environ["FAKE_ARGS"], "w").write("\n".join(sys.argv[1:]))
 prompt = sys.stdin.read()          # must reach EOF: the packet file, not an open pipe
@@ -89,6 +104,15 @@ class CodexReviewTest(unittest.TestCase):
         self.assertTrue(args[-1].startswith("Read-only review."), args[-1])
         self.assertIn("--skip-git-repo-check", args)  # the temp folder is not a git repo
         self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
+        overrides = [args[i + 1] for i, a in enumerate(args) if a == "-c" and "enabled_tools" in args[i + 1]]
+        self.assertEqual(len(overrides), 2, overrides)  # disabled and unrelated servers untouched
+        coolify = overrides[0].split("=", 1)
+        self.assertEqual(coolify[0], "mcp_servers.coolify_a.enabled_tools")
+        allowed = json.loads(coolify[1])
+        self.assertIn("list_applications", allowed)
+        self.assertNotIn("deploy", allowed)
+        # the user had narrowed Cloudflare already: keep only the overlap, never widen
+        self.assertEqual(overrides[1], 'mcp_servers.cloudflare.enabled_tools=["whoami"]')
 
     def test_stops_a_silent_run_and_its_children(self):
         start = time.monotonic()
