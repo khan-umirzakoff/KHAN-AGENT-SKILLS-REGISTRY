@@ -178,7 +178,8 @@ def positive_minutes(text):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="codex-review", description=__doc__.split("\n")[0])
+    p = argparse.ArgumentParser(prog="codex-review", description=__doc__,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("packet", help="file with the review request (never stdin)")
     p.add_argument("--effort", default="high", choices=EFFORTS)
     p.add_argument("--cd", help="folder Codex reads (default: current)")
