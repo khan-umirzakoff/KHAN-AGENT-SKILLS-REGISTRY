@@ -39,7 +39,7 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 ### MCP & Code Mode
 
-- Global MCPs stay minimal (Core + `serper` + `serena`; on the owner's machines also the `coolify` and `glitchtip` profiles, at user scope, because every own project deploys there). Attach other heavy/write servers (`coolify-uz`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
+- Global MCPs stay minimal (Core + `serper` + `serena`; on the owner's machines also the `coolify`, `glitchtip`, `cloudflare` and `telegram` profiles, at user scope, because every own project uses them; sending a Telegram message still needs the owner's yes). Attach other heavy/write servers (`coolify-uz`, `mobile`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
 - Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).
 - `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in the Mac's `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
 

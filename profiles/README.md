@@ -10,14 +10,14 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shad
 
 | Profile | Servers attached to project `.mcp.json` | When to attach |
 | :--- | :--- | :--- |
-| `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway |
+| `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway. Runs `@masonator/coolify-mcp@latest` through `npx-mcp`, so it updates itself |
 | `coolify-uz` | `coolify_uz_write` | Only when a task needs the uz server (rarely) |
 | `glitchtip` | `glitchtip` | **Global**, like `coolify`: errors of every deployed project |
 | `mobile` | `mobile-mcp` | Expo / React Native / iOS / Android repos |
-| `telegram` | `telegram_shaxsiy`, `telegram_help` | Telegram bot / Mini App / automation repos |
+| `telegram` | `telegram_shaxsiy`, `telegram_help` | **Global** since 2026-12-07: both are local daemons (launchd), so sessions only connect and add no memory. Codex gets the read-only `enabled_tools` list (the full set is ~46k tokens per server) |
 | `design` | `pencil` | Repos using Pencil / OpenPencil MCP |
 | `reverse` | `rea` | Reverse-engineering sessions |
-| `cloudflare` | `cloudflare` (`https://mcp.cloudflare.com/mcp`, native Code Mode!) | Cloudflare Workers / Pages / R2 / D1 / DO repos |
+| `cloudflare` | `cloudflare` (`https://mcp.cloudflare.com/mcp`, native Code Mode!) | **Global** since 2026-12-07: remote server, no local process. Sign in once: `/mcp` in Claude, `codex mcp login cloudflare` in Codex |
 
 ## Usage
 
