@@ -126,9 +126,13 @@
   },
   "profileMcps": {
     "coolify": [
-      "coolify_uz_write",
-      "coolify_de_write",
       "coolify_khan_write",
+      "coolify_de_write"
+    ],
+    "coolify-uz": [
+      "coolify_uz_write"
+    ],
+    "glitchtip": [
       "glitchtip"
     ],
     "mobile": [

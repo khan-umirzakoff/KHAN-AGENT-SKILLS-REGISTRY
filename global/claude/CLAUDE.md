@@ -36,7 +36,7 @@ Ponytail (`ponytail@ponytail`) keeps a change small; this section says what "sma
 
 - **New projects:** scaffold TypeScript monorepos with `Better-T-Stack` (`bun create better-t-stack@latest`) or multi-language stacks with `Better Fullstack` (`bun create better-fullstack@latest`), then run `agent-init . --stack <web|fullstack|mobile|backend|cloudflare>` (plus `--profile <names>` if needed) to copy `SPEC.md`, the starter `AGENTS.md` and the matching catalogs.
 - **Existing repos without local catalogs:** fall back to `~/Projects/AGENT-SKILLS-REGISTRY/templates/{DESIGN.md,UI-CATALOG.md,components.json}` for web/mobile UI, `BACKEND-CATALOG.md` for backend choices and `STACK-HUB.md` for on-demand skills and stack builders, unless the repo's own `AGENTS.md` / `DESIGN.md` defines a different system.
-- **Per-project MCP profiles:** local-only profiles (on machines that have them) live at `~/.config/khan-agent-profiles/{coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare}.mcp.json`. When a task needs one that is not active, attach it with `agent-init . --profile <name>` (writes git-excluded `.mcp.json` and `.codex/config.toml`) and say if a session reload is needed. Every own project that deploys to Coolify carries `coolify`.
+- **Per-project MCP profiles:** local-only profiles (on machines that have them) live at `~/.config/khan-agent-profiles/{coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare}.mcp.json`. When a task needs one that is not active, attach it with `agent-init . --profile <name>` (writes git-excluded `.mcp.json` and `.codex/config.toml`) and say if a session reload is needed. On the owner's machines `coolify` and `glitchtip` are attached globally, not per project.
 
 ## Engineering & verification
 
@@ -129,7 +129,7 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 ### MCP & Code Mode
 
-- Global MCPs stay minimal (Core + `serper` + `serena`). Attach heavy/write servers (`coolify`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
+- Global MCPs stay minimal (Core + `serper` + `serena`; on the owner's machines also the `coolify` and `glitchtip` profiles, at user scope, because every own project deploys there). Attach other heavy/write servers (`coolify-uz`, `mobile`, `telegram`, `design`, `reverse`) per project via `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>`.
 - Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).
 - `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in the Mac's `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
 
