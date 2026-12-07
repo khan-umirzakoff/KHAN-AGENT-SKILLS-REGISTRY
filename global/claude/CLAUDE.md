@@ -40,6 +40,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - **Before coding** (owner, 2026-12-07): if you do not understand the request, or it reads two ways that lead to different results, ask first; otherwise state your reading in one line and go on. Decide how you will prove it works; a bug fix starts from a failing test or repro. No silent crude workaround: if it matters, stop and ask; otherwise name it at the end.
 - **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
+- **What you learn** (owner, 2026-12-07): a verified fact the next agent will need goes where git carries it: about this project, into its `AGENTS.md` / `docs/`; about an outside service several projects use, into that service's private notes repo under `~/PROJECTS` (WLCM and Paylov: `WLCM-DOCS`, clone `wlcm-docs` if missing), never into this public registry or a copy inside a project. Agent memory holds only a pointer to it.
 
 ## Reporting to the owner (owner, 2026-12-07)
 
