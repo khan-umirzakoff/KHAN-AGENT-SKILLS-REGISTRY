@@ -29,6 +29,6 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 ### Search, MCP and plugins
 
 - Exa is the default search (`web_search_exa`, then `web_fetch_exa` for full pages). The built-in `WebSearch` is denied in `~/.claude/settings.json` (it returned stale facts in the 2026-11-22 benchmark), so do not reach for it. If Exa asks for sign-in, say so (the owner authorizes it with `/mcp`) and use the `serper` MCP where installed (`google_search`, `scrape`), also the live Google check, meanwhile. Popular GitHub repos: `gh search repos --sort stars`.
-- Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'` (owner, 2026-11-30).
+- Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/*)"]}}'` (owner, 2026-11-30).
 - Global MCPs stay minimal (Core + `serper` + `serena`; on the owner's machines also the `coolify`, `glitchtip`, `cloudflare` and `telegram` profiles, at user scope, because every own project uses them; sending a Telegram message still needs the owner's yes). Attach other heavy/write servers (`coolify-uz`, `mobile`, `design`, `reverse`) per project with `agent-init . --profile <name>`.
 - Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).
