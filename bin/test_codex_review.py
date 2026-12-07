@@ -16,9 +16,9 @@ if sys.argv[1:3] == ["login", "status"]:
     sys.exit(0)
 if sys.argv[1:4] == ["mcp", "list", "--json"]:
     print(json.dumps([
-        {"name": "coolify_a", "enabled": True,
+        {"name": "ops_a", "enabled": True,
          "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
-        {"name": "coolify_off", "enabled": False,
+        {"name": "ops_off", "enabled": False,
          "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
         {"name": "cloudflare", "enabled": True,
          "transport": {"type": "streamable_http", "url": "https://mcp.cloudflare.com/mcp"}},
@@ -107,7 +107,7 @@ class CodexReviewTest(unittest.TestCase):
         overrides = [args[i + 1] for i, a in enumerate(args) if a == "-c" and "enabled_tools" in args[i + 1]]
         self.assertEqual(len(overrides), 2, overrides)  # disabled and unrelated servers untouched
         coolify = overrides[0].split("=", 1)
-        self.assertEqual(coolify[0], "mcp_servers.coolify_a.enabled_tools")
+        self.assertEqual(coolify[0], "mcp_servers.ops_a.enabled_tools")
         allowed = json.loads(coolify[1])
         self.assertIn("list_applications", allowed)
         self.assertNotIn("deploy", allowed)

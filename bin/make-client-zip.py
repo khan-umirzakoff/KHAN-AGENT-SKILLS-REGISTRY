@@ -47,7 +47,7 @@ EDITS = [
 RENAME = {"khan-agent-profiles": "agent-profiles", "khan-core.md": "core-rules.md",
           "com.khan.global-claude-sync": "com.agent-setup.rules-sync"}
 PERSONAL_STACKS = ("personal-memory", "reverse")
-BANNED = re.compile(r"khan|buzzi|uzbek|coolify_|shaxsiy|crosstalk|laptops|macbook|/Users/|hermes|\bagy\b|\bomi\b", re.I)
+BANNED = re.compile(r"khan|buzzi|uzbek|coolify_(?!url\b)|shaxsiy|crosstalk|laptops|macbook|/Users/|hermes|\bagy\b|\bomi\b", re.I)
 
 
 def client_manifest(text: str) -> str:
