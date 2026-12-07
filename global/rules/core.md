@@ -8,7 +8,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 ## Search first, then build (owner, 2026-12-06)
 
-- **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates). **Skip it** for fixes inside existing code and for a few lines the standard library covers.
+- **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before acting on a fact you are not sure of (an API, a flag, a version, how a tool behaves): look it up, don't guess (owner, 2026-12-07). **Skip it** for small fixes that need no outside fact (a sign, a typo, a rename) and for a few lines the standard library covers.
 - **Where, in order:** this repo (`rg`) → the repo's catalogs (`UI-CATALOG.md`, `BACKEND-CATALOG.md`, `DESIGN.md`; else the registry `templates/`) → docs for the **installed version** (`context7`) → the live registry (npm, PyPI, crates) → the web (`Exa` first, `Serper` backup) and GitHub (`gh search repos --sort stars`, `gh search code`). The catalogs are a starting point, not a fence: when they hold no good fit, search the web.
 - **Choose** on fit, maintenance (recent release, open issues), docs, licence, dependency weight and adoption **for its niche** (a specialised library can have few stars and still be the best). Take the first that works: **Adopt** as is → **Extend** with a thin wrapper → **Compose** two or three small packages → **Build**, only for logic unique to the project. Pin the version from the live registry and say in one line why a step was skipped.
 - **New is welcome:** prefer the current generation. A beta, even an alpha, from a maker we can trust (a major company, a proven maintainer) beats our own hand-written version when no stable option is as good or it does far more. Never turn it down for its label: pin the exact version and name the pre-release risk in one line.
@@ -35,7 +35,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - Files stay modular: aim under 600 lines, cap 1000.
 - **Git:** `git status --short --branch` before the first edit; a short-lived branch, in its own worktree when work runs in parallel; unrelated changes stay untouched; stage explicit paths. Never force-push or skip git hooks (`--no-verify`).
 - **Production** (the production branch, deploys, live data, migrations on a live database) moves only with the owner's yes in this session. Migrations are additive, and their SQL is read before it runs.
-- **Before coding** (owner, 2026-12-07): when a request reads two ways and the choice changes the result, name both and ask; otherwise state the assumption in one line and go on. A bug fix starts with a test or repro that fails, then makes it pass.
+- **Before coding** (owner, 2026-12-07): when a request reads two ways and the choice changes the result, name both and ask; otherwise state your reading in one line and go on. A bug fix starts with a test or repro that fails, then makes it pass.
 - **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
 
