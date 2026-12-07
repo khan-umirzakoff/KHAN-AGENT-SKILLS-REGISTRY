@@ -32,6 +32,8 @@ EDITS = [
     (RULES + "core.md", r" Commit and push right away \(the repo is public[^)]*\); both laptops pull it every 30 minutes\.",
      " Then run `bin/sync.sh` there. Rules of your own go in `global/rules/local.md`, which an update never overwrites."),
     (RULES + "core.md", r" \(usually Uzbek\)", ""),
+    (RULES + "core.md", r" \(WLCM and Paylov: [^)]*\)", ""),
+    (RULES + "core.md", r"never into this public registry or", "never into this registry or"),
     (RULES + "guides/ui.md", "«Kirim qo'shish»", '"Add income"'),
     (RULES + "claude.md", r"### Codex \(OpenAI, ChatGPT Plus — separate quota\)",
      "### Codex (only where the Codex CLI is installed; otherwise an Opus subagent does these reviews)"),
