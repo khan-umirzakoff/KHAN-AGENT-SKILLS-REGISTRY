@@ -16,7 +16,7 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
   | Haiku | wide search, log/test digestion, inventories of many files; never judgement calls | low (lookups) or medium (digests that summarise) |
   | Fable | never for subagents or reviews (too expensive) | — |
 
-- **Effort by stakes, not by size:** `low` when the answer is looked up, not reasoned; `medium` when a clear pattern already exists in the repo; `high` whenever new code or a verdict is produced (the default when unsure); `xhigh` when a mistake is expensive or cannot be undone (money, auth, live data, releases); `max` only when the owner asks.
+- **Effort follows stakes, not size** (the table's column is the default): `low` for lookups, `medium` when the repo already has the pattern, `high` for new code or a verdict (default when unsure), `xhigh` when a mistake is costly or irreversible, `max` only when the owner asks.
 - **Reviews & safety:** one review per finished non-trivial change against the real diff, by a different model where possible. Agent output is not completion evidence — inspect diffs and run checks yourself. Delegated agents never merge production branches, deploy, mutate production data, or handle production secrets.
 
 ### Codex (OpenAI, ChatGPT Plus — separate quota)
@@ -28,8 +28,7 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 ### Search, MCP and plugins
 
-- Exa is the default search (`web_search_exa`, then `web_fetch_exa` for full pages). The built-in `WebSearch` is denied in `~/.claude/settings.json` (benchmark 2026-11-22: WebSearch 1/9 fresh facts, Exa 9/9), so do not reach for it. If Exa asks for sign-in, say so (the owner authorizes it with `/mcp`) and use the `serper` MCP where installed (`google_search`, `scrape`), also the live Google check, meanwhile. Popular GitHub repos: `gh search repos --sort stars`.
+- Exa is the default search (`web_search_exa`, then `web_fetch_exa` for full pages). The built-in `WebSearch` is denied in `~/.claude/settings.json` (it returned stale facts in the 2026-11-22 benchmark), so do not reach for it. If Exa asks for sign-in, say so (the owner authorizes it with `/mcp`) and use the `serper` MCP where installed (`google_search`, `scrape`), also the live Google check, meanwhile. Popular GitHub repos: `gh search repos --sort stars`.
 - Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/web_search_exa)","mcp(exa/web_fetch_exa)"]}}'` (owner, 2026-11-30).
 - Global MCPs stay minimal (Core + `serper` + `serena`; on the owner's machines also the `coolify`, `glitchtip`, `cloudflare` and `telegram` profiles, at user scope, because every own project uses them; sending a Telegram message still needs the owner's yes). Attach other heavy/write servers (`coolify-uz`, `mobile`, `design`, `reverse`) per project with `agent-init . --profile <name>`.
-- `ENABLE_TOOL_SEARCH=auto` and `CLAUDE_CODE_EXPERIMENTAL_CODE_MODE=1` are enabled in the Mac's `~/.claude/settings.json` to defer schemas and filter multi-step tool outputs in JS before returning to context.
 - Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).
