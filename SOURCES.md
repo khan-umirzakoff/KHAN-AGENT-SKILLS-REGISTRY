@@ -15,4 +15,5 @@ Outside repos this setup installs or took ideas from: what we took and where it 
 | [Jakubantalik/transitions.dev](https://github.com/Jakubantalik/transitions.dev) | Installed skills | `transitions-dev`, `transitions-polish` | motion work |
 | [vercel-labs/skills](https://github.com/vercel-labs/skills) | Installed skill and CLI | `find-skills`; `npx skills add` installs every skill | `setup-machine.py` |
 | [AmanVarshney01/create-better-t-stack](https://github.com/AmanVarshney01/create-better-t-stack), [Marve10s/Better-Fullstack](https://github.com/Marve10s/Better-Fullstack) | Used to scaffold | New TypeScript and multi-language projects | `guides/setup.md` |
+| [openai/codex](https://github.com/openai/codex/blob/main/codex-rs/prompts/templates/review/rubric.md) review rubric | Ideas only (2026-12-08) | A finding must be provable in the code and caused by the change; no findings beats padding | `bin/codex-review.py` prompt; `claude.md` "Acting on a review" |
 | [masonator/coolify-mcp](https://www.npmjs.com/package/@masonator/coolify-mcp) | Installed MCP | Coolify tools; its `readOnlyHint` list is what reviewers get | profiles; `bin/codex-review.py` |

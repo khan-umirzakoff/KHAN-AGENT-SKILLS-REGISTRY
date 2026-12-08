@@ -36,9 +36,10 @@ READ_ONLY = ("Read-only review. Do not change files, and do not call any tool th
              "Report only findings you confirmed in the code, each with a concrete failure "
              "(input or state -> wrong result) and a severity: P0 data loss, security hole, wrong "
              "money or production down; P1 a bug a user hits on a normal path; P2 a real bug on a "
-             "rare path. Put anything plausible but unproven, any hardening nobody needs yet, "
-             "style or 'consider ...' in one line each under 'Not acted on', or leave it out. "
-             "Also name hand-rolled code that a maintained library could replace. If nothing "
+             "rare path. Put anything plausible but unproven, an older bug the change under review "
+             "did not cause (unless P0), any hardening nobody needs yet, style or 'consider ...' "
+             "in one line each under 'Not acted on', or leave it out. Also name hand-rolled code "
+             "that a maintained library could replace, and code the task did not need. If nothing "
              "qualifies, say so; do not pad. The review request is in the <stdin> block below.")
 CHECK_TIMEOUT_S = 60
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,

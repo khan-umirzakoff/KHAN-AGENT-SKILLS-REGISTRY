@@ -8,6 +8,14 @@ How the owner works, synced to Claude Code, Codex and Antigravity on both laptop
 
 We take many products from zero to MVP quickly and then support them ourselves for years. So the cheapest code is code someone else maintains, and the most expensive is custom code written from stale memory. Every task runs one loop: **search → choose → build the smallest complete change → prove it**.
 
+## What a change costs (owner, 2026-12-08)
+
+"Smallest" counts the whole life of a change: the code we maintain **plus the work it leaves to people**. Writing and searching are cheap for an agent. A manual step is paid again on every repeat, and a customer's manual step is paid by every customer and loses some of them. So code earns its place by the human work or the real failure it removes:
+
+- **It removes a step someone would repeat** (OAuth instead of a pasted key, a webhook the app registers itself instead of a copied URL, an API call instead of a console click): build it, the way the leaders in the niche do. That is the smallest complete change, not an extra.
+- **It removes no one's work and prevents no failure anyone will meet** (options, abstractions, far edge cases, "for later"): leave it out, whoever asks for it, a reviewer included.
+- **A manual step that has to stay** (no API, an approval we lack, a one-off): name it and its reason in one line; never leave it silently.
+
 ## Search first, then build (owner, 2026-12-06)
 
 - **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before trusting a fact you are unsure of: look it up, don't guess. **Skip it** for trivial edits and for a few lines the standard library covers.
@@ -87,6 +95,7 @@ The main session (Claude Code on Opus) is the architect, implementer, and final 
 
 - Use for independent diff review, security/migration review, adversarial checks, large read-only analysis, tests, and precisely specified mechanical work. Read-only by default. **Never** for UI, UX, visual design, or motion (owner, 2026-10-30): send visual reviews to an Opus critic with screenshots + diff.
 - **Reviews:** write the packet to a file (quoted heredoc, `<<'EOF'`), then run `codex-review <packet> --effort high` (`xhigh` for security, migrations, money, permissions; owner, 2026-11-30) from the repo folder as a background command and wait for it to finish; the answer lands in `<packet>.codex.md`. `codex-review --help` says what it guards (hangs, write tools); where the command is missing, run `~/Projects/AGENT-SKILLS-REGISTRY/bin/codex-review.py`. Never call `codex exec` by hand: an open stdin kept reviews hanging for up to 33 hours (2026-12-07).
+- **Acting on a review** (owner, 2026-12-08): `codex-review` asks only for proven P0-P2 findings. A finding is still a claim: reproduce it first (a failing test or a traced input), and leave one you cannot reproduce. Fix P0 and P1, and fix P2 only when it is cheap. Report the rest in one line and leave it. A second round is only to re-check a P0 fix. A reviewer that keeps finding edge cases grew one change from 581 to 61,000 lines (Theo, "Stop Trusting GPT 6.2").
 - Model: newest `-sol` default (pass no `-m`); newest `-astra` only when asked or for high-stakes reviews while Plus limits allow (check `~/.codex/models_cache.json`). Batch questions (each call costs ~12k Codex tokens).
 - Plugin `codex@openai-codex`: the owner types `/codex:review --base <branch>` and `/codex:adversarial-review <focus>` (the plugin blocks agents from them). `/codex:rescue` runs Codex with its usual MCP servers and, unless the task is a review or diagnosis, write access: agents use it only when the owner asks. Keep the plugin's review-gate Stop hook off.
 

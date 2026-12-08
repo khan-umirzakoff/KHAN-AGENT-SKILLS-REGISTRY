@@ -6,6 +6,14 @@ How the owner works, synced to Claude Code, Codex and Antigravity on both laptop
 
 We take many products from zero to MVP quickly and then support them ourselves for years. So the cheapest code is code someone else maintains, and the most expensive is custom code written from stale memory. Every task runs one loop: **search → choose → build the smallest complete change → prove it**.
 
+## What a change costs (owner, 2026-12-08)
+
+"Smallest" counts the whole life of a change: the code we maintain **plus the work it leaves to people**. Writing and searching are cheap for an agent. A manual step is paid again on every repeat, and a customer's manual step is paid by every customer and loses some of them. So code earns its place by the human work or the real failure it removes:
+
+- **It removes a step someone would repeat** (OAuth instead of a pasted key, a webhook the app registers itself instead of a copied URL, an API call instead of a console click): build it, the way the leaders in the niche do. That is the smallest complete change, not an extra.
+- **It removes no one's work and prevents no failure anyone will meet** (options, abstractions, far edge cases, "for later"): leave it out, whoever asks for it, a reviewer included.
+- **A manual step that has to stay** (no API, an approval we lack, a one-off): name it and its reason in one line; never leave it silently.
+
 ## Search first, then build (owner, 2026-12-06)
 
 - **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before trusting a fact you are unsure of: look it up, don't guess. **Skip it** for trivial edits and for a few lines the standard library covers.
