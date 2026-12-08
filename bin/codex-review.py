@@ -43,13 +43,10 @@ READ_ONLY = ("Read-only review. Do not change files, and do not call any tool th
              "that a maintained library could replace, and code the task did not need. If nothing "
              "qualifies, say so; do not pad. The review request is in the <stdin> block below.")
 CHECK_TIMEOUT_S = 60
-# Owner, 2026-12-08: on ordinary PRs GPT-6.2 Sol finds the same bugs as 6.1 with about 55% more
-# comments (CodeRabbit, 42 PRs), so reviews stay on 6.1. On two of our money diffs 6.2 found 8
-# of the 9 bugs later fixed and 6.1 found 3, so xhigh (money, security, migrations, permissions)
-# stays on 6.2. Move a pin only after an A/B on real packets, then set JUDGED to the newest Sol
-# that was compared.
-REVIEW_MODEL = "gpt-6.1-sol"
-XHIGH_MODEL = "gpt-6.2-sol"
+# Owner, 2026-12-08: a new Sol becomes the reviewer only after an A/B on real packets, never by
+# a silent upgrade. 6.2 beat 6.1 on our money diffs (8 of 9 later-fixed bugs against 3) at three
+# times the findings. After an A/B set both lines below.
+REVIEW_MODEL = "gpt-6.2-sol"
 JUDGED = (6, 2)
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
 # so a tool added by an update stays hidden from reviewers until it is listed here.
@@ -112,9 +109,9 @@ def read_only_overrides(cwd):
     return flags
 
 
-def review_model(effort):
+def review_model():
     """The pinned model while Codex lists it, and a note when the pin needs a human look."""
-    pin = XHIGH_MODEL if effort == "xhigh" else REVIEW_MODEL
+    pin = REVIEW_MODEL
     try:
         with open(os.path.expanduser("~/.codex/models_cache.json")) as fh:
             slugs = [m["slug"] for m in json.load(fh)["models"]]
@@ -220,7 +217,7 @@ def main(argv=None):
     p.add_argument("--effort", default="high", choices=EFFORTS)
     p.add_argument("--cd", help="folder Codex reads (default: current)")
     p.add_argument("--out", help="answer file (default: <packet>.codex.md)")
-    p.add_argument("--model", help="default: the model pinned for the effort")
+    p.add_argument("--model", help="default: the pinned REVIEW_MODEL")
     p.add_argument("--timeout-min", type=positive_minutes, default=45)
     p.add_argument("--idle-min", type=positive_minutes, default=15)
     args = p.parse_args(argv)
@@ -265,7 +262,7 @@ def review(args, running):
     r = quick(["git", "-C", workdir, "rev-parse", "--is-inside-work-tree"], workdir)
     git_ok = r.returncode == 0 and r.stdout.strip() == "true"
     if not args.model:
-        args.model, note = review_model(args.effort)
+        args.model, note = review_model()
         if note:
             print(f"codex-review: {note}", file=sys.stderr, flush=True)
     cmd = build_command(args, workdir, git_ok, read_only_overrides(workdir))
