@@ -64,9 +64,16 @@ class CodexReviewTest(unittest.TestCase):
         self.packet = os.path.join(self.tmp, "packet.md")
         with open(self.packet, "w") as fh:
             fh.write("check the diff")
-        self.env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"],
+        self.cache = os.path.join(self.tmp, ".codex", "models_cache.json")
+        os.mkdir(os.path.dirname(self.cache))
+        self.models("gpt-6.2-sol", "gpt-6.1-sol")
+        self.env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], HOME=self.tmp,
                         FAKE_ARGS=os.path.join(self.tmp, "args"),
                         FAKE_CHILD=os.path.join(self.tmp, "child"))
+
+    def models(self, *slugs):
+        with open(self.cache, "w") as fh:
+            json.dump({"models": [{"slug": s} for s in slugs]}, fh)
 
     def start(self, *extra, mode="", packet=None):
         self.err_path = os.path.join(self.tmp, "stderr")
@@ -113,6 +120,21 @@ class CodexReviewTest(unittest.TestCase):
         self.assertNotIn("deploy", allowed)
         # the user had narrowed Cloudflare already: keep only the overlap, never widen
         self.assertEqual(overrides[1], 'mcp_servers.cloudflare.enabled_tools=["whoami"]')
+
+    def test_pins_the_review_model_while_codex_lists_it(self):
+        code, err = self.finish(self.start())
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertEqual((code, args[args.index("-m") + 1], err), (0, "gpt-6.1-sol", ""))
+        self.models("gpt-6.3-sol", "gpt-6.1-sol")  # a newer Sol nobody compared yet
+        code, err = self.finish(self.start())
+        self.assertIn("gpt-6.3-sol is out", err)
+        self.models("gpt-6.3-sol")  # the pin was retired
+        code, err = self.finish(self.start())
+        self.assertNotIn("-m", open(self.env["FAKE_ARGS"]).read().split("\n"))
+        self.assertIn("no longer offered", err)
+        self.finish(self.start("--model", "gpt-6.2-astra"))
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertEqual(args[args.index("-m") + 1], "gpt-6.2-astra")
 
     def test_stops_a_silent_run_and_its_children(self):
         start = time.monotonic()

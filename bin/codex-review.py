@@ -22,6 +22,7 @@ import argparse
 import json
 import math
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -42,6 +43,11 @@ READ_ONLY = ("Read-only review. Do not change files, and do not call any tool th
              "that a maintained library could replace, and code the task did not need. If nothing "
              "qualifies, say so; do not pad. The review request is in the <stdin> block below.")
 CHECK_TIMEOUT_S = 60
+# Owner, 2026-12-08: GPT-6.2 Sol finds the same bugs as 6.1 with about 55% more comments
+# (CodeRabbit, 42 PRs), so reviews stay on 6.1. Move the pin only after an A/B on real packets,
+# then set JUDGED to the newest Sol that was compared.
+REVIEW_MODEL = "gpt-6.1-sol"
+JUDGED = (6, 2)
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
 # so a tool added by an update stays hidden from reviewers until it is listed here.
 # Coolify: tools annotated readOnlyHint in @masonator/coolify-mcp 3.10.1 (TOOL_ANNOTATIONS).
@@ -101,6 +107,23 @@ def read_only_overrides(cwd):
         allowed = [t for t in tools if narrowed is None or t in narrowed]  # never widen
         flags += ["-c", f"mcp_servers.{name}.enabled_tools={json.dumps(allowed)}"]
     return flags
+
+
+def review_model():
+    """The pinned model while Codex lists it, and a note when the pin needs a human look."""
+    try:
+        with open(os.path.expanduser("~/.codex/models_cache.json")) as fh:
+            slugs = [m["slug"] for m in json.load(fh)["models"]]
+    except (OSError, ValueError, KeyError, TypeError):
+        return REVIEW_MODEL, None  # no list to check against: try the pin
+    if REVIEW_MODEL not in slugs:
+        return None, f"{REVIEW_MODEL} is no longer offered: using Codex's default model"
+    newer = [s for s in slugs if (m := re.fullmatch(r"gpt-(\d+)(?:\.(\d+))?-sol", s))
+             and (int(m[1]), int(m[2] or 0)) > JUDGED]
+    if newer:
+        return REVIEW_MODEL, (f"{newer[0]} is out: reviews stay on {REVIEW_MODEL} until an A/B "
+                              "on real packets; tell the owner")
+    return REVIEW_MODEL, None
 
 
 def build_command(args, workdir, git_ok, overrides):
@@ -193,7 +216,7 @@ def main(argv=None):
     p.add_argument("--effort", default="high", choices=EFFORTS)
     p.add_argument("--cd", help="folder Codex reads (default: current)")
     p.add_argument("--out", help="answer file (default: <packet>.codex.md)")
-    p.add_argument("--model", help="leave empty for the newest default model")
+    p.add_argument("--model", help="default: the pinned REVIEW_MODEL")
     p.add_argument("--timeout-min", type=positive_minutes, default=45)
     p.add_argument("--idle-min", type=positive_minutes, default=15)
     args = p.parse_args(argv)
@@ -237,9 +260,13 @@ def review(args, running):
         fail("Codex is not signed in: run `codex login`")
     r = quick(["git", "-C", workdir, "rev-parse", "--is-inside-work-tree"], workdir)
     git_ok = r.returncode == 0 and r.stdout.strip() == "true"
+    if not args.model:
+        args.model, note = review_model()
+        if note:
+            print(f"codex-review: {note}", file=sys.stderr, flush=True)
     cmd = build_command(args, workdir, git_ok, read_only_overrides(workdir))
 
-    print(f"codex-review: effort={args.effort} dir={workdir}"
+    print(f"codex-review: model={args.model or 'codex default'} effort={args.effort} dir={workdir}"
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)
     try:
         if os.path.lexists(args.out):
