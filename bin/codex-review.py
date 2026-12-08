@@ -31,8 +31,15 @@ import time
 EFFORTS = ("low", "medium", "high", "xhigh")
 READ_ONLY = ("Read-only review. Do not change files, and do not call any tool that writes, deploys, "
              "restarts, sends messages or changes settings or data (Coolify, Cloudflare, Telegram, "
-             "GitHub and the like): read and search only. The review request is in the <stdin> "
-             "block below.")
+             "GitHub and the like): read and search only. "
+             # Owner, 2026-12-08: unproven findings send agreeable implementers into edge-case loops.
+             "Report only findings you confirmed in the code, each with a concrete failure "
+             "(input or state -> wrong result) and a severity: P0 data loss, security hole, wrong "
+             "money or production down; P1 a bug a user hits on a normal path; P2 a real bug on a "
+             "rare path. Put anything plausible but unproven, any hardening nobody needs yet, "
+             "style or 'consider ...' in one line each under 'Not acted on', or leave it out. "
+             "Also name hand-rolled code that a maintained library could replace. If nothing "
+             "qualifies, say so; do not pad. The review request is in the <stdin> block below.")
 CHECK_TIMEOUT_S = 60
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
 # so a tool added by an update stays hidden from reviewers until it is listed here.
