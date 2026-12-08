@@ -125,6 +125,9 @@ class CodexReviewTest(unittest.TestCase):
         code, err = self.finish(self.start())
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
         self.assertEqual((code, args[args.index("-m") + 1], err), (0, "gpt-6.1-sol", ""))
+        self.finish(self.start("--effort", "xhigh"))  # high stakes: the thorough model
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertEqual(args[args.index("-m") + 1], "gpt-6.2-sol")
         self.models("gpt-6.3-sol", "gpt-6.1-sol")  # a newer Sol nobody compared yet
         code, err = self.finish(self.start())
         self.assertIn("gpt-6.3-sol is out", err)
