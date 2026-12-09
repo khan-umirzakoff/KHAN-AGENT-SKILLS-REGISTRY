@@ -21,6 +21,7 @@ bin/
   sync.sh          # Renders & syncs global rules to Claude, Codex, and Antigravity
   init-project.sh  # Bootstraps a repo with templates + optional MCP profiles
   doctor.sh        # Anti-rot audit: skills updates, registry health, MCP bloat, Code Mode flags
+  machine-care.sh  # Run by the sync timer: per-machine test/build worker limits from cores and memory; weekly prune of rebuildable caches
   catalog-usage.py # Fills the `Used` column of UI-CATALOG.md from our projects (--write to save)
   make-client-zip.py # Builds the client edition without the owner's personal lines: dist/agent-setup-<version>.zip
 client/README.md   # The install guide that ships inside the client zip

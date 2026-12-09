@@ -13,4 +13,5 @@ git -C "$ROOT_DIR" checkout -- global/claude/CLAUDE.md 2>/dev/null || true
 # Offline, a local edit or an unpushed commit must not stop the render: skip the pull and say so.
 GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 \
   git -C "$ROOT_DIR" pull --ff-only --quiet || echo "git pull skipped ($(date '+%Y-%m-%d %H:%M:%S'))"
+bash "$ROOT_DIR/bin/machine-care.sh" || true   # limits and cache prune must never stop the render
 exec "$ROOT_DIR/bin/sync.sh"
