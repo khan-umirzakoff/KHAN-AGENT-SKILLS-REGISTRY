@@ -3,7 +3,7 @@
 
 Usage:
   obs-connect ORG PROJECT --platform node [--set de:APP_UUID:SENTRY_DSN] [--set de:APP_UUID:VITE_SENTRY_DSN:build]
-              [--alert-email] [--deploy] [--dry-run]
+              [--no-telegram] [--alert-email] [--deploy] [--dry-run]
 
 What it does, idempotently (a second run changes nothing):
 1. Makes sure the GlitchTip organization ORG, its team (same slug) and PROJECT exist.
@@ -11,13 +11,15 @@ What it does, idempotently (a second run changes nothing):
 3. Writes the DSN into each Coolify application named by --set (CONTEXT:APP_UUID:ENV_KEY[:build]),
    where CONTEXT is a Coolify profile: de, khan or uz. `:build` marks a build-time variable
    (Vite and other bundlers read the DSN when the image is built).
-4. With --alert-email: adds an alert that emails the team on the first event of a new issue.
+4. Sends new issues to the Telegram errors group: the relay's bot opens a topic "ORG · PROJECT" there
+   and every alert lands in it (--no-telegram skips this). --alert-email adds an e-mail alert as well.
 5. With --deploy: redeploys every application it changed so the new value takes effect.
 
 The DSN and every token stay out of the output. Settings live outside this public repo:
 - ~/.config/khan-agent-profiles/glitchtip.mcp.json: the GlitchTip URL (its MCP server's URL)
 - ~/.config/khan-agent-profiles/glitchtip-admin.token: an API token with org/team/project write
 - ~/.config/khan-agent-profiles/coolify*.mcp.json: Coolify base URLs and token files
+- ~/.config/khan-agent-profiles/glitchtip-relay.{url,secret}: the Telegram relay (tools/glitchtip-telegram-relay)
 Exit codes: 0 done, 2 bad input or missing settings, 1 an API refused a step.
 """
 import argparse
@@ -46,7 +48,10 @@ def call(base, token, method, path, body=None):
     try:
         with urllib.request.urlopen(req, timeout=30) as res:
             raw = res.read()
-            return json.loads(raw) if raw else None
+            try:
+                return json.loads(raw) if raw else None
+            except ValueError:
+                return raw.decode(errors="replace")
     except urllib.error.HTTPError as err:
         if err.code == 404:
             return None
@@ -108,6 +113,28 @@ def ensure_alert(gt, token, org, project, dry):
     return ["add e-mail alert on new issues"]
 
 
+def relay():
+    with open(os.path.join(PROFILES, "glitchtip-relay.url")) as f:
+        url = f.read().strip()
+    with open(os.path.join(PROFILES, "glitchtip-relay.secret")) as f:
+        return url, f.read().strip()
+
+
+def ensure_telegram(gt, token, org, project, dry):
+    url, secret = relay()
+    hook = f"{url}/glitchtip/{org}/{project}?k={secret}"
+    alerts = call(gt, token, "GET", f"/api/0/projects/{org}/{project}/alerts/") or []
+    if any(r.get("url", "").startswith(f"{url}/glitchtip/") for a in alerts for r in a.get("alertRecipients") or []):
+        return []
+    if not dry:
+        call(gt, token, "POST", f"/api/0/projects/{org}/{project}/alerts/", {
+            "name": "Telegram", "timespanMinutes": 1, "quantity": 1,
+            "alertRecipients": [{"recipientType": "webhook", "url": hook}]})
+        # Opens the project's topic now, with a "connected" note, instead of at its first error.
+        call(url, "", "POST", f"/topic/{org}/{project}?k={secret}", {})
+    return [f"send new issues to the Telegram topic {org} · {project}"]
+
+
 def set_env(context, app, key, value, build, dry):
     base, token = settings_coolify(context)
     current = call(base, token, "GET", f"/api/v1/applications/{app}/envs")
@@ -128,6 +155,7 @@ def main():
     ap.add_argument("project")
     ap.add_argument("--platform", default="other", help="GlitchTip platform, e.g. node, javascript-react, python-django")
     ap.add_argument("--set", action="append", default=[], metavar="CONTEXT:APP:KEY[:build]")
+    ap.add_argument("--no-telegram", action="store_true")
     ap.add_argument("--alert-email", action="store_true")
     ap.add_argument("--deploy", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
@@ -142,6 +170,10 @@ def main():
         gt, token = settings_glitchtip()
         steps = ensure_project(gt, token, args.org, args.project, args.platform, args.dry_run)
         dsn = None if args.dry_run and steps else project_dsn(gt, token, args.org, args.project)
+        if not args.no_telegram and not (args.dry_run and steps):
+            steps += ensure_telegram(gt, token, args.org, args.project, args.dry_run)
+        elif not args.no_telegram:
+            steps.append(f"send new issues to the Telegram topic {args.org} · {args.project}")
         if args.alert_email and not (args.dry_run and steps):
             steps += ensure_alert(gt, token, args.org, args.project, args.dry_run)
         changed = []
