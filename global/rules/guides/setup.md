@@ -11,3 +11,8 @@ Read when starting a project, when a repo has no catalogs, or when an MCP server
 
 - Local-only profiles (on machines that have them) live at `~/.config/khan-agent-profiles/{coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare}.mcp.json`: `mobile` drives iOS simulators, Android emulators and real phones, `design` is Pencil, `reverse` is rea, `coolify-uz` is the third Coolify server.
 - When the owner names a server this session has not loaded, or a task needs one, look there before saying it is missing (where the folder is absent, say so rather than guess a config); attach it with `agent-init . --profile <name>` (or `~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh --profile <name>` where `agent-init` is missing; writes git-excluded `.mcp.json` and `.codex/config.toml`) and tell the owner to reload the session. On the owner's machines `coolify`, `glitchtip`, `cloudflare` and `telegram` are attached globally, not per project.
+
+## Error tracking (owner, 2026-12-10)
+
+- Every deployed project reports errors to our GlitchTip, connected by the agent, never by hand: `obs-connect <org> <project> --platform <node|javascript-react|python-django|...> --set <de|khan|uz>:<coolify-app-uuid>:<SENTRY_DSN|VITE_SENTRY_DSN>[:build] --alert-email --deploy`. It creates the organization, team and project if missing, writes the DSN into each Coolify app and redeploys; a second run changes nothing, and `--dry-run` shows the plan. A browser bundle reads its DSN at build time (`:build`). Give dev and production separate projects (`api`, `api-dev`).
+- The code side is the Sentry SDK of the platform with `dsn` from that environment variable; GlitchTip speaks the Sentry protocol, so no GlitchTip-specific package.

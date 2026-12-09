@@ -51,8 +51,8 @@ for t in missing:
 if not have("claude") or not have("node"):
     sys.exit("Install the missing tools above, then run this again.")
 
-# 2. agent-init and codex-review commands
-for name, script in (("agent-init", "init-project.sh"), ("codex-review", "codex-review.py")):
+# 2. agent-init, codex-review and obs-connect commands
+for name, script in (("agent-init", "init-project.sh"), ("codex-review", "codex-review.py"), ("obs-connect", "obs-connect.py")):
     link, target = HOME / ".local/bin" / name, ROOT / "bin" / script
     if not link.exists():  # also true for a dangling link, which is replaced
         def make_link(link=link, target=target):
