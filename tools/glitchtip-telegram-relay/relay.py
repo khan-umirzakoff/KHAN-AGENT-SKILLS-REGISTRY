@@ -4,6 +4,8 @@ GlitchTip's generic webhook alert posts to  POST /glitchtip/<org>/<project>?k=<R
 The relay opens a topic named "<org> · <project>" in TELEGRAM_CHAT_ID on first use, remembers it in
 DATA_DIR/topics.json, and posts each issue there. POST /topic/<org>/<project>?k=... opens the topic up
 front (obs-connect calls it when it connects a project). GET /health answers ok.
+GET /topics?k=... returns the topic list and POST /topics?k=... merges one in (known projects keep their
+topic): relay-deploy carries the list to a new server with them.
 Env: TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, RELAY_SECRET, DATA_DIR (default /data), RELAY_PORT (default 8080;
 not PORT, which Coolify sets on its own).
 The bot must be an admin of the forum group with the right to manage topics.
@@ -94,14 +96,42 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def authorized(self):
+        key = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("k", [""])[0]
+        return hmac.compare_digest(key, SECRET)
+
     def do_GET(self):
-        self.reply(200 if self.path == "/health" else 404)
+        if self.path == "/health":
+            return self.reply(200)
+        if urllib.parse.urlparse(self.path).path != "/topics":
+            return self.reply(404)
+        if not self.authorized():
+            return self.reply(403, b"forbidden")
+        with lock:
+            self.reply(200, json.dumps(topics()).encode())
+
+    def import_topics(self, given):
+        if not isinstance(given, dict) or not all(
+                re.fullmatch(r"[a-z0-9_-]+/[a-z0-9_-]+", str(k)) and type(v) is int for k, v in given.items()):
+            return self.reply(400, b"bad topic list")
+        with lock:
+            merged = {**given, **topics()}
+            tmp = STORE + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(merged, f, indent=1)
+            os.replace(tmp, STORE)
+        self.reply(200)
 
     def do_POST(self):
         url = urllib.parse.urlparse(self.path)
-        key = urllib.parse.parse_qs(url.query).get("k", [""])[0]
-        if not hmac.compare_digest(key, SECRET):
+        if not self.authorized():
             return self.reply(403, b"forbidden")
+        if url.path == "/topics":
+            try:
+                given = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 1_000_000)))
+            except ValueError:
+                return self.reply(400, b"bad topic list")
+            return self.import_topics(given)
         parts = url.path.strip("/").split("/")
         if len(parts) != 3 or parts[0] not in ("glitchtip", "topic") or not all(SLUG.match(p) for p in parts[1:]):
             return self.reply(404, b"not found")
