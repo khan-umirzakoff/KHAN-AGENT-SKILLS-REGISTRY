@@ -39,7 +39,13 @@ READ_ONLY = ("Read-only review. Do not change files, and do not call any tool th
              "money or production down; P1 a bug a user hits on a normal path; P2 a real bug on a "
              "rare path. Put anything plausible but unproven, an older bug the change under review "
              "did not cause (unless P0), any hardening nobody needs yet, style or 'consider ...' "
-             "in one line each under 'Not acted on', or leave it out. Also name hand-rolled code "
+             "in one line each under 'Not acted on', or leave it out. "
+             # From a teammate's review checklist (2026-12-10); both under the same proof bar.
+             "Where the diff writes money, a balance or a delivery, check that two parallel requests "
+             "and a repeated callback cannot apply it twice. Where the project already runs in "
+             "production, check that the change works beside the version running now (old instances "
+             "on the new schema, deployed clients on the new API); skip this for code not yet live. "
+             "Also name hand-rolled code "
              "that a maintained library could replace, and code the task did not need. If nothing "
              "qualifies, say so; do not pad. The review request is in the <stdin> block below.")
 CHECK_TIMEOUT_S = 60
