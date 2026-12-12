@@ -11,6 +11,11 @@ For these tasks your first action is to Read the guide, in full, by its path. A 
 - **Web or mobile UI** (a screen, a component, UI copy, motion, a mock to build from): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/ui.md`
 - **A new project, a repo without catalogs, or a task that needs an MCP server you do not have** (read it before you say the server is missing): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
 
+## Before you call it done (owner, 2026-12-12)
+
+- **Every change:** run the smallest real checks that prove it (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
+- **Money, permissions, state changes:** a check that has never failed proves nothing. Test the refused steps as well as the allowed ones, then break the code on purpose once and see a test fail (restore it); the language's property-testing and mutation libraries do both (Python: `hypothesis`; `mutmut` under pytest, `cosmic-ray` for any other test runner). Then get an independent review: Claude Code runs `codex-review` at `xhigh` effort (Codex section below).
+
 ## How we work (owner, 2026-12-06)
 
 We take many products from zero to MVP quickly and then support them ourselves for years. So the cheapest code is code someone else maintains, and the most expensive is custom code written from stale memory. Every task runs one loop: **search → choose → build the smallest complete change → prove it**.
@@ -48,11 +53,9 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - Read the existing code and the repo's `AGENTS.md` / `CLAUDE.md` before changing anything.
 - A 1-page `SPEC.md` skeleton and working vertical slices beat multi-page upfront specs.
 - Files stay modular: aim under 600 lines, cap 1000.
-- **Git:** `git status --short --branch` before the first edit; a short-lived branch, in its own worktree when work runs in parallel; unrelated changes stay untouched; stage explicit paths. Never force-push or skip git hooks (`--no-verify`).
+- **Git:** `git status --short --branch` before the first edit, then work on a new short-lived branch (`git switch -c <topic>`), never on `main`; a worktree when work runs in parallel; unrelated changes stay untouched; stage explicit paths. Never force-push or skip git hooks (`--no-verify`).
 - **Production** (the production branch, deploys, live data, migrations on a live database) moves only with the owner's yes in this session. Migrations are additive, and their SQL is read before it runs.
 - **Before coding** (owner, 2026-12-07): if you do not understand the request, or it reads two ways that lead to different results, ask first; otherwise state your reading in one line and go on. Decide how you will prove it works; a bug fix starts from a failing test or repro. No silent crude workaround: if it matters, stop and ask; otherwise name it at the end.
-- **Verify before claiming done:** run the smallest real checks that prove the change (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
-- **A test that can fail** (owner, 2026-12-09): a check that has never failed proves nothing. Where a mistake costs money or access (payments, permissions, state changes), test the refused steps as well as the allowed ones, and see the test fail on a planted bug before it counts; the language's property-testing and mutation libraries do both (Python: `hypothesis`; `mutmut` under pytest, `cosmic-ray` for any other test runner).
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
 - **What you learn** (owner, 2026-12-07): a verified fact the next agent will need goes where git carries it: about this project, into its `AGENTS.md` / `docs/`; about an outside service several projects use, into that service's private notes repo under `~/PROJECTS` (WLCM and Paylov: `WLCM-DOCS`, clone `wlcm-docs` if missing), never into this public registry or a copy inside a project. Agent memory holds only a pointer to it.
 
@@ -72,7 +75,7 @@ He reads to decide, and reading is his bottleneck: write for a smart person who 
 - **Secrets:** a secret's value (key, token, password) never appears in chat, logs, commits or screenshots, and private hostnames never go into a public repo. Moving a secret where it is needed is part of the job, not a breach: read it from where it lives (`.secrets/`, `.env`, a password-manager CLI) and send it straight to its destination with a command (the Coolify API, `gh secret set`, `wrangler secret put`, stdin over `ssh`), so the value never passes through your reply. Do it when the owner asks; do not hand it back to him as a manual step.
 - **A secret shown only once** (a newly created API key, a token issued from an onboarding token, a rotation) is saved before anything else: the command that creates it writes it straight into the project's secrets file (`umask 077`, append, never overwrite), then you check the file holds it (its length, not its value) before using it or revoking the old one. If it cannot be captured into a file, read it yourself: losing a one-time secret is worse than seeing it.
 - Gemini (Antigravity) never writes or edits code (owner, 2026-12-07).
-- **Rules registry:** edit `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/*.md` and `guides/*.md`, never the generated `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`; a rule only some tasks need goes into a guide, with a line in "Before you start". Write a rule as its target and the reason, in the fewest words that hold both (owner, 2026-12-08): an agent that knows the target handles the case no list foresaw. An outside repo we adopt, adapt or reject gets a line in the registry's `SOURCES.md`. Commit and push right away (the repo is public: no secrets or private hostnames); both laptops pull it every 30 minutes.
+- **Rules registry:** edit `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/*.md` and `guides/*.md`, never the generated `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`; a rule only some tasks need goes into a guide, with a line in "Before you start"; a check that must happen before "done" goes into "Before you call it done". Write a rule as its target and the reason, in the fewest words that hold both (owner, 2026-12-08): an agent that knows the target handles the case no list foresaw. An outside repo we adopt, adapt or reject gets a line in the registry's `SOURCES.md`. Commit and push right away (the repo is public: no secrets or private hostnames); both laptops pull it every 30 minutes.
 
 ---
 
