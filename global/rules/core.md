@@ -26,7 +26,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 ## Libraries, not hand-rolled code (owner, 2026-12-06)
 
 - Ponytail (`ponytail@ponytail`) keeps a change small; its "platform feature first" and "never add a dependency for a few lines" cover **small helpers and glue**. For what a maintained library does well (UI components, motion, auth, payments, charts, tables, forms, physics, audio, networking, parsers, crypto), the library **is** the smallest complete change; hand-rolling it is the AI slop Ponytail exists to prevent.
-- **Web and mobile UI work** (a screen, a component, UI copy, motion): read `guides/ui.md` first: library choice, the `impeccable` flow, copy, show-don't-tell and the checks before done.
+- **Web and mobile UI work** (a screen, a component, UI copy, motion, a prototype or mock to build from): read `guides/ui.md` first: library choice, the `impeccable` flow, copy, show-don't-tell and the checks before done.
 - **Games (Godot, Unity, Bevy):** the engine is a starting point, not a limit; when it is the bottleneck, above all for performance, an extension, a native module or a patched build can be the better answer, decided by measuring. Web UI rules and design templates do not apply.
 - **Replace, don't accumulate:** a change that supersedes old code deletes it in the same change.
 
