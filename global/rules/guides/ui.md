@@ -10,7 +10,7 @@ Read before any web or mobile UI work: a screen, a component, UI copy, motion. A
 
 ## A prototype, mock or screenshot handed over (owner, 2026-12-12)
 
-A rough prototype (often AI-generated), a mock or a screenshot from the owner or a client shows *intent*, not a spec. Read what it is trying to achieve (layout, where each control sits, what opens as a sheet, the order a user moves in, the feel) and build that better with our libraries, tokens and motion. Never copy its code, CSS breakage, hand-drawn icons or mock data; its prices, names and numbers are placeholders until real data replaces them. Where its idea is unclear, clashes with real data, or a better pattern exists, keep the intent, build the better one, and name the change in one line.
+A rough prototype (often AI-generated), a mock or a screenshot from the owner or a client shows *intent*, not a spec. Read what it is trying to achieve (layout, where each control sits, what opens as a sheet, the order a user moves in, the feel) and build that better with our libraries, tokens and motion. Never copy its code, CSS breakage, hand-drawn icons or mock data; its prices, names and numbers are placeholders until real data replaces them. Where its idea is unclear, clashes with real data, or a better pattern exists, keep the intent, build the better one, and name the change in one line. Benchmark 2026-12-12 (10 Sonnet runs, plan and build, with and without a `DESIGN.md`): every run kept the intent and dropped the mock data, fake features and copied styles, but only 2 of 9 opened this guide; the project's own docs and real data carried it, so keep `DESIGN.md` and the data files current.
 
 ## UI copy (owner, 2026-11-20)
 
