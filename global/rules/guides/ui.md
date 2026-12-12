@@ -8,9 +8,9 @@ Read before any web or mobile UI work: a screen, a component, UI copy, motion. A
 - **Frontend design work** (a new screen, a redesign, the UI of an old project): components come from our libraries (`UI-CATALOG.md`, the `shadcn` search) and the look from the repo's `DESIGN.md`; `impeccable` (where installed) is the design director on top of them, never a reason to hand-roll a component. Once per project: `/impeccable init` (writes `PRODUCT.md`); where there is no `DESIGN.md` yet, `/impeccable document` writes one from the code; never let it replace an existing one. Before a new screen: `shape`. Before calling UI work done: `critique` and `audit`, fix what they rank first, then `polish`. When a fix calls for a drawer, toast, rolling number, chart, icon or animation, take it from the catalog. Its hook checks every UI file edit on its own; treat its findings like failing tests.
 - Before calling a visual web change done: check `390px`, `768px` and `1440px`, keyboard focus and `Escape`.
 
-## A prototype, mock or screenshot handed over (owner, 2026-12-12)
+## A prototype, mock or screenshot (owner, 2026-12-12)
 
-A rough prototype (often AI-generated), a mock or a screenshot from the owner or a client shows *intent*, not a spec. Read what it is trying to achieve (layout, where each control sits, what opens as a sheet, the order a user moves in, the feel) and build that better with our libraries, tokens and motion. Never copy its code, CSS breakage, hand-drawn icons or mock data; its prices, names and numbers are placeholders until real data replaces them. Where its idea is unclear, clashes with real data, or a better pattern exists, keep the intent, build the better one, and name the change in one line. Benchmark 2026-12-12 (10 Sonnet runs, plan and build, with and without a `DESIGN.md`): every run kept the intent and dropped the mock data, fake features and copied styles, but only 2 of 9 opened this guide; the project's own docs and real data carried it, so keep `DESIGN.md` and the data files current.
+It shows intent, not a spec: build what it reaches for (layout, placement, sheets, flow, feel) better, with our libraries, tokens and motion; never its code, styles, icons or mock data. Where real data or a better pattern disagrees, keep the intent and name the change in one line.
 
 ## UI copy (owner, 2026-11-20)
 
