@@ -7,6 +7,8 @@ set -euo pipefail
 REAL_SCRIPT="$(python3 -c 'import os,sys; print(os.path.realpath(sys.argv[1]))' "${BASH_SOURCE[0]}")"
 SCRIPT_DIR="$(cd "$(dirname "$REAL_SCRIPT")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+# launchd and systemd start this with a bare PATH; the agents' CLIs and uv live here.
+export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # global/claude/CLAUDE.md is rendered by bin/sync.sh below; drop the local render so it cannot block the pull.
 git -C "$ROOT_DIR" checkout -- global/claude/CLAUDE.md 2>/dev/null || true
@@ -14,4 +16,6 @@ git -C "$ROOT_DIR" checkout -- global/claude/CLAUDE.md 2>/dev/null || true
 GIT_TERMINAL_PROMPT=0 GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=20 \
   git -C "$ROOT_DIR" pull --ff-only --quiet || echo "git pull skipped ($(date '+%Y-%m-%d %H:%M:%S'))"
 bash "$ROOT_DIR/bin/machine-care.sh" || true   # limits and cache prune must never stop the render
+# MCP servers' launch flags back to the manifest in Claude, Codex and Antigravity (e.g. Serena's).
+python3 "$ROOT_DIR/bin/setup-machine.py" --mcp-args --apply || true
 exec "$ROOT_DIR/bin/sync.sh"

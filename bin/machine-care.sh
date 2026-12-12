@@ -36,6 +36,15 @@ else
   ln -sf "$CONF" "$HOME/.config/environment.d/90-agent-limits.conf"
 fi
 
+# Daily: Serena to its newest release; offline, it tries again on the next run.
+DAY="$HOME/.cache/agent-machine-care.day"
+if [[ -z "$(find "$DAY" -mtime -1 2>/dev/null)" ]] && command -v uv >/dev/null; then
+  if uv tool upgrade serena-agent --quiet 2>/dev/null; then
+    mkdir -p "$(dirname "$DAY")"; touch "$DAY"
+    echo "machine-care $(date '+%Y-%m-%d %H:%M'): $(serena --version 2>/dev/null | head -1)"
+  fi
+fi
+
 # Weekly cache prune. Each command only drops entries nothing refers to; the tools refill them.
 STAMP="$HOME/.cache/agent-machine-care.stamp"
 if [[ -z "$(find "$STAMP" -mtime -7 2>/dev/null)" ]]; then

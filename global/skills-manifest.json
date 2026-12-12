@@ -322,11 +322,14 @@
       "command": [
         "serena",
         "start-mcp-server",
-        "--context={agent}"
+        "--context={agent}",
+        "--project-from-cwd",
+        "--open-web-dashboard=False"
       ],
       "agents": [
         "claude",
-        "codex"
+        "codex",
+        "antigravity"
       ],
       "install": "uv tool install serena-agent",
       "purpose": "Symbol-level code navigation"

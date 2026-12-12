@@ -5,6 +5,7 @@ pass --apply to run it. Secrets and sign-ins are never automated: they are liste
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -43,6 +44,65 @@ def step(label, cmd=None, fn=None):
 def have(tool):
     return shutil.which(tool) is not None
 
+
+
+# Each agent's name in a server command's {agent}: the Serena context of that client.
+CONTEXT = {"claude": "claude-code", "codex": "codex", "antigravity": "antigravity"}
+# Antigravity and the agy CLI share one MCP file (~/.gemini/antigravity/mcp_config.json links here).
+AG_MCP = HOME / ".gemini/config/mcp_config.json"
+
+
+def write_ag_server(name, command, args):
+    """Antigravity is a desktop app without the shell's PATH, so it gets the command's full path."""
+    data = read_json(AG_MCP)
+    data.setdefault("mcpServers", {}).setdefault(name, {}).update(
+        command=shutil.which(command) or command, args=args)
+    AG_MCP.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def update_args(agent, s):
+    """An installed server whose arguments drifted from the manifest gets the manifest's (e.g. new Serena flags)."""
+    want = [c.replace("{agent}", CONTEXT[agent]) for c in s["command"][1:]]
+    name = s["name"]
+    if agent == "antigravity":
+        installed = read_json(AG_MCP).get("mcpServers", {}).get(name, {})
+        if "args" not in installed or installed["args"] == want:
+            return
+        step(f"antigravity mcp {name}: update args", fn=lambda: write_ag_server(name, s["command"][0], want))
+        return
+    if agent == "claude":
+        installed = read_json(HOME / ".claude.json").get("mcpServers", {}).get(name, {})
+        # Only servers installed as a command; one set up by URL is left alone.
+        if "args" not in installed or installed["args"] == want:
+            return
+        step(f"claude mcp {name}: update args", fn=lambda: [
+            subprocess.run(["claude", "mcp", "remove", "-s", "user", name], check=True),
+            subprocess.run(["claude", "mcp", "add", "-s", "user", name, "--", s["command"][0], *want], check=True)])
+        return
+    # Codex: rewrite only the args line, so per-tool approvals under the server stay.
+    path = HOME / ".codex/config.toml"
+    codex_cfg = path.read_text() if path.exists() else ""
+    block = re.search(rf"^\[mcp_servers\.{re.escape(name)}\]\n(?:(?!^\[).*\n)*", codex_cfg, re.M)
+    line = "args = " + json.dumps(want)
+    if not block or not re.search(r"^args = ", block.group(0), re.M) or line in block.group(0):
+        return
+    step(f"codex mcp {name}: update args", fn=lambda: path.write_text(codex_cfg.replace(
+        block.group(0), re.sub(r"^args = .*$", line, block.group(0), count=1, flags=re.M))))
+
+
+# The sync timer runs only this part (`--mcp-args --apply`), so new flags reach every machine without a full setup.
+if "--mcp-args" in sys.argv:
+    for srv in M["mcp"]:
+        if "command" not in srv:
+            continue
+        for agent in srv["agents"]:
+            if agent == "claude" and srv["name"] in read_json(HOME / ".claude.json").get("mcpServers", {}):
+                update_args(agent, srv)
+            elif agent == "codex" and have("codex"):
+                update_args(agent, srv)
+            elif agent == "antigravity" and AG_MCP.exists():
+                update_args(agent, srv)
+    sys.exit(0)
 
 # 1. Prerequisites: reported, never installed for you
 missing = [t for t in M["prerequisites"] if not have(t)]
@@ -118,13 +178,28 @@ if json.dumps(settings, sort_keys=True) != before:
     step("claude settings: deny built-in WebSearch, Tool Search + Code Mode flags, registry hooks", fn=write_settings)
 
 claude_mcp = read_json(HOME / ".claude.json").get("mcpServers", {})
+
 codex_cfg = (HOME / ".codex/config.toml").read_text() if (HOME / ".codex/config.toml").exists() else ""
 for s in M["mcp"]:
     for agent in s["agents"]:
         if agent == "codex" and not have("codex"):
             continue
+        if agent == "antigravity":
+            if not AG_MCP.parent.exists():
+                continue
+            if s["name"] in read_json(AG_MCP).get("mcpServers", {}):
+                update_args(agent, s)
+                continue
+            if s.get("install") and not have(s["command"][0]):
+                step(f"install {s['command'][0]}", s["install"].split())
+            want = [c.replace("{agent}", CONTEXT[agent]) for c in s["command"][1:]]
+            step(f"antigravity mcp {s['name']}",
+                 fn=lambda s=s, want=want: write_ag_server(s["name"], s["command"][0], want))
+            continue
         present = s["name"] in claude_mcp if agent == "claude" else f"[mcp_servers.{s['name']}]" in codex_cfg
         if present:
+            if "command" in s:
+                update_args(agent, s)
             continue
         if "manual" in s:
             manual.append(f"MCP {s['name']} ({agent}): {s['manual']}")
@@ -139,7 +214,7 @@ for s in M["mcp"]:
             cmd = ["codex", "mcp", "add", s["name"], "--url", s["url"]]
         else:
             cmd = ["codex", "mcp", "add", s["name"], "--"] + s["command"]
-        cmd = [c.replace("{agent}", "claude-code" if agent == "claude" else "codex") for c in cmd]
+        cmd = [c.replace("{agent}", CONTEXT[agent]) for c in cmd]
         step(f"{agent} mcp {s['name']}", cmd)
 
 # 5. Codex: marketplace, plugin, hooks
