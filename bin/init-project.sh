@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Bootstraps a project directory with curated templates and optional local MCP profiles.
+# With --stack and a package.json present it also runs add-gates.sh (lint, secret scan, hooks).
 # Usage: init-project.sh [target_dir] [--stack web|fullstack|mobile|backend|cloudflare] [--profile coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare] [--force]
 set -euo pipefail
 
@@ -84,6 +85,13 @@ if [[ -n "$STACK" ]]; then
       exit 1
       ;;
   esac
+  # The lint, secret and hook gates, when the project is already scaffolded (a JS/TS project in git).
+  if [[ -f "$TARGET_DIR/package.json" ]]; then
+    UI_FLAG=(); [[ "$STACK" == "web" || "$STACK" == "fullstack" ]] && UI_FLAG=(--ui)
+    bash "$SCRIPT_DIR/add-gates.sh" "$TARGET_DIR" ${UI_FLAG[@]+"${UI_FLAG[@]}"} || echo "GATES NOT INSTALLED: fix the message above, then run add-gates $TARGET_DIR"
+  else
+    echo "NO GATES YET: no package.json here. After scaffolding a TypeScript project run: add-gates $TARGET_DIR"
+  fi
 fi
 
 if [[ -n "$PROFILES" ]]; then

@@ -1,0 +1,12 @@
+# The gate: the same checks on every machine and for every agent. Fix what a hook reports; never skip it.
+pre-commit:
+  jobs:
+    - name: secrets
+      run: node_modules/.bin/secretlint {staged_files}
+    - name: lint
+      glob: "*.{ts,tsx,js,jsx,mjs,cjs}"
+      run: node_modules/.bin/oxlint --quiet {staged_files}
+pre-push:
+  jobs:
+    - name: lint and types, whole project
+      run: node_modules/.bin/oxlint --quiet --type-check
