@@ -44,7 +44,7 @@ It prints the plan and changes nothing. Claude Code and Node are required; the C
 - Sign in: `claude`, `gh auth login`, `codex login` if Codex is used.
 - In Claude Code run `/mcp` and authorise `exa`. Until then the agent has **no web search**, because the built-in one is denied.
 - Optional: the `serper` backup search needs your own API key (the script prints how).
-- `agent-init` is linked into `~/.local/bin`: make sure that folder is on `PATH`.
+- `agent-init` and `apm` (pinned through `uvx`) are linked into `~/.local/bin`: make sure that folder is on `PATH`.
 
 ## 5. Make it yours (fork only)
 
@@ -65,4 +65,4 @@ Run `bin/setup-machine.py` again: it must print `0 step(s) planned`. Then `bin/d
 - **Rules:** rendered into each agent's own global file, which the agent loads in every session. Nothing else has to point at this folder.
 - **Libraries:** the rules say "search first": the project's catalogs, else `templates/` here, then live docs and the web.
 - **Skills:** the agent sees every installed skill's one-line description and loads the skill when a task matches. Extra ones are installed per project (`templates/STACK-HUB.md`).
-- **New project:** `agent-init . --stack web` copies the starter `AGENTS.md`, `SPEC.md` and the catalogs into it.
+- **New project:** `agent-init . --stack web` copies the starter `AGENTS.md`, `SPEC.md` and the catalogs into it and writes `apm.yml`; add the project's skills and keyless MCP servers with `apm install`.

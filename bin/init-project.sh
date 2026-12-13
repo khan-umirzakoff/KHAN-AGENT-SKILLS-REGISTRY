@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Bootstraps a project directory with curated templates and optional local MCP profiles.
+# Bootstraps a project directory with curated templates, an APM manifest (apm.yml) and optional local MCP profiles.
 # With --stack and a package.json present it also runs add-gates.sh (lint, secret scan, hooks).
 # Usage: init-project.sh [target_dir] [--stack web|fullstack|mobile|backend|cloudflare] [--profile coolify,coolify-uz,glitchtip,mobile,telegram,design,reverse,cloudflare] [--force]
 set -euo pipefail
@@ -94,25 +94,27 @@ if [[ -n "$STACK" ]]; then
   fi
 fi
 
+# Skills and keyless MCP servers are added with `apm install`, so every project starts with the manifest.
+if [[ -f "$TARGET_DIR/apm.yml" ]]; then
+  echo "SKIP (exists): $TARGET_DIR/apm.yml"
+elif (cd "$TARGET_DIR" && bash "$SCRIPT_DIR/apm.sh" init --yes --target claude,codex,gemini,antigravity >/dev/null); then
+  echo "CREATED: $TARGET_DIR/apm.yml"
+else
+  echo "NO apm.yml: fix the message above, then run: apm init --yes --target claude,codex,gemini,antigravity"
+fi
+
 if [[ -n "$PROFILES" ]]; then
   python3 - "$TARGET_DIR" "$PROFILES_DIR" "$PROFILES" <<'PY'
-import json, sys
+import json, shutil, subprocess, sys
 from pathlib import Path
 
 target = Path(sys.argv[1])
 pdir = Path(sys.argv[2])
 names = [x.strip() for x in sys.argv[3].split(",") if x.strip()]
+if not shutil.which("claude"):
+    sys.exit("claude not found: profiles are attached at Claude Code's local scope")
 
-mcp_file = target / ".mcp.json"
-merged = {"mcpServers": {}}
-if mcp_file.exists():
-    try:
-        existing = json.loads(mcp_file.read_text())
-        if isinstance(existing, dict) and isinstance(existing.get("mcpServers"), dict):
-            merged = existing
-    except Exception:
-        pass
-
+# Local scope, not .mcp.json: APM commits .mcp.json, and these servers carry hosts and token paths.
 attached = []
 for name in names:
     pf = pdir / f"{name}.mcp.json"
@@ -120,49 +122,16 @@ for name in names:
         print(f"WARN: profile not found: {pf}", file=sys.stderr)
         continue
     data = json.loads(pf.read_text())
-    servers = data.get("mcpServers", data)
-    for k, v in servers.items():
-        merged["mcpServers"][k] = v
-        attached.append(k)
-
-mcp_file.write_text(json.dumps(merged, indent=2) + "\n")
-print(f"ATTACHED MCP servers to {mcp_file}: {', '.join(attached) if attached else 'none'}")
-
-# Also enable matching servers for Codex in <repo>/.codex/config.toml
-codex_dir = target / ".codex"
-if attached and codex_dir.is_file():
-    print(f"SKIP Codex config: {codex_dir} is a file, not a folder", file=sys.stderr)
-elif attached:
-    codex_dir.mkdir(exist_ok=True)
-    codex_cfg = codex_dir / "config.toml"
-    existing_toml = codex_cfg.read_text() if codex_cfg.exists() else ""
-    additions = []
-    for k in attached:
-        sec = f"[mcp_servers.{k}]"
-        if sec not in existing_toml:
-            srv = merged["mcpServers"][k]
-            if k == "cloudflare" and "url" in srv:
-                additions.append(f'{sec}\nurl = "{srv["url"]}"\nenabled = true\n')
-            else:
-                additions.append(f"{sec}\nenabled = true\n")
-    if additions:
-        with codex_cfg.open("a") as f:
-            if existing_toml and not existing_toml.endswith("\n"):
-                f.write("\n")
-            f.write("\n".join(additions))
-        print(f"ENABLED in Codex project config: {codex_cfg}")
-
-# Ensure .mcp.json and .codex/config.toml are excluded from git so local tokens/hosts never get committed
-git_exclude = target / ".git" / "info" / "exclude"
-if git_exclude.parent.exists():
-    cur_lines = git_exclude.read_text().splitlines() if git_exclude.exists() else []
-    to_add = [pat for pat in [".mcp.json", ".codex/config.toml"] if pat not in cur_lines]
-    if to_add:
-        with git_exclude.open("a") as f:
-            if cur_lines:
-                f.write("\n")
-            for pat in to_add:
-                f.write(pat + "\n")
-        print(f"GIT EXCLUDED: {', '.join(to_add)} via {git_exclude}")
+    for k, v in data.get("mcpServers", data).items():
+        r = subprocess.run(["claude", "mcp", "add-json", "--scope", "local", k, json.dumps(v)],
+                           cwd=target, capture_output=True, text=True)
+        if r.returncode == 0 or "already exists" in r.stdout + r.stderr:
+            attached.append(k)
+        else:
+            print(f"NOT ATTACHED: {k} (claude mcp add-json exit {r.returncode})", file=sys.stderr)
+print(f"ATTACHED to Claude Code (local scope, {target}): {', '.join(attached) or 'none'}")
+if attached:
+    # A committed enable-only entry makes Codex refuse to start ("invalid transport") wherever the server is not defined.
+    print("Codex has no local project scope: start it with " + " ".join(f"-c mcp_servers.{k}.enabled=true" for k in attached))
 PY
 fi

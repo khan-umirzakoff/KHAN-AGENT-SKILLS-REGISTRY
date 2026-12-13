@@ -36,31 +36,31 @@
 
 ## 4. On-Demand Per-Project Skill Recipes (Never Bloat Global!)
 
-Run inside a specific repository only when that task/stack needs it:
+Run inside a specific repository only when that task/stack needs it (`apm` commits them; see `global/rules/guides/setup.md`):
 
 ```bash
 # Deep UI / typography / color / motion audit pass
-npx skills add emilkowalski/skills -s review-animations -s remove-animations -s gestures
-npx skills add jakubkrehel/skills -s better-typography -s better-colors -s explain-interface
+apm install emilkowalski/skills --skill review-animations --skill remove-animations --skill gestures
+apm install jakubkrehel/skills --skill better-typography --skill better-colors --skill explain-interface
 
 # Next.js / React performance, UX & Lighthouse CWV audit
-npx skills add vercel-labs/agent-skills -s vercel-react-best-practices -s web-design-guidelines
-npx skills add addyosmani/web-quality-skills -s web-quality-audit
+apm install vercel-labs/agent-skills --skill vercel-react-best-practices --skill web-design-guidelines
+apm install addyosmani/web-quality-skills --skill web-quality-audit
 
 # Custom complex interactive widgets (canvas, timeline, spreadsheet, custom pickers)
-npx skills add vercel-labs/ui -s ui-sdk
+apm install vercel-labs/ui --skill ui-sdk
 
 # Backend / Auth / DB
-npx skills add better-auth/skills
+apm install better-auth/skills
 
 # Mobile (Expo / React Native)
-npx skills add emilkowalski/skills -s animate-expo
-npx skills add expo/skills
+apm install emilkowalski/skills --skill animate-expo
+apm install expo/skills
 
 # Security & untrusted-skill auditing
-npx skills add getsentry/skills -s skill-scanner
-npx skills add trailofbits/skills
+apm install getsentry/skills --skill skill-scanner
+apm install trailofbits/skills
 
 # Clarification & root-cause debugging (official repos only!)
-npx skills add mattpocock/skills -s grill-me
+apm install mattpocock/skills --skill grill-me
 ```

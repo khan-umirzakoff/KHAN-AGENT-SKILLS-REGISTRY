@@ -8,7 +8,7 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shad
 
 ## Available Profiles
 
-| Profile | Servers attached to project `.mcp.json` | When to attach |
+| Profile | Servers it attaches | When to attach |
 | :--- | :--- | :--- |
 | `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway. Runs `@masonator/coolify-mcp@latest` through `npx-mcp`, so it updates itself |
 | `coolify-uz` | `coolify_uz_write` | Only when a task needs the uz server (rarely) |
@@ -25,6 +25,6 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `serena`, `shad
 ~/Projects/AGENT-SKILLS-REGISTRY/bin/init-project.sh /path/to/repo --profile coolify,design
 ```
 
-This merges the selected profiles into `<repo>/.mcp.json` (and ensures `.mcp.json` is added to `.git/info/exclude` so local credentials/endpoints are never accidentally committed!). Desktop worktree sessions read `.mcp.json` from the main checkout, so one file per repo covers them. Where a repo tracks its own `.mcp.json`, add the servers at local scope instead (`claude mcp add-json --scope local <name> '<json>'`).
+This adds the selected profiles' servers to Claude Code at local scope (`claude mcp add-json --scope local`, kept in `~/.claude.json` for that folder), never to the repo's `.mcp.json`: APM commits that file. Codex has no local project scope, so the script prints the `-c mcp_servers.<name>.enabled=true` flags to start it with (the servers are defined, disabled, in `~/.codex/config.toml`).
 
-Coolify tokens live in `~/.local/share/coolify-mcp/credentials/<server>-token` (`chmod 600`) and the profiles point at them with `COOLIFY_ACCESS_TOKEN_FILE`, so the copies in project folders hold a path, never a token.
+Coolify tokens live in `~/.local/share/coolify-mcp/credentials/<server>-token` (`chmod 600`) and the profiles point at them with `COOLIFY_ACCESS_TOKEN_FILE`, so what `--profile` attaches holds a path, never a token.
