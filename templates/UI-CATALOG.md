@@ -102,4 +102,5 @@ Keep one stroke family per app (Lucide OR Hugeicons; never mix stroke styles ins
 
 - **Brand `DESIGN.md` references (optional inspiration):** `VoltAgent/awesome-design-md` (MIT — Apple, Revolut, Wise, Mercury, Stripe, Airbnb design language specs; never copy boxy enterprise defaults).
 - **Visual click-to-fix dev tool:** `benjitaylor/agentation` — click any rendered DOM element in the browser to pass exact component feedback to Claude/Codex.
+- **Only when the need appears:** our own shadcn registry (when a component of ours is copied into a second product; measured 2026-12-13: none is shared between CRM, Morefin, YulduzPay and Pixolog) and `Storybook` (when two apps share one UI package; none does yet: Morefin's `admin` and `web` share no component file).
 - **Discovery directories (for finding new 0%-slop craft):** `stackskills.dev` (design-engineer skills), `browsable.dev` (324+ searchable shadcn registries with token/ARIA scores), `crafthings.xyz` (shaders/motion/craft tools).

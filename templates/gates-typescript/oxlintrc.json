@@ -1,11 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "options": { "typeAware": true },
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
   "categories": { "correctness": "error" },
   "rules": {
     "typescript/no-floating-promises": "error",
     "typescript/await-thenable": "error",
     "no-empty": "error",
+    "import/no-cycle": "error",
+    "import/default": "off",
     "max-lines": ["error", { "max": 1000 }],
     "max-lines-per-function": ["error", { "max": 120, "skipBlankLines": true, "skipComments": true }]
   }

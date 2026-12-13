@@ -31,6 +31,8 @@ printf 'import { save } from "./ok";\nexport function forgot(): void {\n  save(1
 expect 1 "forgotten await is refused" commit bad; unstage src/bad.ts
 printf "$SWALLOW" > src/bad.ts
 expect 1 "swallowed error is refused" commit bad; unstage src/bad.ts
+printf 'import { b } from "./b";\nexport const a = (): number => b();\n' > src/a.ts; printf 'import { a } from "./a";\nexport const b = (): number => a();\n' > src/b.ts
+expect 1 "circular import is refused" commit cycle; unstage src/a.ts; unstage src/b.ts
 printf 'export const token = "%s";\n' "$TOKEN" > src/leak.ts
 expect 1 "secret is refused" commit leak; unstage src/leak.ts
 git init -q --bare "$S/remote.git" && git remote add origin "$S/remote.git"

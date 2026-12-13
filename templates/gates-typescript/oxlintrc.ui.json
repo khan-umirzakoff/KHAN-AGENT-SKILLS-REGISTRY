@@ -3,6 +3,7 @@
   "options": {
     "typeAware": true
   },
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -10,6 +11,8 @@
     "typescript/no-floating-promises": "error",
     "typescript/await-thenable": "error",
     "no-empty": "error",
+    "import/no-cycle": "error",
+    "import/default": "off",
     "max-lines": [
       "error",
       {

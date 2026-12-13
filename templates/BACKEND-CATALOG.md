@@ -26,8 +26,8 @@
 | **Cache & Rate Limiting** | `Redis` / `Upstash Redis` | Standard sliding-window rate limits on auth, OTP, and public endpoints |
 | **File / Object Storage** | `Cloudflare R2` (S3-compatible, zero egress), `MinIO` (Coolify self-hosted) | Direct presigned uploads — never proxy large files through app RAM unnecessarily |
 | **Observability & Logs** | `GlitchTip` (self-hosted Sentry-compatible), `Sentry`, `Pino` / `evlog` | Structured logs; zero secrets/tokens in logs |
-| **Runtime, Monorepo & Gates** | `Bun`, `Turborepo`, `Oxlint` (type-aware), `Lefthook`, `secretlint`, `Vitest` | `add-gates . [--ui]` installs the pinned kit and its hooks; old violations are recorded, only new ones stop. A project already on `Biome` stays there |
-| **Gates, only when the need appears** | `@shadcn/lint` (design tokens, with `--ui`), `dependency-cruiser` (module boundaries, cycles), ESLint `no-restricted-syntax` (a project's own banned patterns), `knip` (unused files and exports) | One project so far (2026-12): `knip` reports many false hits until configured; add each when a review repeats the same correction |
+| **Runtime, Monorepo & Gates** | `Bun`, `Turborepo`, `Oxlint` (type-aware), `Lefthook`, `secretlint`, `Vitest` | `add-gates . [--ui]` installs the pinned kit and its hooks (forgotten await, swallowed error, circular import, file and function size, secrets); old violations are recorded, only new ones stop. A project already on `Biome` stays there |
+| **Gates, only when the need appears** | `@shadcn/lint` (design tokens, with `--ui`), `dependency-cruiser` (which layer may import which; cycles are already in the kit), ESLint `no-restricted-syntax` (a project's own banned patterns), `knip` (unused files and exports) | One project so far (2026-12): `knip` reports many false hits until configured; add each when a review repeats the same correction |
 
 ## 3. Backend Discipline (Ponytail + Verification)
 
