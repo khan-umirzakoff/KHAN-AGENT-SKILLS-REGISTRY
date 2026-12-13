@@ -52,6 +52,10 @@ CHECK_TIMEOUT_S = 60
 # Owner, 2026-12-08: a new Sol becomes the reviewer only after an A/B on real packets, never by
 # a silent upgrade. 6.2 beat 6.1 on our money diffs (8 of 9 later-fixed bugs against 3) at three
 # times the findings. After an A/B set both lines below.
+# 2026-12-13: 6.3-astra (medium and high) found 6 of 11 later-fixed bugs in three real commits,
+# 6.2-sol high found 9 and 8, at three times Astra-medium's tokens; Astra missed both permission
+# bugs of the API-key commit. The pin stays. Test checkouts must be shallow with no remote: with
+# the real history in reach Sol read the later fixes and a first round proved nothing.
 REVIEW_MODEL = "gpt-6.2-sol"
 JUDGED = (6, 2)
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
