@@ -41,7 +41,13 @@ render_pair() {
   # local.md: this machine's own rules. Never in git or in a client zip, so an update cannot overwrite it.
   local own=""
   if [[ -f "$RULES_DIR/local.md" ]]; then own=$'\n\n---\n\n'"$(cat "$RULES_DIR/local.md")"; fi
-  printf '%s\n\n%s\n\n---\n\n%s%s' "$header" "$(cat "$CORE")" "$(cat "$adapter")" "$own"
+  # A checkout that cannot fast-forward went 9 commits stale in silence (2026-12-13): say it where agents read.
+  local stale="" behind
+  behind="$(git -C "$ROOT_DIR" rev-list --count 'HEAD..@{u}' 2>/dev/null || echo 0)"
+  if [[ "$behind" -gt 0 ]]; then
+    stale=$'\n\n'"> **These rules are $behind commits behind the registry.** Its update cannot run: local edits or an unpushed commit in \`$ROOT_DIR\` (\`git status\` there). Tell the owner at the start of your reply."
+  fi
+  printf '%s%s\n\n%s\n\n---\n\n%s%s' "$header" "$stale" "$(cat "$CORE")" "$(cat "$adapter")" "$own"
 }
 
 # 1. Claude Code

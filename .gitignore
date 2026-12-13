@@ -9,3 +9,4 @@ archive/
 node_modules/
 dist/
 global/rules/local.md
+.obsidian/
