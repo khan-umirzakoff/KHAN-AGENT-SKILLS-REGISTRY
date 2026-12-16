@@ -7,7 +7,7 @@ How the owner works, synced to Claude Code, Codex and Antigravity on both laptop
 Read the matching guide first: it holds what a project's `DESIGN.md` cannot (the `impeccable` flow, the checks, copy rules).
 
 - **UI** (a screen, component, copy, motion, or a mock to build from): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/ui.md`
-- **A new project, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
+- **A new project, a fresh clone, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
 - **Choosing a library, tool or engine add-on**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/libraries.md` (ranked sources per language)
 
 ## Before you call it done (owner, 2026-12-12)
