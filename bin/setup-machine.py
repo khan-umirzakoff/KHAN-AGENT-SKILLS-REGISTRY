@@ -45,9 +45,6 @@ def have(tool):
     return shutil.which(tool) is not None
 
 
-
-# Each agent's name in a server command's {agent}: the Serena context of that client.
-CONTEXT = {"claude": "claude-code", "codex": "codex", "antigravity": "antigravity"}
 # Antigravity and the agy CLI share one MCP file (~/.gemini/antigravity/mcp_config.json links here).
 AG_MCP = HOME / ".gemini/config/mcp_config.json"
 
@@ -61,8 +58,8 @@ def write_ag_server(name, command, args):
 
 
 def update_args(agent, s):
-    """An installed server whose arguments drifted from the manifest gets the manifest's (e.g. new Serena flags)."""
-    want = [c.replace("{agent}", CONTEXT[agent]) for c in s["command"][1:]]
+    """An installed server whose arguments drifted from the manifest gets the manifest's (e.g. new flags)."""
+    want = s["command"][1:]
     name = s["name"]
     if agent == "antigravity":
         installed = read_json(AG_MCP).get("mcpServers", {}).get(name, {})
@@ -90,8 +87,29 @@ def update_args(agent, s):
         block.group(0), re.sub(r"^args = .*$", line, block.group(0), count=1, flags=re.M))))
 
 
-# The sync timer runs only this part (`--mcp-args --apply`), so new flags reach every machine without a full setup.
+def retire_servers():
+    """Servers in the manifest's retiredMcp leave every agent's config, and their tool is uninstalled."""
+    for r in M.get("retiredMcp", []):
+        name = r["name"]
+        if name in read_json(HOME / ".claude.json").get("mcpServers", {}):
+            step(f"claude mcp {name}: remove (retired)", ["claude", "mcp", "remove", "-s", "user", name])
+        codex_path = HOME / ".codex/config.toml"
+        if have("codex") and codex_path.exists() and f"[mcp_servers.{name}]" in codex_path.read_text():
+            step(f"codex mcp {name}: remove (retired)", ["codex", "mcp", "remove", name])
+        if name in read_json(AG_MCP).get("mcpServers", {}):
+            def drop(name=name):
+                data = read_json(AG_MCP)
+                data["mcpServers"].pop(name, None)
+                AG_MCP.write_text(json.dumps(data, indent=2) + "\n")
+            step(f"antigravity mcp {name}: remove (retired)", fn=drop)
+        if r.get("uninstall") and have(r.get("bin", name)):
+            step(f"uninstall {name} (retired)", r["uninstall"].split())
+
+
+# The sync timer runs only this part (`--mcp-args --apply`), so new flags and retirements reach every machine
+# without a full setup.
 if "--mcp-args" in sys.argv:
+    retire_servers()
     for srv in M["mcp"]:
         if "command" not in srv:
             continue
@@ -192,7 +210,7 @@ for s in M["mcp"]:
                 continue
             if s.get("install") and not have(s["command"][0]):
                 step(f"install {s['command'][0]}", s["install"].split())
-            want = [c.replace("{agent}", CONTEXT[agent]) for c in s["command"][1:]]
+            want = s["command"][1:]
             step(f"antigravity mcp {s['name']}",
                  fn=lambda s=s, want=want: write_ag_server(s["name"], s["command"][0], want))
             continue
@@ -214,8 +232,8 @@ for s in M["mcp"]:
             cmd = ["codex", "mcp", "add", s["name"], "--url", s["url"]]
         else:
             cmd = ["codex", "mcp", "add", s["name"], "--"] + s["command"]
-        cmd = [c.replace("{agent}", CONTEXT[agent]) for c in cmd]
         step(f"{agent} mcp {s['name']}", cmd)
+retire_servers()
 
 # 5. Codex: marketplace, plugin, hooks
 if have("codex"):

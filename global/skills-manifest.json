@@ -318,23 +318,6 @@
       "purpose": "Real-browser checks"
     },
     {
-      "name": "serena",
-      "command": [
-        "serena",
-        "start-mcp-server",
-        "--context={agent}",
-        "--project-from-cwd",
-        "--open-web-dashboard=False"
-      ],
-      "agents": [
-        "claude",
-        "codex",
-        "antigravity"
-      ],
-      "install": "uv tool install serena-agent",
-      "purpose": "Symbol-level code navigation"
-    },
-    {
       "name": "serper",
       "manual": "Needs SERPER_API_KEY. Write ~/.local/bin/serper-mcp (chmod 700) that exports the key and runs `npx -y serper-search-scrape-mcp-server`, then `claude mcp add -s user serper -- ~/.local/bin/serper-mcp`.",
       "agents": [
@@ -342,6 +325,14 @@
         "codex"
       ],
       "purpose": "Backup search and live Google check"
+    }
+  ],
+  "retiredMcp": [
+    {
+      "name": "serena",
+      "bin": "serena",
+      "uninstall": "uv tool uninstall serena-agent",
+      "why": "Used in 4 of 868 sessions (2026-12), yet each session started it with language servers taking 3-10 GB RAM; see SOURCES.md"
     }
   ],
   "manualSteps": [
