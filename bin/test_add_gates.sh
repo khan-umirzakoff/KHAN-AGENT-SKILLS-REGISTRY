@@ -60,6 +60,8 @@ expect 1 "raw colour and inline style are refused" commit bad; unstage src/bad.t
 BUTTON='export function Pill() {\n  return <button type="button">x</button>;\n}\n'
 printf "$BUTTON" > src/pill.tsx
 expect 1 "raw <button> outside components/ui is refused" commit pill; unstage src/pill.tsx
+printf 'export function Chip() {\n  return <div role="button" aria-pressed="true">x</div>;\n}\n' > src/chip.tsx
+expect 1 "hand-rolled ARIA toggle is refused" commit chip; unstage src/chip.tsx
 mkdir -p src/components/ui
 printf "/** Every clickable action. */\n${BUTTON/Pill/Button}" > src/components/ui/button.tsx
 expect 1 "new component with a stale UI-CATALOG.md is refused" commit button
@@ -72,7 +74,7 @@ mk oldui; bun add -d --exact tailwindcss@4 react @types/react >/dev/null 2>&1
 python3 - "$(dirname "$G")/../templates/gates-typescript/oxlintrc.ui.json" <<'PY'
 import json, sys
 c = json.load(open(sys.argv[1]))
-c["plugins"].remove("react"); del c["rules"]["react/forbid-elements"]; c["overrides"].pop()
+c["plugins"].remove("react"); del c["rules"]["react/forbid-elements"]; del c["rules"]["react/forbid-dom-props"]; c["overrides"].pop()
 c["rules"]["eqeqeq"] = "error"; c["overrides"][0]["rules"]["eqeqeq"] = "off"
 json.dump(c, open(".oxlintrc.json", "w"), indent=2)
 PY

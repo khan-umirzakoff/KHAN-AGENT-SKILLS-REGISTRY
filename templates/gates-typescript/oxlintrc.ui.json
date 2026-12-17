@@ -74,6 +74,46 @@
           }
         ]
       }
+    ],
+    "react/forbid-dom-props": [
+      "error",
+      {
+        "forbid": [
+          {
+            "propName": "aria-pressed",
+            "message": "Use our component from components/ui (UI-CATALOG.md, section 0 lists our components), not a hand-rolled control."
+          },
+          {
+            "propName": "aria-checked",
+            "message": "Use our component from components/ui (UI-CATALOG.md, section 0 lists our components), not a hand-rolled control."
+          },
+          {
+            "propName": "aria-selected",
+            "message": "Use our component from components/ui (UI-CATALOG.md, section 0 lists our components), not a hand-rolled control."
+          },
+          {
+            "propName": "role",
+            "disallowedValues": [
+              "button",
+              "checkbox",
+              "combobox",
+              "listbox",
+              "menu",
+              "menuitem",
+              "menuitemcheckbox",
+              "menuitemradio",
+              "option",
+              "radio",
+              "radiogroup",
+              "slider",
+              "switch",
+              "tab",
+              "tablist"
+            ],
+            "message": "Use our component from components/ui (UI-CATALOG.md, section 0 lists our components), not a hand-rolled control."
+          }
+        ]
+      }
     ]
   },
   "jsPlugins": [
@@ -95,7 +135,8 @@
         "**/design-system/**"
       ],
       "rules": {
-        "react/forbid-elements": "off"
+        "react/forbid-elements": "off",
+        "react/forbid-dom-props": "off"
       }
     }
   ]

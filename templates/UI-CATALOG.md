@@ -1,6 +1,6 @@
 # UI-CATALOG.md — Our UI libraries, sorted by how sure we are
 
-> **First:** look in section 0, our own components. A raw `<button>`, `<input>`, `<select>` or `<textarea>` outside `components/ui` fails lint (`react/forbid-elements`); a missing piece is added to `components/ui` with a one-line JSDoc saying what to use it for.
+> **First:** look in section 0, our own components. A raw `<button>`, `<input>`, `<select>` or `<textarea>`, or an ARIA toggle (`role="button"`, `aria-pressed`), outside `components/ui` fails lint (`react/forbid-elements`, `react/forbid-dom-props`); a missing piece is added to `components/ui` with a one-line JSDoc saying what to use it for.
 > **Rule:** never hand-roll UI primitives, toasts, drawers, rolling numbers, icons or micro-interactions. Pick the best fit from here with the `shadcn`, `heroui-react` or `kokonutui` MCP.
 > **Order:** 1 Default → 2 Trial → 3 Landing only (restyled to `DESIGN.md`). Never section 4.
 > **`Used`** is the number of our projects that have the library installed. `bin/catalog-usage.py --write` fills it: a fact, not taste. The owner moves a library between lists; two or more projects is the usual bar for Default.
