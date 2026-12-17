@@ -3,7 +3,13 @@
   "options": {
     "typeAware": true
   },
-  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react"
+  ],
   "categories": {
     "correctness": "error"
   },
@@ -45,7 +51,30 @@
         ]
       }
     ],
-    "shadcn/no-unknown-classes": "error"
+    "shadcn/no-unknown-classes": "error",
+    "react/forbid-elements": [
+      "error",
+      {
+        "forbid": [
+          {
+            "element": "button",
+            "message": "Use our <Button> from components/ui (UI-CATALOG.md, section 0 lists our components); a raw <button> skips the house look and states."
+          },
+          {
+            "element": "input",
+            "message": "Use our <Input> from components/ui (UI-CATALOG.md, section 0 lists our components); a raw <input> skips the house look and states."
+          },
+          {
+            "element": "select",
+            "message": "Use our <Select> from components/ui (UI-CATALOG.md, section 0 lists our components); a raw <select> skips the house look and states."
+          },
+          {
+            "element": "textarea",
+            "message": "Use our <Textarea> from components/ui (UI-CATALOG.md, section 0 lists our components); a raw <textarea> skips the house look and states."
+          }
+        ]
+      }
+    ]
   },
   "jsPlugins": [
     "@shadcn/lint"
@@ -58,6 +87,15 @@
       "rules": {
         "shadcn/no-restyle": "off",
         "shadcn/no-arbitrary-values": "off"
+      }
+    },
+    {
+      "files": [
+        "**/components/ui/**",
+        "**/design-system/**"
+      ],
+      "rules": {
+        "react/forbid-elements": "off"
       }
     }
   ]

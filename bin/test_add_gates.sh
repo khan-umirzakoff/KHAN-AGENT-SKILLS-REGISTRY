@@ -56,6 +56,35 @@ printf 'export function Good() {\n  return <div className="bg-brand p-4 flex">ok
 expect 0 "ui project installs" bash "$G" --ui
 expect 0 "token-based component passes" commit good
 printf 'export function Raw() {\n  return <div className="bg-[#ff0000]" style={{ color: "red" }}>x</div>;\n}\n' > src/bad.tsx
-expect 1 "raw colour and inline style are refused" commit bad
+expect 1 "raw colour and inline style are refused" commit bad; unstage src/bad.tsx
+BUTTON='export function Pill() {\n  return <button type="button">x</button>;\n}\n'
+printf "$BUTTON" > src/pill.tsx
+expect 1 "raw <button> outside components/ui is refused" commit pill; unstage src/pill.tsx
+mkdir -p src/components/ui
+printf "/** Every clickable action. */\n${BUTTON/Pill/Button}" > src/components/ui/button.tsx
+expect 1 "new component with a stale UI-CATALOG.md is refused" commit button
+node scripts/ui-catalog.mjs
+expect 0 "component list names it with its JSDoc" grep -q 'Button`, `src/components/ui/button.tsx`: Every clickable action.' UI-CATALOG.md
+expect 0 "raw <button> inside components/ui passes once the list is current" commit button
+
+# An older UI project: its config predates the raw-control ban and has a rule and an override of its own.
+mk oldui; bun add -d --exact tailwindcss@4 react @types/react >/dev/null 2>&1
+python3 - "$(dirname "$G")/../templates/gates-typescript/oxlintrc.ui.json" <<'PY'
+import json, sys
+c = json.load(open(sys.argv[1]))
+c["plugins"].remove("react"); del c["rules"]["react/forbid-elements"]; c["overrides"].pop()
+c["rules"]["eqeqeq"] = "error"; c["overrides"][0]["rules"]["eqeqeq"] = "off"
+json.dump(c, open(".oxlintrc.json", "w"), indent=2)
+PY
+printf "$BUTTON" > src/legacy.tsx; commit base >/dev/null 2>&1
+expect 0 "old ui project installs" bash "$G" --ui
+expect 0 "the ban is merged into its config" grep -q '"react/forbid-elements"' .oxlintrc.json
+expect 0 "its own rule and override stay" python3 -c 'import json; c=json.load(open(".oxlintrc.json")); assert c["rules"]["eqeqeq"] == "error" and c["overrides"][0]["rules"]["eqeqeq"] == "off"'
+expect 0 "its old raw <button> is recorded" grep -q 'react/forbid-elements' oxlint-suppressions.json
+expect 0 "old hits recorded, commit passes" commit adopt
+cp .oxlintrc.json "$S/before.json"
+expect 0 "a second run adds nothing" bash -c "bash '$G' --ui | grep -q 'KEPT .oxlintrc.json: it has every kit rule' && cmp -s .oxlintrc.json '$S/before.json'"
+printf "${BUTTON/Pill/Pill2}" > src/fresh.tsx
+expect 1 "a new raw <button> is refused" commit fresh
 
 echo; [[ "$FAILS" -eq 0 ]] && echo "all passed" || { echo "$FAILS failed"; exit 1; }
