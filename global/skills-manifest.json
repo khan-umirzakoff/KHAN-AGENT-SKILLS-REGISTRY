@@ -318,11 +318,21 @@
       "purpose": "Real-browser checks"
     },
     {
+      "name": "exa",
+      "manual": "Needs EXA_API_KEY. Codex: `[mcp_servers.exa]` with `url = \"https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa\"` and `http_headers = { x-api-key = \"...\" }`. Gemini (agy): `agy mcp add -H \"x-api-key: $EXA_API_KEY\" exa https://mcp.exa.ai/mcp?tools=web_search_exa,web_fetch_exa,web_search_advanced_exa`. Claude uses the exa plugin.",
+      "agents": [
+        "codex",
+        "antigravity"
+      ],
+      "purpose": "Search and page fetch beside each model's own search"
+    },
+    {
       "name": "serper",
-      "manual": "Needs SERPER_API_KEY. Write ~/.local/bin/serper-mcp (chmod 700) that exports the key and runs `npx -y serper-search-scrape-mcp-server`, then `claude mcp add -s user serper -- ~/.local/bin/serper-mcp`.",
+      "manual": "Needs SERPER_API_KEY. Write ~/.local/bin/serper-mcp (chmod 700) that exports the key and runs `npx -y serper-search-scrape-mcp-server`, then `claude mcp add -s user serper -- ~/.local/bin/serper-mcp`. Gemini (agy): `agy mcp add serper ~/.local/bin/serper-mcp`.",
       "agents": [
         "claude",
-        "codex"
+        "codex",
+        "antigravity"
       ],
       "purpose": "Backup search and live Google check"
     }
