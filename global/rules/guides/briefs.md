@@ -24,3 +24,18 @@ Read 2026-12-18:
 - OpenAI, "Rethinking skills and prompts for GPT-6 Astra" and "Using GPT-6.3".
 - Anthropic, "Prompting Claude Fable 5" and "Effective context engineering for AI agents".
 - arXiv 2604.11088 (rules, AWS), 2601.22047 (SustainScore) and 2602.11988 (AGENTS.md: +20% cost, no gain in success).
+
+## Which Claude model for a subagent (owner, 2026-10-14, updated 2026-12-06)
+
+- **Claude models by task** (pass `model` and effort explicitly on every Agent call):
+
+  | Model | Tasks | Effort |
+  | --- | --- | --- |
+  | Opus | architecture, money/ledger, security/auth, production migrations, releases | xhigh |
+  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots), reviews of non-trivial changes | high |
+  | Opus | routine slices following an existing pattern | medium |
+  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps); reviews of small, low-risk diffs | high |
+  | Haiku | wide search, log/test digestion, inventories of many files; never judgement calls | low (lookups) or medium (digests that summarise) |
+  | Fable | never for subagents or reviews (too expensive) | — |
+
+- **Effort follows stakes, not size** (the table's column is the default): `low` for lookups, `medium` when the repo already has the pattern, `high` for new code or a verdict (default when unsure), `xhigh` when a mistake is costly or irreversible, `max` only when the owner asks.

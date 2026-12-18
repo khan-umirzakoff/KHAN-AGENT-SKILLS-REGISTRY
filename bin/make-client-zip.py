@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TOP = "AGENT-SKILLS-REGISTRY"  # the rules name ~/Projects/AGENT-SKILLS-REGISTRY
 DROP = ("profiles", "global/linux", "global/claude", "client", "dist", "INSTALL.md", "README.md", ".gitignore",
-        "bin/make-client-zip.py")
+        "bin/make-client-zip.py", "global/rules/guides/research.md")
 RULES = "global/rules/"
 # (file or folder prefix, pattern, replacement): each must match at least once
 EDITS = [
@@ -29,17 +29,19 @@ EDITS = [
     (RULES, r" \(owner, \d{4}-\d\d-\d\d(?:, updated \d{4}-\d\d-\d\d)?\)", ""),
     (RULES, r"; owner, \d{4}-\d\d-\d\d\)", ")"),
     (RULES + "guides/setup.md", r"khan-agent-profiles/\{[^}]+\}\.mcp\.json", "agent-profiles/<name>.mcp.json"),
-    (RULES + "core.md", r" Commit and push right away \(the repo is public[^)]*\); both laptops pull it every 30 minutes\.",
+    (RULES + "guides/registry.md", r" Commit to `main` and push right away, the one exception to the branch rule: an unmerged rule reaches no machine \(the repo is public[^)]*\); both laptops pull it every 30 minutes\.",
      " Then run `bin/sync.sh` there. Rules of your own go in `global/rules/local.md`, which an update never overwrites."),
     (RULES + "core.md", r" \(usually Uzbek\)", ""),
+    (RULES + "core.md", r"\(subagent, Codex, `agy`, a new session", "(subagent, Codex, a new session"),
+    (RULES + "guides/briefs.md", r"a subagent, Codex, `agy`, or a new session", "a subagent, Codex or a new session"),
     (RULES + "core.md", r" \(WLCM and Paylov: [^)]*\)", ""),
     (RULES + "core.md", r"never into this public registry or", "never into this registry or"),
     (RULES + "guides/ui.md", "«Kirim qo'shish»", '"Add income"'),
-    (RULES + "claude.md", r"### Codex \(OpenAI, ChatGPT Plus — separate quota\)",
-     "### Codex (only where the Codex CLI is installed; otherwise an Opus subagent does these reviews)"),
-    (RULES + "claude.md", r"\n- Deep multi-source research: `agy [^\n]*", ""),
-    (RULES + "claude.md", r"; on the owner's machines also the `coolify`[^)]*\)", ")"),
-    (RULES + "claude.md", r" Attach other heavy/write servers \([^)]*\) per project", " Attach heavy or write-capable servers per project"),
+    (RULES + "guides/codex.md", r"Read before asking Codex \(OpenAI, ChatGPT Plus, a separate quota\)",
+     "Only where the Codex CLI is installed; otherwise an Opus subagent does these reviews. Read before asking Codex"),
+    (RULES + "core.md", r"\n- \*\*Research or transcription through Gemini\*\*[^\n]*", ""),
+    (RULES + "guides/setup.md", r"; on the owner's machines also the `coolify`[^)]*\)", ")"),
+    (RULES + "guides/setup.md", r" Attach other heavy/write servers \([^)]*\) per project", " Attach heavy or write-capable servers per project"),
     (RULES + "guides/setup.md", r" On the owner's machines `coolify`[^.]* are attached globally, not per project\.", ""),
     (RULES + "guides/setup.md", r": `mobile` drives [^.]*\.", "."),
     ("templates/project-AGENTS.md", r": <https://github\.com/khan-umirzakoff/[^>]+>", "."),

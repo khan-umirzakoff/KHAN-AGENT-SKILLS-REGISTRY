@@ -1,0 +1,8 @@
+# Research and transcription through Gemini
+
+Read before handing research, a review or a transcription to Gemini through `agy`.
+
+- Work you hand to Gemini through `agy` is research, review or transcription, never writing or editing code; opened by the owner on its own, Antigravity codes like any agent (owner, 2026-12-12).
+- Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh`; `gemini-4-neon-xhigh`, the frontier model, when the owner asks (owner, 2026-12-18). Gemini searches with its own Google search and with Exa's search and fetch, both always on, so the packet need not mention tools. Tell it to run no shell, because a shell call it cannot get approved ends the run with an empty answer.
+- A research run's answer is a lead, not a verdict (owner, 2026-12-13): take the candidates and links from it, then open or call each one yourself before it reaches a rule, a recommendation or the owner. How far a model's own judgement is trusted is decided per model, by checking its claims, never by its brand: `gemini-4-hydrogen` called live lists dead and cited as open three bugs closed the same day (2026-12-13), so today it is used as search; check again when a stronger model takes its place. Ask two or three times from different angles: each pass finds what the others miss.
+- Voice notes and audio to text: fetch with the Telegram MCP `download_media`, then `agy -p "Transcribe ./<file> verbatim in Uzbek (Latin)…" --model gemini-4-hydrogen-medium` (`gemini-4-neon-medium` as backup), up to 5 files in parallel. Never a local Whisper: on 2026-12-11 `whisper-large-v3-turbo` turned two of three Uzbek notes into nonsense, while both Gemini models agreed word for word (owner, 2026-12-11).
