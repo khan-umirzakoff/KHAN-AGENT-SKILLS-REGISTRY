@@ -64,4 +64,13 @@ GEMINI_CONTENT="$(render_pair "$RULES_DIR/gemini.md")"
 write_if_changed "$HOME/.gemini/config/rules/khan-core.md" "$GEMINI_CONTENT"
 write_if_changed "$HOME/.gemini/GEMINI.md" "$GEMINI_CONTENT"
 
+# 4. REA follows its latest release (owner: dev tools track latest), checked once a day where it is installed.
+REA_DIR="$HOME/.local/share/rea-mcp"
+REA_STAMP="$REA_DIR/.checked-$(date +%F)"
+if [[ -f "$REA_DIR/package.json" && ! -e "$REA_STAMP" ]] && command -v npm >/dev/null; then
+  rm -f "$REA_DIR"/.checked-*
+  (cd "$REA_DIR" && npm_config_ignore_scripts=true timeout 300 npm install --save-exact rea-agents@latest >/dev/null 2>&1) \
+    && touch "$REA_STAMP" && echo "REA: $(node -p "require('$REA_DIR/node_modules/rea-agents/package.json').version" 2>/dev/null)"
+fi
+
 echo "Sync complete ($(date '+%Y-%m-%d %H:%M:%S'))."
