@@ -135,6 +135,17 @@ class CodexReviewTest(unittest.TestCase):
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
         self.assertEqual(args[args.index("-m") + 1], "gpt-6.3-astra")
 
+    def test_write_gives_full_access_but_keeps_production_read_only(self):
+        code, err = self.finish(self.start("--write"))
+        self.assertEqual(code, 0, err)
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertEqual(args[args.index("--sandbox") + 1], "danger-full-access")
+        self.assertEqual(args[-1], "The task is in the <stdin> block below.")
+        self.assertNotIn("-m", args)
+        self.assertEqual(sum("enabled_tools" in a for a in args), 2)  # Coolify, Cloudflare narrowed
+        code, err = self.finish(self.start("--write", "--plain"))
+        self.assertEqual(code, 2, err)  # one mode at a time
+
     def test_pins_the_review_model_while_codex_lists_it(self):
         code, err = self.finish(self.start())
         args = open(self.env["FAKE_ARGS"]).read().split("\n")

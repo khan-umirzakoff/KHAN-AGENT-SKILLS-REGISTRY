@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Run a read-only Codex review from a packet file without the known hangs.
 
-Usage: codex-review PACKET [--effort high] [--cd DIR] [--out FILE] [--model M] [--plain]
+Usage: codex-review PACKET [--effort high] [--cd DIR] [--out FILE] [--model M] [--plain | --write]
                            [--timeout-min 45] [--idle-min 15]
 
 --plain is for work that is not a review (analysis, research, CS2 reverse engineering): the
 packet goes under the read-only rule alone, on Codex's own default model unless --model.
+--write is for a task the owner gave Codex to carry out: full access in the --cd folder (use a
+worktree of its own), the packet alone as the prompt. Coolify and Cloudflare stay read-only.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -32,13 +34,14 @@ import subprocess
 import sys
 import time
 
-EFFORTS = ("low", "medium", "high", "xhigh")
+EFFORTS = ("low", "medium", "high", "xhigh", "max")
 SAFETY = ("Do not change files, and do not call any tool that writes, deploys, restarts, sends "
           "messages or changes settings or data (Coolify, Cloudflare, Telegram, GitHub and the "
           "like): read and search only. ")
 # Owner, 2026-12-18: analysis and CS2 reverse engineering get the goal and context alone; the
 # review frame below narrowed a direction review to bug reports.
 PLAIN = "Read-only run. " + SAFETY + "The request is in the <stdin> block below."
+WRITE = "The task is in the <stdin> block below."
 READ_ONLY = ("Read-only review. " + SAFETY +
              # Owner, 2026-12-08: unproven findings send agreeable implementers into edge-case loops.
              "Report only findings you confirmed in the code, each with a concrete failure "
@@ -145,7 +148,8 @@ def review_model():
 
 
 def build_command(args, workdir, git_ok, overrides):
-    cmd = ["codex", "exec", "--sandbox", "read-only", "--ephemeral", "--color", "never",
+    sandbox = "danger-full-access" if args.write else "read-only"
+    cmd = ["codex", "exec", "--sandbox", sandbox, "--ephemeral", "--color", "never",
            "-c", "approval_policy=never", "-c", f"model_reasoning_effort={args.effort}",
            "-C", workdir, "-o", args.out, *overrides]
     if args.model:
@@ -153,7 +157,7 @@ def build_command(args, workdir, git_ok, overrides):
     if not git_ok:
         cmd.append("--skip-git-repo-check")
     # Codex appends stdin, which is the packet file, as a <stdin> block
-    cmd.append(PLAIN if args.plain else READ_ONLY)
+    cmd.append(WRITE if args.write else PLAIN if args.plain else READ_ONLY)
     return cmd
 
 
@@ -236,9 +240,12 @@ def main(argv=None):
     p.add_argument("--cd", help="folder Codex reads (default: current)")
     p.add_argument("--out", help="answer file (default: <packet>.codex.md)")
     p.add_argument("--model", help="default: the pinned REVIEW_MODEL; with --plain, Codex's own")
-    p.add_argument("--plain", action="store_true",
-                   help="not a review (analysis, research, reverse engineering): send the packet "
-                        "under the read-only rule alone, without the review's findings frame")
+    mode = p.add_mutually_exclusive_group()
+    mode.add_argument("--plain", action="store_true",
+                      help="not a review (analysis, research, reverse engineering): send the packet "
+                           "under the read-only rule alone, without the review's findings frame")
+    mode.add_argument("--write", action="store_true",
+                      help="a task the owner gave Codex: full access in --cd, the packet as the prompt")
     p.add_argument("--timeout-min", type=positive_minutes, default=45)
     p.add_argument("--idle-min", type=positive_minutes, default=15)
     args = p.parse_args(argv)
@@ -282,7 +289,7 @@ def review(args, running):
         fail("Codex is not signed in: run `codex login`")
     r = quick(["git", "-C", workdir, "rev-parse", "--is-inside-work-tree"], workdir)
     git_ok = r.returncode == 0 and r.stdout.strip() == "true"
-    if not args.model and not args.plain:
+    if not args.model and not (args.plain or args.write):
         args.model, note = review_model()
         if note:
             print(f"codex-review: {note}", file=sys.stderr, flush=True)

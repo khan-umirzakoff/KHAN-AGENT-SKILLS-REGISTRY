@@ -9,6 +9,7 @@ Read the matching guide first: it holds what a project's `DESIGN.md` cannot (the
 - **UI** (a screen, component, copy, motion, or a mock to build from): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/ui.md`
 - **A new project, a fresh clone, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
 - **Choosing a library, tool or engine add-on**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/libraries.md` (ranked sources per language)
+- **Handing a task to another agent** (subagent, Codex, `agy`, a new session): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/briefs.md`
 
 ## Before you call it done (owner, 2026-12-12)
 
