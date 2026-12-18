@@ -6,7 +6,7 @@ outcome and its reason, not with a recipe. Every line it must obey takes attenti
 - **Write four things:**
   - the outcome, who it serves and why it is legitimate, not the activity: work near security, games or
     others' binaries reads as misuse without its purpose, and the model refuses it (Codex Sol refused CS2 symbol
-    naming twice, 2026-12-18; Astra took it once the purpose led);
+    naming twice, 2026-12-18, and took the same task once the owner opened with its purpose);
   - the context this task needs: files, evidence, and what was tried or ruled out;
   - hard limits, as "do not";
   - "done when", as a check it can run (a test, a measurement, a hash).
