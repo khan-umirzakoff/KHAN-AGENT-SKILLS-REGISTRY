@@ -121,6 +121,20 @@ class CodexReviewTest(unittest.TestCase):
         # the user had narrowed Cloudflare already: keep only the overlap, never widen
         self.assertEqual(overrides[1], 'mcp_servers.cloudflare.enabled_tools=["whoami"]')
 
+    def test_plain_drops_the_review_frame_but_stays_read_only(self):
+        code, err = self.finish(self.start("--plain"))
+        self.assertEqual(code, 0, err)
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertTrue(args[-1].startswith("Read-only run."), args[-1])
+        self.assertIn("read and search only", args[-1])
+        self.assertNotIn("P0", args[-1])
+        self.assertNotIn("-m", args)  # Codex's own default model, not the review pin
+        self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
+        self.assertEqual(sum("enabled_tools" in a for a in args), 2)  # write tools still hidden
+        self.finish(self.start("--plain", "--model", "gpt-6.3-astra"))
+        args = open(self.env["FAKE_ARGS"]).read().split("\n")
+        self.assertEqual(args[args.index("-m") + 1], "gpt-6.3-astra")
+
     def test_pins_the_review_model_while_codex_lists_it(self):
         code, err = self.finish(self.start())
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
