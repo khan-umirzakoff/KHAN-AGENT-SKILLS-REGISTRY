@@ -236,7 +236,7 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="codex-review", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("packet", help="file with the review request (never stdin)")
-    p.add_argument("--effort", default="high", choices=EFFORTS)
+    p.add_argument("--effort", choices=EFFORTS, help="default: high; xhigh with --write")
     p.add_argument("--cd", help="folder Codex reads (default: current)")
     p.add_argument("--out", help="answer file (default: <packet>.codex.md)")
     p.add_argument("--model", help="default: the pinned REVIEW_MODEL; with --plain, Codex's own")
@@ -249,6 +249,8 @@ def main(argv=None):
     p.add_argument("--timeout-min", type=positive_minutes, default=45)
     p.add_argument("--idle-min", type=positive_minutes, default=15)
     args = p.parse_args(argv)
+    # OpenAI names xhigh for long agentic runs; a review or an analysis needs less.
+    args.effort = args.effort or ("xhigh" if args.write else "high")
 
     def cancel(signum, _frame):
         raise Cancelled(signum)

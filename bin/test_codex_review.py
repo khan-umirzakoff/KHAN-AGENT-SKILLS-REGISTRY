@@ -108,6 +108,7 @@ class CodexReviewTest(unittest.TestCase):
             self.assertEqual(fh.read(), "REVIEW OF: check the diff")
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
         self.assertIn("approval_policy=never", args)
+        self.assertIn("model_reasoning_effort=high", args)
         self.assertTrue(args[-1].startswith("Read-only review."), args[-1])
         self.assertIn("--skip-git-repo-check", args)  # the temp folder is not a git repo
         self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
@@ -140,6 +141,7 @@ class CodexReviewTest(unittest.TestCase):
         self.assertEqual(code, 0, err)
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
         self.assertEqual(args[args.index("--sandbox") + 1], "danger-full-access")
+        self.assertIn("model_reasoning_effort=xhigh", args)
         self.assertEqual(args[-1], "The task is in the <stdin> block below.")
         self.assertNotIn("-m", args)
         self.assertEqual(sum("enabled_tools" in a for a in args), 2)  # Coolify, Cloudflare narrowed
