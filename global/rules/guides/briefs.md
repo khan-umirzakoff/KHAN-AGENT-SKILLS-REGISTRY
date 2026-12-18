@@ -18,6 +18,12 @@ outcome and its reason, not with a recipe. Every line it must obey takes attenti
 - **Set the finish line:** ask for the whole job, including running it, inspecting the result and fixing what fails. A
   "stop for review" step makes it stop after the first pass. Have it report only what a tool result shows, and name
   what it did not verify.
+- **For a long unattended run** (OpenAI, "Using GPT-6.3"):
+  - say the brief wins where `AGENTS.md` or a skill conflicts with it, since a conflict makes the model pause;
+  - if one part is blocked, it finishes the rest and reports the blocker instead of stopping;
+  - it commits as it goes, so a run that ends early loses nothing;
+  - give a hypothesis as unverified, not as whose idea it was, so it follows the evidence and does not defend the
+    guess.
 - **Measure before you template:** try a brief against the bare task on a real case before it becomes a template.
 
 Read 2026-12-18:
