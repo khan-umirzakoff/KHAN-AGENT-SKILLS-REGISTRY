@@ -17,8 +17,8 @@ What it fixes (seen in past sessions):
 - A stalled run sits silent for hours: its whole process group is stopped after --idle-min
   without output or --timeout-min in total, and when the wrapper itself is cancelled.
 The reviewer keeps the user's MCP servers and plugins for context. Its shell is read-only,
-Coolify and Cloudflare servers expose only their reading tools for this run (the user's
-own config is untouched), and the packet goes under a read-only instruction.
+Coolify, Cloudflare and Ghidra expose only reading tools, and Node REPL exposes none.
+These limits apply to this run alone, leaving the user's config untouched.
 Exit codes: 0 done, 2 bad input or setup, 124 stopped by a time limit, 128+N killed by
 signal N, else Codex's own. Run it as a background command and wait for it to finish;
 the answer lands in --out.
@@ -83,6 +83,16 @@ READ_TOOLS = {
 }
 
 
+# Ghidra can use a generic HTTP endpoint. Node REPL has no reading tools.
+REVIEW_TOOLS = {
+    "ghidra": [
+        "list_project_binaries", "list_project_binary_metadata", "list_open_programs",
+        "list_exports", "list_imports", "list_xrefs", "gen_callgraph", "decompile_function",
+        "read_bytes", "search_code", "search_strings", "search_symbols_by_name"],
+    "node_repl": [],
+}
+
+
 class Cancelled(Exception):
     def __init__(self, signum):
         super().__init__(signum)
@@ -103,7 +113,7 @@ def quick(cmd, cwd):
         return subprocess.CompletedProcess(cmd, 1, "", str(exc))
 
 
-def read_only_overrides(cwd):
+def read_only_overrides(cwd, *, write):
     """`-c` flags that narrow matching MCP servers to their reading tools for this run only."""
     r = quick(["codex", "mcp", "list", "--json"], cwd)
     try:
@@ -116,12 +126,16 @@ def read_only_overrides(cwd):
     for server in servers:
         transport = json.dumps(server.get("transport") or {})
         tools = next((t for marker, t in READ_TOOLS.items() if marker in transport), None)
+        if not write and server.get("name") in REVIEW_TOOLS:
+            tools = REVIEW_TOOLS[server["name"]]
         if tools is None or not server.get("enabled"):
             continue
         name = server["name"]
         g = quick(["codex", "mcp", "get", name, "--json"], cwd)
+        if g.returncode != 0:
+            fail(f"could not read the MCP server {name}")
         try:
-            narrowed = json.loads(g.stdout).get("enabled_tools") if g.returncode == 0 else None
+            narrowed = json.loads(g.stdout).get("enabled_tools")
         except ValueError:
             fail(f"could not read the MCP server {name}")
         allowed = [t for t in tools if narrowed is None or t in narrowed]  # never widen
@@ -295,7 +309,7 @@ def review(args, running):
         args.model, note = review_model()
         if note:
             print(f"codex-review: {note}", file=sys.stderr, flush=True)
-    cmd = build_command(args, workdir, git_ok, read_only_overrides(workdir))
+    cmd = build_command(args, workdir, git_ok, read_only_overrides(workdir, write=args.write))
 
     print(f"codex-review: model={args.model or 'codex default'} effort={args.effort} dir={workdir}"
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)

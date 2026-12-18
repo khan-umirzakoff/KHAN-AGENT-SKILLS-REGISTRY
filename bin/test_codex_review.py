@@ -22,10 +22,17 @@ if sys.argv[1:4] == ["mcp", "list", "--json"]:
          "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
         {"name": "cloudflare", "enabled": True,
          "transport": {"type": "streamable_http", "url": "https://mcp.cloudflare.com/mcp"}},
+        {"name": "ghidra", "enabled": True,
+         "transport": {"type": "streamable_http", "url": "http://localhost/mcp"}},
+        {"name": "node_repl", "enabled": True, "transport": {"type": "stdio", "command": "node"}},
         {"name": "docs", "enabled": True, "transport": {"type": "stdio", "args": ["docs-mcp"]}}]))
     sys.exit(0)
 if sys.argv[1:3] == ["mcp", "get"]:
     narrowed = ["whoami", "execute"] if sys.argv[3] == "cloudflare" else None
+    if sys.argv[3] == "ghidra":
+        if os.environ.get("FAKE_MODE") == "get-fails":
+            sys.exit(1)
+        narrowed = ["decompile_function", "rename_function", "save_program", "delete_project_binary"]
     print(json.dumps({"name": sys.argv[3], "enabled_tools": narrowed}))
     sys.exit(0)
 open(os.environ["FAKE_ARGS"], "w").write("\n".join(sys.argv[1:]))
@@ -101,6 +108,19 @@ class CodexReviewTest(unittest.TestCase):
             time.sleep(0.1)
         return not alive(pid)
 
+    def assert_review_tools(self, args):
+        overrides = [args[i + 1] for i, a in enumerate(args) if a == "-c" and "enabled_tools" in args[i + 1]]
+        self.assertEqual(len(overrides), 4, overrides)
+        self.assertIn('mcp_servers.ghidra.enabled_tools=["decompile_function"]', overrides)
+        self.assertIn("mcp_servers.node_repl.enabled_tools=[]", overrides)
+        return overrides
+
+    def test_failed_lookup_cannot_widen_ghidra_permissions(self):
+        code, err = self.finish(self.start(mode="get-fails"))
+        self.assertEqual(code, 2, err)
+        self.assertIn("ghidra", err)
+        self.assertFalse(os.path.exists(self.env["FAKE_ARGS"]))
+
     def test_reads_packet_and_writes_answer(self):
         code, err = self.finish(self.start())
         self.assertEqual(code, 0, err)
@@ -112,8 +132,7 @@ class CodexReviewTest(unittest.TestCase):
         self.assertTrue(args[-1].startswith("Read-only review."), args[-1])
         self.assertIn("--skip-git-repo-check", args)  # the temp folder is not a git repo
         self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
-        overrides = [args[i + 1] for i, a in enumerate(args) if a == "-c" and "enabled_tools" in args[i + 1]]
-        self.assertEqual(len(overrides), 2, overrides)  # disabled and unrelated servers untouched
+        overrides = self.assert_review_tools(args)
         coolify = overrides[0].split("=", 1)
         self.assertEqual(coolify[0], "mcp_servers.ops_a.enabled_tools")
         allowed = json.loads(coolify[1])
@@ -131,7 +150,7 @@ class CodexReviewTest(unittest.TestCase):
         self.assertNotIn("P0", args[-1])
         self.assertNotIn("-m", args)  # Codex's own default model, not the review pin
         self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
-        self.assertEqual(sum("enabled_tools" in a for a in args), 2)  # write tools still hidden
+        self.assert_review_tools(args)
         self.finish(self.start("--plain", "--model", "gpt-6.3-astra"))
         args = open(self.env["FAKE_ARGS"]).read().split("\n")
         self.assertEqual(args[args.index("-m") + 1], "gpt-6.3-astra")
@@ -144,7 +163,8 @@ class CodexReviewTest(unittest.TestCase):
         self.assertIn("model_reasoning_effort=xhigh", args)
         self.assertEqual(args[-1], "The task is in the <stdin> block below.")
         self.assertNotIn("-m", args)
-        self.assertEqual(sum("enabled_tools" in a for a in args), 2)  # Coolify, Cloudflare narrowed
+        self.assertEqual([a.split("=")[0] for a in args if "enabled_tools" in a],
+                         ["mcp_servers.ops_a.enabled_tools", "mcp_servers.cloudflare.enabled_tools"])
         code, err = self.finish(self.start("--write", "--plain"))
         self.assertEqual(code, 2, err)  # one mode at a time
 
