@@ -26,7 +26,7 @@ Goal: every screen or card is understood in **3 seconds** without reading prose.
 
 - Turn numbers inside sentences into visual form: rolling figures (`NumberFlow`), bars, rings, logos, flags.
 - Never show technical strings (raw URLs, UUIDs, UTM params) on screen.
-- Never show blank white waits: render calm skeletons or lightweight loaders (`loading.dev`).
+- Never show blank white waits: render calm skeletons or lightweight loaders (`loading.dev`). A skeleton takes the loaded block's exact size and layout (measured with `boneyard-js`, never a guessed height), or the screen jumps when data lands.
 - Motion explains state changes: spring physics, short, interruptible, and disabled under `prefers-reduced-motion`.
 - **Open choices are shown before they are built:** when a screen's look or a component is still undecided, put two or three candidates side by side on one throwaway page, built from real library components with our real content, logos and numbers, and send screenshots at `390px` and `1440px` with one line each on what it gives and costs. Never a picture a design tool drew from imagination: it invents content and looks generic. Link live demos rather than redrawing them, and build out only the one chosen. Skip this when `DESIGN.md` already settles the choice.
 - Aesthetic default (unless repo `DESIGN.md` says otherwise): consumer-grade, tactile, large soft corners (`rounded-3xl`, pill CTAs), few deliberate elements — never boxy `1px` admin-panel grids.
