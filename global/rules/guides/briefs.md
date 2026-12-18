@@ -4,7 +4,9 @@ For any task handed to another model: a subagent, Codex, `agy`, or a new session
 outcome and its reason, not with a recipe. Every line it must obey takes attention from the task.
 
 - **Write four things:**
-  - the outcome and who it serves, not the activity;
+  - the outcome, who it serves and why it is legitimate, not the activity: work near security, games or
+    others' binaries reads as misuse without its purpose, and the model refuses it (Codex Sol refused CS2 symbol
+    naming twice, 2026-12-18; Astra took it once the purpose led);
   - the context this task needs: files, evidence, and what was tried or ruled out;
   - hard limits, as "do not";
   - "done when", as a check it can run (a test, a measurement, a hash).
