@@ -33,6 +33,12 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | When evidence refutes a hypothesis, revert what it motivated | pstack `bug-fix` | Stack benchmark | untested |
 | Explain a measured number: what bounds it, why not double, what else it could be measuring | pstack `principle-explain-the-number`, `benchmark-checklist` | A performance task | untested |
 
+## Choosing libraries
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| For a big choice (a new product's stack, a library that holds money, auth or data, a core part replaced), one Gemini Helium research pass beside the agent's own search | Owner, 2026-12-20; the review benchmark, where a second vendor found bugs the first missed in every run | Three past library decisions: the agent's own search with and without a Helium pass; count good candidates only one side found and whether the pick changes | untested |
+
 ## Testing our own rules
 
 | Idea | Source | How to test it | Status |
