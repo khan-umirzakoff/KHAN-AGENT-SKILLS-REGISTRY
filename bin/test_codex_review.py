@@ -48,6 +48,14 @@ out = sys.argv[sys.argv.index("-o") + 1]
 open(out, "w").write("REVIEW OF: " + prompt)
 print("done")
 '''
+FAKE_AGY = r'''#!/usr/bin/env python3
+import json, os, sys
+json.dump(sys.argv[1:], open(os.environ["FAKE_AGY_ARGS"], "w"))
+if os.environ.get("FAKE_MODE") == "agy-fails":
+    print("Waiting for authentication (timeout 60s)", file=sys.stderr)
+    sys.exit(1)
+print(json.dumps({"status": "success", "response": "GEMINI SAW: " + sys.argv[sys.argv.index("-p") + 1]}))
+'''
 
 
 def alive(pid):
@@ -64,10 +72,12 @@ class CodexReviewTest(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         bindir = os.path.join(self.tmp, "bin")
         os.mkdir(bindir)
-        fake = os.path.join(bindir, "codex")
-        with open(fake, "w") as fh:
-            fh.write(FAKE)
-        os.chmod(fake, 0o755)
+        # a fake agy too, so no test can reach the real Gemini
+        for name, body in (("codex", FAKE), ("agy", FAKE_AGY)):
+            fake = os.path.join(bindir, name)
+            with open(fake, "w") as fh:
+                fh.write(body)
+            os.chmod(fake, 0o755)
         self.packet = os.path.join(self.tmp, "packet.md")
         with open(self.packet, "w") as fh:
             fh.write("check the diff")
@@ -76,7 +86,12 @@ class CodexReviewTest(unittest.TestCase):
         self.models("gpt-6.2-sol", "gpt-6.1-sol")
         self.env = dict(os.environ, PATH=bindir + os.pathsep + os.environ["PATH"], HOME=self.tmp,
                         FAKE_ARGS=os.path.join(self.tmp, "args"),
+                        FAKE_AGY_ARGS=os.path.join(self.tmp, "agy_args"),
                         FAKE_CHILD=os.path.join(self.tmp, "child"))
+
+    def agy_args(self):
+        with open(self.env["FAKE_AGY_ARGS"]) as fh:
+            return json.load(fh)
 
     def models(self, *slugs):
         with open(self.cache, "w") as fh:
@@ -168,6 +183,47 @@ class CodexReviewTest(unittest.TestCase):
         code, err = self.finish(self.start("--write", "--plain"))
         self.assertEqual(code, 2, err)  # one mode at a time
         self.assertIn("drop --plain", err)
+
+    def test_xhigh_review_adds_gemini_under_the_same_frame(self):
+        code, err = self.finish(self.start("--effort", "xhigh"))
+        self.assertEqual(code, 0, err)
+        args = self.agy_args()
+        self.assertEqual(args[args.index("--model") + 1], "gemini-helium-xhigh")
+        self.assertEqual(args[args.index("--mode") + 1], "plan")
+        prompt = args[args.index("-p") + 1]
+        self.assertTrue(prompt.startswith("Read-only review."), prompt)
+        self.assertIn("Run no shell", prompt)
+        self.assertIn("<stdin>\ncheck the diff\n</stdin>", prompt)
+        with open(self.packet + ".gemini.md") as fh:
+            self.assertTrue(fh.read().startswith("GEMINI SAW: Read-only review."))
+        with open(self.packet + ".codex.md") as fh:
+            self.assertEqual(fh.read(), "REVIEW OF: check the diff")
+        # a packet over one argument's limit is handed over as a file
+        big = os.path.join(self.tmp, "big.md")
+        with open(big, "w") as fh:
+            fh.write("x" * 100_001)
+        code, err = self.finish(self.start("--effort", "xhigh", packet=big))
+        args = self.agy_args()
+        self.assertEqual((code, args[args.index("--add-dir") + 1]), (0, self.tmp), err)
+        self.assertIn(f"read the file {big}", args[args.index("-p") + 1])
+        self.assertNotIn("xxxx", args[args.index("-p") + 1])
+
+    def test_gemini_failure_leaves_the_codex_review_standing(self):
+        stale = self.packet + ".gemini.md"
+        with open(stale, "w") as fh:
+            fh.write("an old answer")
+        code, err = self.finish(self.start("--effort", "xhigh", mode="agy-fails"))
+        self.assertEqual(code, 0, err)
+        self.assertIn("no Gemini review", err)
+        self.assertIn("Waiting for authentication", err)
+        self.assertFalse(os.path.exists(stale))  # never passes an old answer off as this run's
+        self.assertTrue(os.path.exists(self.packet + ".codex.md"))
+
+    def test_only_reviews_at_xhigh_get_gemini(self):
+        for extra in (("--effort", "high"), ("--plain", "--effort", "xhigh"), ("--write",)):
+            code, err = self.finish(self.start(*extra))
+            self.assertEqual(code, 0, err)
+            self.assertFalse(os.path.exists(self.env["FAKE_AGY_ARGS"]), extra)
 
     def test_pins_the_review_model_while_codex_lists_it(self):
         code, err = self.finish(self.start())

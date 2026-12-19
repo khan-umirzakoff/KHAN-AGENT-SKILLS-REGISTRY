@@ -9,6 +9,9 @@ packet goes under the read-only rule alone, on Codex's own default model unless 
 --write is for a task the owner gave Codex to carry out: full access in the --cd folder (use a
 worktree of its own), the packet alone as the prompt, never the review frame, so it needs no
 --plain (which means read-only). Coolify and Cloudflare stay read-only.
+A review at --effort xhigh or max (money, permissions, migrations, security) also runs a Gemini
+review of the same packet under the same frame, in parallel; its answer lands in
+<packet>.gemini.md. A Gemini failure is reported and leaves the Codex review standing.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -67,8 +70,16 @@ CHECK_TIMEOUT_S = 60
 # 6.2-sol high found 9 and 8, at three times Astra-medium's tokens; Astra missed both permission
 # bugs of the API-key commit. The pin stays. Test checkouts must be shallow with no remote: with
 # the real history in reach Sol read the later fixes and a first round proved nothing.
+# 2026-12-20, 4 commits x 2 runs, 12 later-fixed bugs: Astra-medium 18 of 24, Sol-high 14 (one
+# run hit the 5-hour limit). Both rounds together: Sol 31 of 46, Astra 30, at 4x Sol's credits per
+# token. The pin stays; the gain is another vendor: Helium found 3 bugs that Sol and Astra missed
+# in all 8 runs, so Sol+Helium caught 20 of 24, Sol+Astra 18.
 REVIEW_MODEL = "gpt-6.2-sol"
 JUDGED = (6, 2)
+GEMINI_MODEL = "gemini-helium-xhigh"
+# A shell call it cannot get approved ends an agy run with an empty answer.
+GEMINI_ASK = "Run no shell command; read files with your file tools only. Write the review as your final answer."
+ARG_LIMIT = 100_000  # Linux refuses one argument over 128 KiB
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
 # so a tool added by an update stays hidden from reviewers until it is listed here.
 # Coolify: tools annotated readOnlyHint in @masonator/coolify-mcp 3.10.1 (TOOL_ANNOTATIONS).
@@ -174,6 +185,46 @@ def build_command(args, workdir, git_ok, overrides):
     # Codex appends stdin, which is the packet file, as a <stdin> block
     cmd.append(WRITE if args.write else PLAIN if args.plain else READ_ONLY)
     return cmd
+
+
+def start_gemini(packet, workdir, out):
+    """Start the parallel Gemini review; returns (proc, None) or (None, why it did not start)."""
+    if not shutil.which("agy"):
+        return None, "agy is not installed"
+    with open(packet, errors="replace") as fh:
+        body = fh.read()
+    extra = []
+    if len(body.encode()) > ARG_LIMIT:
+        body = f"The review request is too long to inline: read the file {packet}."
+        extra = ["--add-dir", os.path.dirname(packet)]
+    prompt = f"{READ_ONLY} {GEMINI_ASK}\n\n<stdin>\n{body}\n</stdin>\n"
+    for path in (out, out + ".json"):
+        if os.path.lexists(path):
+            os.remove(path)
+    with open(out + ".json", "wb") as stdout, open(out + ".log", "wb") as stderr:
+        return subprocess.Popen(
+            ["agy", "-p", prompt, "--mode", "plan", "--model", GEMINI_MODEL,
+             "--output-format", "json", *extra],
+            cwd=workdir, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
+            start_new_session=True), None
+
+
+def finish_gemini(proc, out, timeout_s):
+    """Wait for the Gemini review and write its answer; returns None or why there is none."""
+    # agy prints its JSON only at the end, so silence is not a stall: total time alone counts.
+    code, reason = watch(proc, out + ".json", timeout_s, timeout_s)
+    if reason:
+        return f"stopped: it {reason}"
+    try:
+        with open(out + ".json") as fh:
+            text = json.load(fh).get("response")
+    except (OSError, ValueError, AttributeError):
+        text = None
+    if code != 0 or not isinstance(text, str) or not text.strip():
+        return f"agy exited with {code} and no answer:\n{tail(out + '.log', 5)}"
+    with open(out, "w") as fh:
+        fh.write(text)
+    return None
 
 
 def stop_group(proc, grace_s=5.0):
@@ -287,6 +338,10 @@ def main(argv=None):
         for proc in running:
             stop_group(proc)
         fail("cancelled; Codex was stopped", 128 + exc.signum)
+    finally:
+        for proc in running:  # a Codex failure must not leave the Gemini review running
+            if proc.poll() is None:
+                stop_group(proc)
 
 
 def review(args, running):
@@ -318,6 +373,17 @@ def review(args, running):
 
     print(f"codex-review: model={args.model or 'codex default'} effort={args.effort} dir={workdir}"
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)
+    gemini = gemini_note = None
+    gemini_out = packet + ".gemini.md"
+    deadline = time.monotonic() + args.timeout_min * 60
+    if args.effort in ("xhigh", "max") and not (args.plain or args.write):
+        try:
+            gemini, gemini_note = start_gemini(packet, workdir, gemini_out)
+        except OSError as exc:
+            gemini_note = f"cannot start agy: {exc}"
+        if gemini:
+            running.append(gemini)
+            print(f"codex-review: also {GEMINI_MODEL} -> {gemini_out}", flush=True)
     try:
         if os.path.lexists(args.out):
             os.remove(args.out)  # a stale answer must never pass for this run's
@@ -329,6 +395,13 @@ def review(args, running):
     except OSError as exc:
         fail(f"cannot start Codex: {exc}")
 
+    if gemini:
+        gemini_note = finish_gemini(gemini, gemini_out, max(1.0, deadline - time.monotonic()))
+    if gemini_note:
+        print(f"codex-review: no Gemini review ({gemini_note}); only Codex reviewed this: "
+              "tell the owner", file=sys.stderr, flush=True)
+    elif gemini:
+        print(f"codex-review: Gemini done -> {gemini_out}", flush=True)
     if reason:
         fail(f"stopped: Codex {reason}. Last log lines:\n{tail(log_path)}", 124)
     if code < 0:
