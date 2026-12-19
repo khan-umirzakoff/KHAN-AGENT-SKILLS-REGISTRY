@@ -167,6 +167,7 @@ class CodexReviewTest(unittest.TestCase):
                          ["mcp_servers.ops_a.enabled_tools", "mcp_servers.cloudflare.enabled_tools"])
         code, err = self.finish(self.start("--write", "--plain"))
         self.assertEqual(code, 2, err)  # one mode at a time
+        self.assertIn("drop --plain", err)
 
     def test_pins_the_review_model_while_codex_lists_it(self):
         code, err = self.finish(self.start())

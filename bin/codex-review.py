@@ -7,7 +7,8 @@ Usage: codex-review PACKET [--effort high] [--cd DIR] [--out FILE] [--model M] [
 --plain is for work that is not a review (analysis, research, CS2 reverse engineering): the
 packet goes under the read-only rule alone, on Codex's own default model unless --model.
 --write is for a task the owner gave Codex to carry out: full access in the --cd folder (use a
-worktree of its own), the packet alone as the prompt. Coolify and Cloudflare stay read-only.
+worktree of its own), the packet alone as the prompt, never the review frame, so it needs no
+--plain (which means read-only). Coolify and Cloudflare stay read-only.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -254,15 +255,19 @@ def main(argv=None):
     p.add_argument("--cd", help="folder Codex reads (default: current)")
     p.add_argument("--out", help="answer file (default: <packet>.codex.md)")
     p.add_argument("--model", help="default: the pinned REVIEW_MODEL; with --plain, Codex's own")
-    mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--plain", action="store_true",
-                      help="not a review (analysis, research, reverse engineering): send the packet "
-                           "under the read-only rule alone, without the review's findings frame")
-    mode.add_argument("--write", action="store_true",
-                      help="a task the owner gave Codex: full access in --cd, the packet as the prompt")
+    p.add_argument("--plain", action="store_true",
+                   help="not a review (analysis, research, reverse engineering): send the packet "
+                        "under the read-only rule alone, without the review's findings frame")
+    p.add_argument("--write", action="store_true",
+                   help="a task the owner gave Codex: full access in --cd, the packet alone as the "
+                        "prompt (never the review frame)")
     p.add_argument("--timeout-min", type=positive_minutes, default=45)
     p.add_argument("--idle-min", type=positive_minutes, default=15)
     args = p.parse_args(argv)
+    if args.plain and args.write:
+        # An agent reading "not a review: --plain" added both to a write task (2026-12-20).
+        p.error("--plain is read-only and --write is not; --write already sends the packet "
+                "without the review frame, so drop --plain")
     # OpenAI names xhigh for long agentic runs; a review or an analysis needs less.
     args.effort = args.effort or ("xhigh" if args.write else "high")
 
