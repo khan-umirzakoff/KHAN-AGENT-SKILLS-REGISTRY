@@ -38,6 +38,8 @@ if sys.argv[1:3] == ["mcp", "get"]:
 open(os.environ["FAKE_ARGS"], "w").write("\n".join(sys.argv[1:]))
 prompt = sys.stdin.read()          # must reach EOF: the packet file, not an open pipe
 mode = os.environ.get("FAKE_MODE", "")
+if mode == "codex-fails":
+    sys.exit(3)
 if mode.startswith("hang"):
     ignore = ("import signal; signal.signal(signal.SIGINT, signal.SIG_IGN); "
               "signal.signal(signal.SIGTERM, signal.SIG_IGN); ") if mode == "hang-stubborn" else ""
@@ -218,6 +220,15 @@ class CodexReviewTest(unittest.TestCase):
         self.assertIn("Waiting for authentication", err)
         self.assertFalse(os.path.exists(stale))  # never passes an old answer off as this run's
         self.assertTrue(os.path.exists(self.packet + ".codex.md"))
+
+    def test_codex_failure_hands_the_review_to_gemini(self):
+        code, err = self.finish(self.start(mode="codex-fails"))
+        self.assertEqual(code, 3, err)  # still a failure: the owner must hear of it
+        self.assertIn("Only Gemini reviewed this", err)
+        with open(self.packet + ".gemini.md") as fh:
+            self.assertIn("check the diff", fh.read())
+        code, err = self.finish(self.start("--plain", mode="codex-fails"))
+        self.assertNotIn("Gemini", err)  # analysis is not a review: no stand-in
 
     def test_only_reviews_at_xhigh_get_gemini(self):
         for extra in (("--effort", "high"), ("--plain", "--effort", "xhigh"), ("--write",)):

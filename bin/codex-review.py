@@ -11,7 +11,8 @@ worktree of its own), the packet alone as the prompt, never the review frame, so
 --plain (which means read-only). Coolify and Cloudflare stay read-only.
 A review at --effort xhigh or max (money, permissions, migrations, security) also runs a Gemini
 review of the same packet under the same frame, in parallel; its answer lands in
-<packet>.gemini.md. A Gemini failure is reported and leaves the Codex review standing.
+<packet>.gemini.md. When Codex fails at any effort, Gemini reviews alone. Either failure is
+reported, never silent.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -46,22 +47,27 @@ SAFETY = ("Do not change files, and do not call any tool that writes, deploys, r
 # review frame below narrowed a direction review to bug reports.
 PLAIN = "Read-only run. " + SAFETY + "The request is in the <stdin> block below."
 WRITE = "The task is in the <stdin> block below."
+# Owner, 2026-12-20: the goal first and the reviewer's own view, so it is not boxed into a
+# checklist. On the four benchmark commits Sol found 9 and Helium 11 of 12 bugs, against 8 and 6,
+# 12 and 7 with the old checklist; 2 of 31 'Your view' points changed a decision, none was wrong.
 READ_ONLY = ("Read-only review. " + SAFETY +
+             "The change below goes into a product a small team ships and then maintains for "
+             "years. First say in one sentence what the change is for. Then find what would hurt "
+             "its users, their money or data, or the people who maintain it, from every side the "
+             "change touches: for example two parallel requests or a repeated callback where it "
+             "writes money, a balance or a delivery; the version running now beside it (old "
+             "instances on the new schema, deployed clients on the new API) where the project is "
+             "already live; who may call it. "
              # Owner, 2026-12-08: unproven findings send agreeable implementers into edge-case loops.
              "Report only findings you confirmed in the code, each with a concrete failure "
              "(input or state -> wrong result) and a severity: P0 data loss, security hole, wrong "
              "money or production down; P1 a bug a user hits on a normal path; P2 a real bug on a "
-             "rare path. Put anything plausible but unproven, an older bug the change under review "
-             "did not cause (unless P0), any hardening nobody needs yet, style or 'consider ...' "
-             "in one line each under 'Not acted on', or leave it out. "
-             # From a teammate's review checklist (2026-12-10); both under the same proof bar.
-             "Where the diff writes money, a balance or a delivery, check that two parallel requests "
-             "and a repeated callback cannot apply it twice. Where the project already runs in "
-             "production, check that the change works beside the version running now (old instances "
-             "on the new schema, deployed clients on the new API); skip this for code not yet live. "
-             "Also name hand-rolled code "
-             "that a maintained library could replace, and code the task did not need. If nothing "
-             "qualifies, say so; do not pad. The review request is in the <stdin> block below.")
+             "rare path. Put anything plausible but unproven, an older bug the change did not "
+             "cause (unless P0) and hardening nobody needs yet in one line each under 'Not acted "
+             "on'. Last, under 'Your view', in at most five lines and as opinion: is this the right "
+             "approach, is anything the request needed missing, and is there a simpler route or a "
+             "maintained library for what was written by hand. If nothing qualifies, say so; do "
+             "not pad. The review request is in the <stdin> block below.")
 CHECK_TIMEOUT_S = 60
 # Owner, 2026-12-08: a new Sol becomes the reviewer only after an A/B on real packets, never by
 # a silent upgrade. 6.2 beat 6.1 on our money diffs (8 of 9 later-fixed bugs against 3) at three
@@ -373,10 +379,12 @@ def review(args, running):
 
     print(f"codex-review: model={args.model or 'codex default'} effort={args.effort} dir={workdir}"
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)
-    gemini = gemini_note = None
+    gemini = gemini_note = deadline = None
     gemini_out = packet + ".gemini.md"
-    deadline = time.monotonic() + args.timeout_min * 60
-    if args.effort in ("xhigh", "max") and not (args.plain or args.write):
+    review_run = not (args.plain or args.write)
+
+    def run_gemini():
+        nonlocal gemini, gemini_note
         try:
             gemini, gemini_note = start_gemini(packet, workdir, gemini_out)
         except OSError as exc:
@@ -384,6 +392,10 @@ def review(args, running):
         if gemini:
             running.append(gemini)
             print(f"codex-review: also {GEMINI_MODEL} -> {gemini_out}", flush=True)
+        return time.monotonic() + args.timeout_min * 60
+
+    if review_run and args.effort in ("xhigh", "max"):
+        deadline = run_gemini()
     try:
         if os.path.lexists(args.out):
             os.remove(args.out)  # a stale answer must never pass for this run's
@@ -395,19 +407,26 @@ def review(args, running):
     except OSError as exc:
         fail(f"cannot start Codex: {exc}")
 
+    if code < 0:
+        code = 128 - code
+    failed = bool(reason) or code != 0 or not os.path.exists(args.out) \
+        or os.path.getsize(args.out) == 0
+    if failed and review_run and deadline is None:
+        # Codex down (a spent limit, a sign-in): another vendor still reviews, never silently.
+        deadline = run_gemini()
     if gemini:
         gemini_note = finish_gemini(gemini, gemini_out, max(1.0, deadline - time.monotonic()))
     if gemini_note:
-        print(f"codex-review: no Gemini review ({gemini_note}); only Codex reviewed this: "
-              "tell the owner", file=sys.stderr, flush=True)
+        print(f"codex-review: no Gemini review ({gemini_note}): tell the owner",
+              file=sys.stderr, flush=True)
     elif gemini:
         print(f"codex-review: Gemini done -> {gemini_out}", flush=True)
+    alone = (f"\nOnly Gemini reviewed this -> {gemini_out}: tell the owner"
+             if gemini and not gemini_note else "")
     if reason:
-        fail(f"stopped: Codex {reason}. Last log lines:\n{tail(log_path)}", 124)
-    if code < 0:
-        code = 128 - code
-    if code != 0 or not os.path.exists(args.out) or os.path.getsize(args.out) == 0:
-        fail(f"Codex exited with {code} and no answer. Last log lines:\n{tail(log_path)}",
+        fail(f"stopped: Codex {reason}. Last log lines:\n{tail(log_path)}{alone}", 124)
+    if failed:
+        fail(f"Codex exited with {code} and no answer. Last log lines:\n{tail(log_path)}{alone}",
              code or 1)
     print(f"codex-review: done -> {args.out}")
     return 0
