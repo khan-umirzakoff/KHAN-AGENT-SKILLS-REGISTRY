@@ -1,0 +1,50 @@
+# Candidate ideas
+
+Ideas from outside sources that look useful but have not yet beaten the same task without them. None of this is loaded
+into an agent's context. A candidate moves into a rule or guide only after a test shows it helps (`guides/registry.md`),
+and leaves this file either way; its source stays in `SOURCES.md`.
+
+Status: `untested`, `testing (where)`, `rejected (date, why)`.
+
+## Tests that catch more bugs
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| A refused step asserts its refusal (error or status, state unchanged); inputs include zero, a negative, a fraction and a value past each limit | 100x `properties.md` | Tests written with and without the line on one money module; count planted bugs caught (`scripts/mutate`) | untested |
+| Ask "what if this runs twice, or stops halfway?" for payments, webhooks and imports | pstack `principle-make-operations-idempotent` | Stack benchmark task with a retry or duplicate-callback bug | untested |
+| A check goes stale when the code it covers changes: the mutation report keeps a hash of the file | 100x `properties.md` | Mechanical; build only if a stale money test is ever found | untested |
+| Name the one fact a change is safe because of, and prove it by running code | pstack `blast-radius` | Stack benchmark, a risky-change task | untested |
+
+## Reviews
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| Rejecting a review finding names the test, command or line that refutes it; rejecting more than half means read them again | 100x `100x-judge` | Stack benchmark, a task with a real and a false finding | untested |
+| The reviewer shows the command and output that prove each finding | pstack `interrogate` | Model benchmark: count findings that come with a run | untested |
+| A review verdict survives a rebase only while `git patch-id --stable` is unchanged | pstack `shipping` | Mechanical; adopt if verdicts are reused across rebases | untested |
+| When no second model can review: write the suspicions before running anything, and treat a clean look as suspect | 100x `solo.md` | Same packets as the model benchmark, reviewed by the session itself | untested |
+| Check in the log which model actually ran | 100x `PROTOCOL.md` (Cursor substituted a model for 16 helpers) | `codex-review` already logs the model; check the log once per pin change | untested |
+
+## Debugging
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| After two failed fixes that share one premise, test the premise, not a third fix | pstack `principle-attack-the-premise` | Stack benchmark, a bug with a misleading first symptom | untested |
+| When evidence refutes a hypothesis, revert what it motivated | pstack `bug-fix` | Stack benchmark | untested |
+| Explain a measured number: what bounds it, why not double, what else it could be measuring | pstack `principle-explain-the-number`, `benchmark-checklist` | A performance task | untested |
+
+## Testing our own rules
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| Same model and task with and without the rule, at least two runs each, and nothing tells the agent it is a test | pstack `eval` playbook | This is the stack benchmark's method | testing (stack benchmark) |
+| A judge rates each pair in both orders; a planted-worse control must lose and an identical pair must tie | 100x `evals/PROTOCOL.md` | Use where a test suite cannot grade the result | untested |
+| Turn a rule into a check first, then remove the remaining prose and see whether anything gets worse | pstack `no-prose` | Stack benchmark, one rule at a time | untested |
+
+## Long unattended runs
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| Log every decision with its reason as the run goes | pstack `show-me-your-work` | First real overnight run | untested |
+| A green result from before the last change does not count | 100x `standalone/prove-it` | Already implied by "Before you call it done"; check on a real slip | untested |
+| The final report is printed from saved evidence, not written from memory | 100x `finish` | First real overnight run | untested |
