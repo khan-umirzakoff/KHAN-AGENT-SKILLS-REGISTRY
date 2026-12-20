@@ -4,7 +4,7 @@ Read before any web or mobile UI work: a screen, a component, UI copy, motion. A
 
 ## The goal (owner, 2026-12-20)
 
-Every screen should feel effortless to a first-time user and make them say "wow". Design from what leads today, not from memory: before a new screen or a redesign, look at how two or three current leaders in that niche solve the same screen (their live product, recent design writing) and take the most convenient flow, then do it better. The "wow" comes from ease, speed and finish (motion, states, details), never from decoration: gradients, glass and effects that do not help the task are the generic AI look.
+Every screen should feel effortless to a first-time user and look award-level, so the viewer says "wow". Explain visually wherever a picture, a number in motion, a diagram or a live preview can carry it; use words only where nothing visual can. Today's niche leaders show which flows users already know, not the bar for the look: many of them look dated, so take their most convenient flow and design it to the level of the best current work. Bold and distinctive is the aim; what to avoid is the generic AI look (the same purple gradients, glass cards and stock layouts everywhere), not ambition.
 
 ## Libraries and the design flow (owner, 2026-12-06)
 
