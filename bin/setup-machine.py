@@ -206,7 +206,11 @@ for s in M["mcp"]:
             if not AG_MCP.parent.exists():
                 continue
             if s["name"] in read_json(AG_MCP).get("mcpServers", {}):
-                update_args(agent, s)
+                if "command" in s:
+                    update_args(agent, s)
+                continue
+            if "manual" in s:
+                manual.append(f"MCP {s['name']} ({agent}): {s['manual']}")
                 continue
             if s.get("install") and not have(s["command"][0]):
                 step(f"install {s['command'][0]}", s["install"].split())
