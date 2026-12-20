@@ -2,6 +2,10 @@
 
 Read before any web or mobile UI work: a screen, a component, UI copy, motion. A repo's own `DESIGN.md` / `UI-CATALOG.md` decides the libraries and the look where it says otherwise; the copy rules and the checks always hold.
 
+## The goal (owner, 2026-12-20)
+
+Every screen should feel effortless to a first-time user and make them say "wow". Design from what leads today, not from memory: before a new screen or a redesign, look at how two or three current leaders in that niche solve the same screen (their live product, recent design writing) and take the most convenient flow, then do it better. The "wow" comes from ease, speed and finish (motion, states, details), never from decoration: gradients, glass and effects that do not help the task are the generic AI look.
+
 ## Libraries and the design flow (owner, 2026-12-06)
 
 - Native browser widgets (`<input type="date">`, `<select>`, `alert()`, `confirm()`) do not produce quality design. Where design matters, pick the right library: the one the repo's `DESIGN.md` / `UI-CATALOG.md` names, else the best vetted one (the `pick-ui-library` skill where installed). Where design does not matter (the repo or the owner says so, or it is a throwaway internal tool), native browser features are the right, cheap choice.
