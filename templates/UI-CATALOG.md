@@ -84,6 +84,22 @@ Favourites by taste (Apple / Cash App / high-craft). Use them when they fit; a l
 | ElevenLabs UI (`ui.elevenlabs.io`, `elevenlabs/ui`) | 0 | Voice / audio AI primitives: waveform players, agent orbs, push-to-talk recording controls; or `@beui` `voice-note` / `voice-orb` | MIT |
 | Mobile (Expo / React Native) | – | `beUI` RN (76 Reanimated components), `HeroUI Native` (`@heroui/native-mcp`), `morphicons/react-native`: matching consumer Apple craft on iOS/Android | |
 
+### AI-product effects (`libraries.dev`)
+
+Nine separate npm packages by the maker of the installed `transitions-dev` skill. All are MIT and need React 18+, with no runtime dependencies (`img-fx` needs `three`). Each page has a prompt to paste into the agent: the install line, usage and every prop. Use one effect per screen, on the moment it explains (the AI is thinking, the user is speaking, an image is loading), coloured from `DESIGN.md`. The free skill `npx libraries-dev skill --project` teaches an agent each library's install, usage and the options on its page. The Studio, the Pro skill and the three on-device models (Magnetic UI, Voice position, Mood recognition, which need Pro or Business in a commercial app) are paid.
+
+| Library | Used | Use for | Install / note |
+| :--- | ---: | :--- | :--- |
+| `border-beam` | 0 | A soft glow riding a border: an AI input while it works, a card that needs attention | Also SwiftUI and React Native |
+| `thinking-orbs` | 0 | Dotted orbs while an agent thinks: nine tuned states, two sizes, dark and light | Also SwiftUI and React Native |
+| `voice-glow` | 0 | A glow along the edge that rises with the user's voice | |
+| `voice-ring` | 0 | A glassy ring of light that bends with the voice | |
+| `bot-avatars` | 0 | Animated faces for AI agents: 18 shapes, idle / working / sleeping states | 2D canvas, no WebGL |
+| `img-fx` | 0 | A loader that becomes the generated image | WebGL; peer `three` |
+| `liquid-gooey` | 0 | Gooey merge, jelly shape change, liquid trails, two images melting into each other | SVG filters |
+| `metal-fx` | 0 | Liquid-metal rings, buttons and text | Shader |
+| `distortion-waves` | 0 | A wave that opens from a button or edge and carries one screen into the next | 0.1.0 |
+
 ## 3. Landing only — selective ("bo'ladi")
 
 Only when lists 1–2 do not cover a landing or marketing need. Always adapt surfaces to `DESIGN.md` (`rounded-3xl`, soft depth, zero boxy `1px` borders).
