@@ -41,10 +41,11 @@ Read 2026-12-18:
   | Model | Tasks | Effort |
   | --- | --- | --- |
   | Opus | architecture, money/ledger, security/auth, production migrations, releases | xhigh |
-  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots), reviews of non-trivial changes | high |
+  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots) | high |
   | Opus | routine slices following an existing pattern | medium |
-  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps); reviews of small, low-risk diffs | high |
+  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps) | high |
   | Haiku | wide search, log/test digestion, inventories of many files; never judgement calls | low (lookups) or medium (digests that summarise) |
   | Fable | never for subagents or reviews (too expensive) | — |
 
+- **Code reviews go to `codex-review`, not to a Claude subagent** (owner, 2026-12-20): on our four benchmark commits, two runs each, Opus and Sonnet at high found 9 of 24 known bugs each, against Sol 14, Astra 18 and Helium 19, and both missed both permission bugs in every run. A visual review stays with Opus.
 - **Effort follows stakes, not size** (the table's column is the default): `low` for lookups, `medium` when the repo already has the pattern, `high` for new code or a verdict (default when unsure), `xhigh` when a mistake is costly or irreversible, `max` only when the owner asks.
