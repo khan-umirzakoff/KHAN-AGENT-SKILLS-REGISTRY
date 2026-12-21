@@ -17,6 +17,7 @@ import json
 import os
 import random
 import signal
+import stat
 import subprocess
 import sys
 import time
@@ -41,8 +42,15 @@ def holder(i):
 def acquire(command, timeout):
     """Returns the open file that holds a slot's lock until this process exits."""
     ram = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
-    slots = int(os.environ.get("HEAVY_SLOTS") or slots_for(ram))
-    os.makedirs(DIR, exist_ok=True)
+    slots = max(1, int(os.environ.get("HEAVY_SLOTS") or slots_for(ram)))
+    os.makedirs(DIR, mode=0o700, exist_ok=True)
+    # a shared /tmp: only a folder of our own keeps other users from planting links or reading commands
+    st = os.lstat(DIR)
+    if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
+        print(f"heavy-slot: {DIR} must be a folder of your own, not a link", file=sys.stderr)
+        sys.exit(2)
+    if st.st_mode & 0o077:
+        os.chmod(DIR, 0o700)  # made open by umask or an older heavy-slot
     start, said = time.monotonic(), False
     while True:
         for i in range(slots):
