@@ -73,4 +73,9 @@ if [[ -f "$REA_DIR/package.json" && ! -e "$REA_STAMP" ]] && command -v npm >/dev
     && touch "$REA_STAMP" && echo "REA: $(node -p "require('$REA_DIR/node_modules/rea-agents/package.json').version" 2>/dev/null)"
 fi
 
+# 5. Commands that projects' own scripts call reach every laptop with the next sync, not only with setup-machine.
+for name in heavy-slot; do
+  [[ -e "$HOME/.local/bin/$name" ]] || { mkdir -p "$HOME/.local/bin" && ln -sfn "$SCRIPT_DIR/$name.py" "$HOME/.local/bin/$name"; }
+done
+
 echo "Sync complete ($(date '+%Y-%m-%d %H:%M:%S'))."
