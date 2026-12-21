@@ -47,6 +47,19 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | A judge rates each pair in both orders; a planted-worse control must lose and an identical pair must tie | 100x `evals/PROTOCOL.md` | Use where a test suite cannot grade the result | untested |
 | Turn a rule into a check first, then remove the remaining prose and see whether anything gets worse | pstack `no-prose` | Stack benchmark, one rule at a time | untested |
 
+## The codebase as the check
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| A lint allows a code comment only when it links an outside URL (an upstream bug): workaround notes ("the principled fix is X, but a small PR was asked") go stale and mislead later agents. Conflicts with Ponytail's `shortcut:` comments | Lauren Tan on Syntax, "Poteto's secret to quality AI code" | Sort the comments added in the last 50 agent commits of two repos: workaround or stale, restates the code, a real why. Then a stack-benchmark task beside a planted stale workaround comment, with and without the lint | untested |
+| A file's suffix says where its code runs (`.hot` per frame, `.server`, `.worker`) and a lint forbids crossing it: no allocation in `.hot`, no `.server` import from client code. The agent reads the boundary from the path; the lint enforces it | Same | In one game: mark the per-frame files, lint allocations there, count what it finds in existing code and the frame-time spikes (p99) before and after. The web half is already framework convention (`server-only`, import contracts) | untested |
+
+## Where agents run
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| Heavy agent work runs in cloud sessions, each with its own VM, so the laptop's RAM and disk stop being the limit (2026-12-21: 120 MB of disk free, 19 GB of swap) | Same (she moved to Cursor cloud agents) | One crm-backend task in a Claude Code cloud session: does it bring up PostgreSQL 18 and pass `scripts/ci`; its time and cost against the same task run locally | untested |
+
 ## Long unattended runs
 
 | Idea | Source | How to test it | Status |
