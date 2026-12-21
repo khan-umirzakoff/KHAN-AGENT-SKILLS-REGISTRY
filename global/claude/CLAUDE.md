@@ -6,18 +6,22 @@ How the owner works, synced to Claude Code, Codex and Antigravity on both laptop
 
 ## Before you start (owner, 2026-12-12)
 
-Read the matching guide first: it holds what a project's `DESIGN.md` cannot (the `impeccable` flow, the checks, copy rules).
+Read the matching guide first: each holds what only that task needs, so the rules every task needs stay short.
 
 - **UI** (a screen, component, copy, motion, or a mock to build from): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/ui.md`
 - **A new project, a fresh clone, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
-- **Choosing a library, tool or engine add-on**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/libraries.md` (ranked sources per language)
+- **Choosing a library, tool or engine add-on**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/libraries.md` (where to search, how to choose, ranked sources)
+- **Handing a task to another agent** (subagent, Codex, `agy`, a new session, a step you would ask the owner to do by hand; which Claude model): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/briefs.md`
+- **Using Codex** (a review, an analysis, a task): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/codex.md`
+- **Research or transcription through Gemini** (`agy`): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/research.md`
+- **Editing these rules, a guide or a skill**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/registry.md`
 
 ## Before you call it done (owner, 2026-12-12)
 
 - **Every change:** run the smallest real checks that prove it (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - **Tests:** read the existing ones first and extend one for a real gap; a test that proves nothing new is not added (agents pad a diff with them).
 - **A red check is fixed, never quieted** (owner, 2026-12-13): no deleted or skipped test, loosened lint rule, raised limit or added ignore to get green. If the check itself is wrong, say so and change it in its own commit with the reason.
-- **Money, permissions, state changes:** a check that has never failed proves nothing. Test the refused steps as well as the allowed ones, then break the code on purpose once and see a test fail (restore it); the language's property-testing and mutation libraries do both (Python: `hypothesis`; `mutmut` under pytest, `cosmic-ray` for any other test runner). Then get an independent review: Claude Code runs `codex-review` at `xhigh` effort (Codex section below).
+- **Money, permissions, state changes:** a check that has never failed proves nothing. Test the refused steps as well as the allowed ones, then break the code on purpose once and see a test fail (restore it); the language's property-testing and mutation libraries do both (Python: `hypothesis`; `mutmut` under pytest, `cosmic-ray` for any other test runner). Then get an independent review: Claude Code runs `codex-review` at `xhigh` effort, which adds a Gemini review (`guides/codex.md`).
 
 ## How we work (owner, 2026-12-06)
 
@@ -35,10 +39,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 ## Search first, then build (owner, 2026-12-06)
 
-- **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before trusting a fact you are unsure of: look it up, don't guess. **Skip it** for trivial edits and for a few lines the standard library covers.
-- **Where, in order:** this repo (`rg`) → the repo's catalogs (`UI-CATALOG.md`, `BACKEND-CATALOG.md`, `DESIGN.md`; else the registry `templates/`) → docs for the **installed version** (`context7`) → the live registry (npm, PyPI, crates) and the ranked sources in `guides/libraries.md` → the web (`Exa` first, `Serper` backup) and GitHub (`gh search repos --sort stars`, `gh search code`). The catalogs are a starting point, not a fence: when they hold no good fit, search the web.
-- **Choose** on fit, maintenance (recent release, open issues), docs, licence, dependency weight and adoption **for its niche** (a specialised library can have few stars and still be the best). Take the first that works: **Adopt** as is → **Extend** with a thin wrapper → **Compose** two or three small packages → **Build**, only for logic unique to the project. Pin the version from the live registry and say in one line why a step was skipped. Before pinning a library that is new to the project, one free call answers deprecated, known advisories and licence: `https://api.deps.dev/v3/systems/<npm|pypi|cargo|go>/packages/<name>/versions/<version>`.
-- **New is welcome:** prefer the current generation. A beta, even an alpha, from a maker we can trust (a major company, a proven maintainer) beats our own hand-written version when no stable option is as good or it does far more. Never turn it down for its label: pin the exact version and name the pre-release risk in one line.
+- **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before trusting a fact you are unsure of: look it up, don't guess: where and how to choose are in `guides/libraries.md`. **Skip it** for trivial edits and for a few lines the standard library covers.
 - **Honest search:** name any channel you could not use (no network, `gh`, an MCP server down); never report "nothing exists" from an incomplete search.
 - `modern-web-guidance` before HTML/CSS/browser-API work: training memory is stale there.
 
@@ -81,7 +82,6 @@ He reads to decide, and reading is his bottleneck: write for a smart person who 
 - When the user is silent, continue clearly needed work and report everything done at the end.
 - **Secrets:** a secret's value (key, token, password) never appears in chat, logs, commits or screenshots, and private hostnames never go into a public repo. Moving a secret where it is needed is part of the job, not a breach: read it from where it lives (`.secrets/`, `.env`, a password-manager CLI) and send it straight to its destination with a command (the Coolify API, `gh secret set`, `wrangler secret put`, stdin over `ssh`), so the value never passes through your reply. Do it when the owner asks; do not hand it back to him as a manual step.
 - **A secret shown only once** (a newly created API key, a token issued from an onboarding token, a rotation) is saved before anything else: the command that creates it writes it straight into the project's secrets file (`umask 077`, append, never overwrite), then you check the file holds it (its length, not its value) before using it or revoking the old one. If it cannot be captured into a file, read it yourself: losing a one-time secret is worse than seeing it.
-- **Rules registry:** edit `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/*.md` and `guides/*.md`, never the generated `CLAUDE.md` / `AGENTS.md` / `GEMINI.md`; a rule only some tasks need goes into a guide listed under "Before you start". Write a rule as its target and the reason, in the fewest words that hold both (owner, 2026-12-08): an agent that knows the target handles the case no list foresaw. A behaviour rule or skill stays only while it beats the same task without it: try it on a task the plain model fails, and delete what ties or loses (gstack's public evals deleted a security-audit skill and a bug-discipline hook that lost to a plain prompt, 2026-11). A correction the owner gives a third time becomes a check a machine runs (a lint rule, a test, a hook), not another sentence here. An outside repo we adopt, adapt or reject gets a line in the registry's `SOURCES.md`. Commit to `main` and push right away, the one exception to the branch rule: an unmerged rule reaches no machine (the repo is public: no secrets or private hostnames); both laptops pull it every 30 minutes.
 
 ---
 
@@ -92,34 +92,8 @@ He reads to decide, and reading is his bottleneck: write for a smart person who 
 The main session (Claude Code on Opus) is the architect, implementer, and final integrator.
 
 - **Token budget is a design constraint.** One strong session implementing is faster and better than a crowd of implementer subagents (multi-agent costs ~4x–15x more tokens). Implement normal slices yourself; delegate only when it clearly pays: an independent second-model review (security, migrations, money, non-trivial diffs); wide read-only searches whose raw output should stay out of main context; precisely specified mechanical work verifiable by a gate; genuinely parallel work in isolated git worktrees.
-- **Claude models by task** (pass `model` and effort explicitly on every Agent call):
-
-  | Model | Tasks | Effort |
-  | --- | --- | --- |
-  | Opus | architecture, money/ledger, security/auth, production migrations, releases | xhigh |
-  | Opus | a new mechanism, design-heavy slices, UI/UX craft, visual critic (with screenshots), reviews of non-trivial changes | high |
-  | Opus | routine slices following an existing pattern | medium |
-  | Sonnet | precisely specified mechanical work a gate verifies (splits, renames, scripted migrations, tests, docs, dep bumps); reviews of small, low-risk diffs | high |
-  | Haiku | wide search, log/test digestion, inventories of many files; never judgement calls | low (lookups) or medium (digests that summarise) |
-  | Fable | never for subagents or reviews (too expensive) | — |
-
-- **Effort follows stakes, not size** (the table's column is the default): `low` for lookups, `medium` when the repo already has the pattern, `high` for new code or a verdict (default when unsure), `xhigh` when a mistake is costly or irreversible, `max` only when the owner asks.
 - **Reviews & safety:** one review per finished non-trivial change against the real diff, by a different model where possible. Agent output is not completion evidence — inspect diffs and run checks yourself. Delegated agents never merge production branches, deploy, mutate production data, or handle production secrets.
 
-### Codex (OpenAI, ChatGPT Plus — separate quota)
-
-- Use for independent diff review, security/migration review, adversarial checks, large read-only analysis, tests, and precisely specified mechanical work. Read-only by default. **Never** for UI, UX, visual design, or motion (owner, 2026-10-30): send visual reviews to an Opus critic with screenshots + diff.
-- **Reviews:** write the packet to a file (quoted heredoc, `<<'EOF'`), then run `codex-review <packet> --effort high` (`xhigh` for security, migrations, money, permissions; owner, 2026-11-30) from the repo folder as a background command and wait for it to finish; the answer lands in `<packet>.codex.md`. `codex-review --help` says what it guards (hangs, write tools); where the command is missing, run `~/Projects/AGENT-SKILLS-REGISTRY/bin/codex-review.py`. Never call `codex exec` by hand: an open stdin kept reviews hanging for up to 33 hours (2026-12-07).
-- **Acting on a review** (owner, 2026-12-08): `codex-review` asks only for proven P0-P2 findings. A finding is still a claim: reproduce it first (a failing test or a traced input), and leave one you cannot reproduce. Fix P0 and P1, and fix P2 only when it is cheap. Report the rest in one line and leave it. A second round is only to re-check a P0 fix. A reviewer that keeps finding edge cases grew one change from 581 to 61,000 lines (Theo, "Stop Trusting GPT 6.2").
-- Model: `codex-review` pins reviews to `gpt-6.2-sol`, so pass no `--model` (owner, 2026-12-08). On our money diffs it found 8 of 9 real bugs where 6.1 found 3, but it raises three times the findings and calls far edge cases P0: judge its severity yourself. A newer model replaces the pin only after both review the same real packets; when the wrapper reports a newer Sol, tell the owner. `-astra` only when asked: on 2026-12-13 `gpt-6.3-astra` found 6 of 11 of our later-fixed bugs against Sol's 9, for a third of the tokens, and missed both permission bugs in one commit (three commits, an answer key Codex reviews had produced, so a small and Sol-leaning sample). Batch questions (each call costs ~12k Codex tokens).
-- Plugin `codex@openai-codex`: the owner types `/codex:review --base <branch>` and `/codex:adversarial-review <focus>` (the plugin blocks agents from them). `/codex:rescue` runs Codex with its usual MCP servers and, unless the task is a review or diagnosis, write access: agents use it only when the owner asks. Keep the plugin's review-gate Stop hook off.
-
-### Search, MCP and plugins
+### Search
 
 - Exa is the default search (`web_search_exa`, then `web_fetch_exa` for full pages). The built-in `WebSearch` is denied in `~/.claude/settings.json` (it returned stale facts in the 2026-11-22 benchmark), so do not reach for it. If Exa asks for sign-in, say so (the owner authorizes it with `/mcp`) and use the `serper` MCP where installed (`google_search`, `scrape`), also the live Google check, meanwhile. Popular GitHub repos: `gh search repos --sort stars`.
-- Work you hand to Gemini through `agy` is research, review or transcription, never writing or editing code; opened by the owner on its own, Antigravity codes like any agent (owner, 2026-12-12).
-- Deep multi-source research: `agy -p "<packet>" --mode plan --model gemini-4-hydrogen-xhigh` with `--settings '{"permissions":{"allow":["mcp(exa/*)"]}}'` (owner, 2026-11-30). Say in the packet "use only the Exa search and fetch tools": a shell call it cannot get approved ends the run with an empty answer.
-- A research run's answer is a lead, not a verdict (owner, 2026-12-13): take the candidates and links from it, then open or call each one yourself before it reaches a rule, a recommendation or the owner. How far a model's own judgement is trusted is decided per model, by checking its claims, never by its brand: `gemini-4-hydrogen` called live lists dead and cited as open three bugs closed the same day (2026-12-13), so today it is used as search; check again when a stronger model takes its place. Ask two or three times from different angles: each pass finds what the others miss.
-- Voice notes and audio to text: fetch with the Telegram MCP `download_media`, then `agy -p "Transcribe ./<file> verbatim in Uzbek (Latin)…" --model gemini-4-hydrogen-medium` (`gemini-4-neon-medium` as backup), up to 5 files in parallel. Never a local Whisper: on 2026-12-11 `whisper-large-v3-turbo` turned two of three Uzbek notes into nonsense, while both Gemini models agreed word for word (owner, 2026-12-11).
-- Global MCPs stay minimal (Core + `serper`; on the owner's machines also the `coolify`, `glitchtip`, `cloudflare` and `telegram` profiles, at user scope, because every own project uses them; sending a Telegram message still needs the owner's yes). Attach other heavy/write servers (`coolify-uz`, `mobile`, `design`, `reverse`) per project with `agent-init . --profile <name>`.
-- Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).

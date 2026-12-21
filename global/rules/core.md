@@ -9,7 +9,7 @@ Read the matching guide first: each holds what only that task needs, so the rule
 - **UI** (a screen, component, copy, motion, or a mock to build from): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/ui.md`
 - **A new project, a fresh clone, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
 - **Choosing a library, tool or engine add-on**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/libraries.md` (where to search, how to choose, ranked sources)
-- **Handing a task to another agent** (subagent, Codex, `agy`, a new session; which Claude model): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/briefs.md`
+- **Handing a task to another agent** (subagent, Codex, `agy`, a new session, a step you would ask the owner to do by hand; which Claude model): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/briefs.md`
 - **Using Codex** (a review, an analysis, a task): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/codex.md`
 - **Research or transcription through Gemini** (`agy`): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/research.md`
 - **Editing these rules, a guide or a skill**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/registry.md`

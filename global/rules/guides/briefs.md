@@ -27,6 +27,11 @@ outcome and its reason, not with a recipe. Every line it must obey takes attenti
   - give a hypothesis as unverified, not as whose idea it was, so it follows the evidence and does not defend the
     guess.
 - **Measure before you template:** try a brief against the bare task on a real case before it becomes a template.
+- **A step you would ask the owner to do by hand** (owner, 2026-12-21): rotating a token, a sign-in or click in a
+  desktop app or the browser, a setting only the owner's accounts reach. Send it first to the owner's Codex desktop
+  app: `crosstalk list codex` finds the thread, `crosstalk send codex <thread> '<brief>'` hands it over. It acts with
+  the owner's sign-ins and browser, which Codex CLI and the Codex plugin cannot. Ask the owner only for a decision,
+  real human help (a code sent to a phone, a payment) or work away from the machine. Install: `setup.md`.
 
 Read 2026-12-18:
 - OpenAI, "Rethinking skills and prompts for GPT-6 Astra" and "Using GPT-6.3".

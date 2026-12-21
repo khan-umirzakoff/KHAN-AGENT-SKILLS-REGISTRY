@@ -28,4 +28,5 @@ Read when starting a project, when a repo has no catalogs, or when an MCP server
 ## Global MCP servers and plugins
 
 - Global MCPs stay minimal (Core + `serper`; on the owner's machines also the `coolify`, `glitchtip`, `cloudflare` and `telegram` profiles, at user scope, because every own project uses them; sending a Telegram message still needs the owner's yes). Attach other heavy/write servers (`coolify-uz`, `mobile`, `design`, `reverse`) per project with `agent-init . --profile <name>`.
+- **Agents talk to each other through crosstalk** (owner, 2026-12-21; macOS only): `npm install -g github:khan-umirzakoff/agent-crosstalk && crosstalk install` adds the `crosstalk` skill to Claude, Antigravity, Codex, OpenCode and Hermes on this Mac ([repo](https://github.com/khan-umirzakoff/agent-crosstalk)). It carries hand-offs between the apps and the steps the owner's Codex desktop app takes over (`briefs.md`).
 - Heavy plugins stay out of the global setup: `ecc@ecc` adds about 50k always-on tokens. Where a project wants it, install it there (`--scope local`, `minimal` hook profile).
