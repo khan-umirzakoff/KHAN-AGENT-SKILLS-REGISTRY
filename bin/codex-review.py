@@ -37,7 +37,9 @@ import shutil
 import signal
 import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 EFFORTS = ("low", "medium", "high", "xhigh", "max")
 SAFETY = ("Do not change files, and do not call any tool that writes, deploys, restarts, sends "
@@ -193,16 +195,36 @@ def build_command(args, workdir, git_ok, overrides):
     return cmd
 
 
+def gemini_folder(packet, workdir):
+    """The folder Gemini may read besides workdir, and the packet's path in it.
+
+    A round-2 packet sits beside round 1, and headless agy refuses any read outside its folders
+    (two reviews lost, 2026-12-20). Home, the folders above it or the repo and the temp roots
+    hold every secret or other sessions' files, so a packet there is read from a copy alone.
+    same_file also catches another case spelling or a symlink of those folders.
+    """
+    folder = os.path.dirname(packet)
+    home = Path(os.path.expanduser("~")).resolve()
+    shared = [home, *home.parents, *Path(workdir).resolve().parents,
+              "/tmp", "/var/tmp", tempfile.gettempdir()]
+    if not any(same_file(folder, d) for d in shared):
+        return folder, packet
+    print("codex-review: Gemini reads a copy of the packet alone, since its folder is home, a temp "
+          "root or above the repo; files it names belong in a folder of their own",
+          file=sys.stderr, flush=True)
+    copy = tempfile.mkdtemp(prefix="codex-review-")  # shortcut: left to the OS temp cleanup
+    return copy, shutil.copy(packet, copy)
+
+
 def start_gemini(packet, workdir, out):
     """Start the parallel Gemini review; returns (proc, None) or (None, why it did not start)."""
     if not shutil.which("agy"):
         return None, "agy is not installed"
     with open(packet, errors="replace") as fh:
         body = fh.read()
-    extra = []
+    folder, readable = gemini_folder(packet, workdir)
     if len(body.encode()) > ARG_LIMIT:
-        body = f"The review request is too long to inline: read the file {packet}."
-        extra = ["--add-dir", os.path.dirname(packet)]
+        body = f"The review request is too long to inline: read the file {readable}."
     prompt = f"{READ_ONLY} {GEMINI_ASK}\n\n<stdin>\n{body}\n</stdin>\n"
     for path in (out, out + ".json"):
         if os.path.lexists(path):
@@ -210,7 +232,7 @@ def start_gemini(packet, workdir, out):
     with open(out + ".json", "wb") as stdout, open(out + ".log", "wb") as stderr:
         return subprocess.Popen(
             ["agy", "-p", prompt, "--mode", "plan", "--model", GEMINI_MODEL,
-             "--output-format", "json", *extra],
+             "--output-format", "json", "--add-dir", folder],
             cwd=workdir, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr,
             start_new_session=True), None
 

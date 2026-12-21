@@ -216,9 +216,51 @@ class CodexReviewTest(unittest.TestCase):
             fh.write("x" * 100_001)
         code, err = self.finish(self.start("--effort", "xhigh", packet=big))
         args = self.agy_args()
-        self.assertEqual((code, args[args.index("--add-dir") + 1]), (0, self.tmp), err)
-        self.assertIn(f"read the file {big}", args[args.index("-p") + 1])
+        # it sits in home, so Gemini gets a copy alone, never home itself
+        copy = args[args.index("--add-dir") + 1]
+        self.addCleanup(shutil.rmtree, copy, ignore_errors=True)
+        self.assertEqual((code, os.listdir(copy)), (0, ["big.md"]), err)
+        self.assertIn(f"read the file {os.path.join(copy, 'big.md')}", args[args.index("-p") + 1])
         self.assertNotIn("xxxx", args[args.index("-p") + 1])
+
+    def test_gemini_reads_the_packet_folder_but_never_one_above_the_repo(self):
+        # round 2 names round 1 beside it; headless agy refused it outside the repo (2026-12-20)
+        other = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, other, ignore_errors=True)
+        secrets = os.path.join(other, ".secrets")
+        os.mkdir(secrets)
+        reviews = os.path.join(other, "reviews")
+        os.mkdir(reviews)
+        packet = os.path.join(reviews, "round2.md")
+        with open(packet, "w") as fh:
+            fh.write(f"Re-check round1.md beside this file. Never read {secrets} or ~/.ssh.\n")
+        code, err = self.finish(self.start("--effort", "xhigh", packet=packet))
+        args = self.agy_args()
+        self.assertEqual((code, [args[i + 1] for i, a in enumerate(args) if a == "--add-dir"]),
+                         (0, [reviews]), err)
+        # a packet in a folder above the repo is read from a copy alone
+        repo = os.path.join(other, "repo")
+        os.mkdir(repo)
+        packet = os.path.join(other, "p.md")
+        with open(packet, "w") as fh:
+            fh.write("check")
+        code, err = self.finish(self.start("--effort", "xhigh", "--cd", repo, packet=packet))
+        copy = self.agy_args()[self.agy_args().index("--add-dir") + 1]
+        self.addCleanup(shutil.rmtree, copy, ignore_errors=True)
+        self.assertEqual((code, os.listdir(copy)), (0, ["p.md"]), err)
+        self.assertIn("a copy of the packet alone", err)
+        # so is one reached through a symlink to home, or sitting in a temp root
+        os.symlink(self.tmp, os.path.join(other, "home"))
+        # /tmp, not gettempdir(): this HOME sits under gettempdir(), which would hide the rule
+        for packet in (os.path.join(other, "home", "linked.md"),
+                       f"/tmp/codex-review-test-{os.getpid()}.md"):
+            with open(packet, "w") as fh:
+                fh.write("check")
+            self.addCleanup(os.remove, packet)
+            code, err = self.finish(self.start("--effort", "xhigh", packet=packet))
+            copy = self.agy_args()[self.agy_args().index("--add-dir") + 1]
+            self.addCleanup(shutil.rmtree, copy, ignore_errors=True)
+            self.assertEqual((code, os.listdir(copy)), (0, [os.path.basename(packet)]), err)
 
     def test_gemini_failure_leaves_the_codex_review_standing(self):
         stale = self.packet + ".gemini.md"
