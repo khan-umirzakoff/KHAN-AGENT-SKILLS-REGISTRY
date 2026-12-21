@@ -21,6 +21,7 @@ It shows intent, not a spec: build what it reaches for (layout, placement, sheet
 Understood at a glance by an ordinary person; few words, zero technical jargon.
 
 - Empty states (first use, no results, filtered out): a muted icon, a short title, one line on why it is empty, and the next action (e.g. «Kirim qo'shish»). Never a blank area; never a paragraph.
+- Missing setup (owner, 2026-12-21): where a figure or feature cannot work until something is set up (a link, a rule, a connection), the screen says on the spot what is missing and gives the one button that fixes it, or makes it a required step first. A silent zero or empty card reads as broken, and users stop trusting the whole product.
 - Errors: state what failed and what to do next in plain words. Form errors sit under the field that caused them and mark it; toasts are for results of background or server actions.
 - Explanations: keep them short. Money, deletion consequences, legal consent and risky toggles stay visible; only secondary "why/how" context may move behind an info icon.
 
