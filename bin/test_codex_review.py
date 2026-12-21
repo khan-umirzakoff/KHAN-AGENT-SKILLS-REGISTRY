@@ -13,7 +13,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = r'''#!/usr/bin/env python3
 import json, os, signal, subprocess, sys, time
 if sys.argv[1:3] == ["login", "status"]:
-    sys.exit(0)
+    sys.exit(1 if os.environ.get("FAKE_MODE") == "signed-out" else 0)
 if sys.argv[1:4] == ["mcp", "list", "--json"]:
     print(json.dumps([
         {"name": "ops_a", "enabled": True,
@@ -281,6 +281,27 @@ class CodexReviewTest(unittest.TestCase):
             self.assertIn("check the diff", fh.read())
         code, err = self.finish(self.start("--plain", mode="codex-fails"))
         self.assertNotIn("Gemini", err)  # analysis is not a review: no stand-in
+
+    def test_a_machine_without_codex_gets_a_gemini_review(self):
+        # a teammate with only Antigravity (2026-12-21): the review still happens, and says so
+        code, err = self.finish(self.start(mode="signed-out"))
+        self.assertEqual(code, 0, err)
+        self.assertIn("not signed in", err)
+        self.assertIn("Gemini reviewed alone", err)
+        with open(self.packet + ".gemini.md") as fh:
+            self.assertIn("check the diff", fh.read())
+        self.assertFalse(os.path.exists(self.env["FAKE_ARGS"]))  # Codex itself never ran
+        os.remove(os.path.join(self.tmp, "bin", "codex"))
+        self.env["PATH"] = os.pathsep.join((os.path.join(self.tmp, "bin"), "/usr/bin", "/bin"))
+        code, err = self.finish(self.start("--effort", "xhigh"))
+        self.assertEqual(code, 0, err)
+        self.assertIn("Codex CLI is not installed", err)
+        # analysis and tasks have no stand-in, and a missing agy too is a plain failure
+        code, err = self.finish(self.start("--plain"))
+        self.assertEqual((code, "Gemini" in err), (2, False), err)
+        code, err = self.finish(self.start(mode="agy-fails"))
+        self.assertEqual(code, 2, err)
+        self.assertIn("no Gemini review either", err)
 
     def test_only_reviews_at_xhigh_get_gemini(self):
         for extra in (("--effort", "high"), ("--plain", "--effort", "xhigh"), ("--write",)):

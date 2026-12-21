@@ -11,8 +11,8 @@ worktree of its own), the packet alone as the prompt, never the review frame, so
 --plain (which means read-only). Coolify and Cloudflare stay read-only.
 A review at --effort xhigh or max (money, permissions, migrations, security) also runs a Gemini
 review of the same packet under the same frame, in parallel; its answer lands in
-<packet>.gemini.md. When Codex fails at any effort, Gemini reviews alone. Either failure is
-reported, never silent.
+<packet>.gemini.md. When Codex fails at any effort, or the machine has no Codex or its sign-in,
+Gemini reviews alone. Either is reported, never silent.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -382,6 +382,24 @@ def main(argv=None):
                 stop_group(proc)
 
 
+def gemini_alone(packet, workdir, args, running, why):
+    """A machine without Codex (a teammate with only Antigravity) still gets a review, said aloud."""
+    out = packet + ".gemini.md"
+    try:
+        proc, note = start_gemini(packet, workdir, out)
+    except OSError as exc:
+        proc, note = None, f"cannot start agy: {exc}"
+    if proc:
+        running.append(proc)
+        print(f"codex-review: {why}; {GEMINI_MODEL} reviews alone -> {out}", flush=True)
+        note = finish_gemini(proc, out, args.timeout_min * 60)
+    if note:
+        fail(f"{why}, and no Gemini review either ({note})")
+    print(f"codex-review: {why}: Gemini reviewed alone -> {out}: tell the owner",
+          file=sys.stderr, flush=True)
+    return 0
+
+
 def review(args, running):
     try:
         workdir = os.path.realpath(args.cd if args.cd is not None else os.getcwd())
@@ -397,10 +415,14 @@ def review(args, running):
     if same_file(args.out, packet) or same_file(log_path, packet):
         fail("--out or its .log would overwrite the packet")
 
-    if not shutil.which("codex"):
-        fail("Codex CLI is not installed")
-    if quick(["codex", "login", "status"], workdir).returncode != 0:
-        fail("Codex is not signed in: run `codex login`")
+    review_run = not (args.plain or args.write)
+    no_codex = ("Codex CLI is not installed" if not shutil.which("codex") else
+                "Codex is not signed in: run `codex login`"
+                if quick(["codex", "login", "status"], workdir).returncode != 0 else None)
+    if no_codex:
+        if not review_run:
+            fail(no_codex)
+        return gemini_alone(packet, workdir, args, running, no_codex)
     r = quick(["git", "-C", workdir, "rev-parse", "--is-inside-work-tree"], workdir)
     git_ok = r.returncode == 0 and r.stdout.strip() == "true"
     if not args.model and not (args.plain or args.write):
@@ -413,7 +435,6 @@ def review(args, running):
           f"{'' if git_ok else ' (not a git repo)'} out={args.out}", flush=True)
     gemini = gemini_note = deadline = None
     gemini_out = packet + ".gemini.md"
-    review_run = not (args.plain or args.write)
 
     def run_gemini():
         nonlocal gemini, gemini_note
