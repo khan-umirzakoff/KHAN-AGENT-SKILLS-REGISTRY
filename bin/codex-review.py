@@ -288,6 +288,16 @@ def tail(path, n=15):
         return ""
 
 
+def read_nothing(path):
+    """True when Codex ran no command and called no tool: a quiet refusal reads like an answer."""
+    try:
+        with open(path, errors="replace") as fh:
+            return not any(line == "exec\n" or (line.startswith("mcp: ") and line.rstrip().endswith(" started"))
+                           for line in fh)
+    except OSError:
+        return False
+
+
 def same_file(a, b):
     if os.path.realpath(a) == os.path.realpath(b):
         return True
@@ -428,6 +438,9 @@ def review(args, running):
     if failed:
         fail(f"Codex exited with {code} and no answer. Last log lines:\n{tail(log_path)}{alone}",
              code or 1)
+    if read_nothing(log_path):
+        print("codex-review: Codex read nothing (no command, no tool): if the packet needed the "
+              "repo, the answer may be a quiet refusal", file=sys.stderr, flush=True)
     print(f"codex-review: done -> {args.out}")
     return 0
 

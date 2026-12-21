@@ -48,6 +48,8 @@ if mode.startswith("hang"):
     time.sleep(120)
 out = sys.argv[sys.argv.index("-o") + 1]
 open(out, "w").write("REVIEW OF: " + prompt)
+if mode != "read-nothing":
+    print("exec")
 print("done")
 '''
 FAKE_AGY = r'''#!/usr/bin/env python3
@@ -131,6 +133,14 @@ class CodexReviewTest(unittest.TestCase):
         self.assertIn('mcp_servers.ghidra.enabled_tools=["decompile_function"]', overrides)
         self.assertIn("mcp_servers.node_repl.enabled_tools=[]", overrides)
         return overrides
+
+    def test_answer_without_reading_is_flagged(self):
+        code, err = self.finish(self.start(mode="read-nothing"))
+        self.assertEqual(code, 0, err)
+        self.assertIn("read nothing", err)
+        code, err = self.finish(self.start())
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("read nothing", err)
 
     def test_failed_lookup_cannot_widen_ghidra_permissions(self):
         code, err = self.finish(self.start(mode="get-fails"))
