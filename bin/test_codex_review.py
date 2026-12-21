@@ -36,6 +36,9 @@ if sys.argv[1:3] == ["mcp", "get"]:
     print(json.dumps({"name": sys.argv[3], "enabled_tools": narrowed}))
     sys.exit(0)
 open(os.environ["FAKE_ARGS"], "w").write("\n".join(sys.argv[1:]))
+calls = os.environ["FAKE_ARGS"] + ".calls"
+call = int(open(calls).read()) + 1 if os.path.exists(calls) else 1
+open(calls, "w").write(str(call))
 prompt = sys.stdin.read()          # must reach EOF: the packet file, not an open pipe
 mode = os.environ.get("FAKE_MODE", "")
 if mode == "codex-fails":
@@ -48,7 +51,7 @@ if mode.startswith("hang"):
     time.sleep(120)
 out = sys.argv[sys.argv.index("-o") + 1]
 open(out, "w").write("REVIEW OF: " + prompt)
-if mode != "read-nothing":
+if mode != "read-nothing" and not (mode == "read-nothing-once" and call == 1):
     print("exec")
 print("done")
 '''
@@ -134,13 +137,29 @@ class CodexReviewTest(unittest.TestCase):
         self.assertIn("mcp_servers.node_repl.enabled_tools=[]", overrides)
         return overrides
 
-    def test_answer_without_reading_is_flagged(self):
-        code, err = self.finish(self.start(mode="read-nothing"))
-        self.assertEqual(code, 0, err)
+    def test_a_review_that_read_nothing_runs_once_more(self):
+        calls = self.env["FAKE_ARGS"] + ".calls"
+
+        def run(*extra, mode=""):
+            if os.path.exists(calls):
+                os.remove(calls)
+            code, err = self.finish(self.start(*extra, mode=mode))
+            with open(calls) as fh:
+                return code, err, int(fh.read())
+
+        code, err, n = run(mode="read-nothing-once")
+        self.assertEqual((code, n), (0, 2), err)
+        self.assertIn("running it once more", err)
+        code, err, n = run(mode="read-nothing")  # blind twice: a failure, and Gemini stands in
+        self.assertEqual((code, n), (1, 2), err)
+        self.assertIn("answered twice without reading the repo", err)
+        self.assertIn("Only Gemini reviewed this", err)
+        code, err, n = run("--plain", mode="read-nothing")  # analysis may need no repo: warn only
+        self.assertEqual((code, n), (0, 1), err)
         self.assertIn("read nothing", err)
-        code, err = self.finish(self.start())
-        self.assertEqual(code, 0, err)
-        self.assertNotIn("read nothing", err)
+        code, err, n = run()
+        self.assertEqual((code, n), (0, 1), err)
+        self.assertNotIn("once more", err)
 
     def test_failed_lookup_cannot_widen_ghidra_permissions(self):
         code, err = self.finish(self.start(mode="get-fails"))

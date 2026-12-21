@@ -12,7 +12,8 @@ worktree of its own), the packet alone as the prompt, never the review frame, so
 A review at --effort xhigh or max (money, permissions, migrations, security) also runs a Gemini
 review of the same packet under the same frame, in parallel; its answer lands in
 <packet>.gemini.md. When Codex fails at any effort, or the machine has no Codex or its sign-in,
-Gemini reviews alone. Either is reported, never silent.
+Gemini reviews alone. Either is reported, never silent. A review in which Codex ran no command
+and called no tool runs once more; a second such answer counts as a failure.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -449,20 +450,29 @@ def review(args, running):
 
     if review_run and args.effort in ("xhigh", "max"):
         deadline = run_gemini()
-    try:
+    def run_codex():
         if os.path.lexists(args.out):
             os.remove(args.out)  # a stale answer must never pass for this run's
         with open(packet, "rb") as stdin, open(log_path, "wb") as log:
             proc = subprocess.Popen(cmd, cwd=workdir, stdin=stdin, stdout=log,
                                     stderr=subprocess.STDOUT, start_new_session=True)
             running.append(proc)
-            code, reason = watch(proc, log_path, args.timeout_min * 60, args.idle_min * 60)
+            return watch(proc, log_path, args.timeout_min * 60, args.idle_min * 60)
+
+    try:
+        code, reason = run_codex()
+        # Sol answered 17 of 42 reviews from the packet alone (2026-12-17..21); a rerun mostly reads.
+        if review_run and not reason and code == 0 and read_nothing(log_path):
+            print("codex-review: Codex answered without reading the repo: running it once more",
+                  file=sys.stderr, flush=True)
+            code, reason = run_codex()
     except OSError as exc:
         fail(f"cannot start Codex: {exc}")
 
     if code < 0:
         code = 128 - code
-    failed = bool(reason) or code != 0 or not os.path.exists(args.out) \
+    blind = review_run and not reason and code == 0 and read_nothing(log_path)
+    failed = bool(reason) or code != 0 or blind or not os.path.exists(args.out) \
         or os.path.getsize(args.out) == 0
     if failed and review_run and deadline is None:
         # Codex down (a spent limit, a sign-in): another vendor still reviews, never silently.
@@ -479,8 +489,8 @@ def review(args, running):
     if reason:
         fail(f"stopped: Codex {reason}. Last log lines:\n{tail(log_path)}{alone}", 124)
     if failed:
-        fail(f"Codex exited with {code} and no answer. Last log lines:\n{tail(log_path)}{alone}",
-             code or 1)
+        what = "answered twice without reading the repo" if blind else f"exited with {code} and no answer"
+        fail(f"Codex {what}. Last log lines:\n{tail(log_path)}{alone}", code or 1)
     if read_nothing(log_path):
         print("codex-review: Codex read nothing (no command, no tool): if the packet needed the "
               "repo, the answer may be a quiet refusal", file=sys.stderr, flush=True)
