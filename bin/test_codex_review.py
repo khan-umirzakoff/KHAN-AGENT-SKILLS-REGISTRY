@@ -25,6 +25,7 @@ if sys.argv[1:4] == ["mcp", "list", "--json"]:
         {"name": "ghidra", "enabled": True,
          "transport": {"type": "streamable_http", "url": "http://localhost/mcp"}},
         {"name": "node_repl", "enabled": True, "transport": {"type": "stdio", "command": "node"}},
+        {"name": "cua_repl", "enabled": True, "transport": {"type": "stdio", "command": "node"}},
         {"name": "docs", "enabled": True, "transport": {"type": "stdio", "args": ["docs-mcp"]}}]))
     sys.exit(0)
 if sys.argv[1:3] == ["mcp", "get"]:
@@ -51,7 +52,9 @@ if mode.startswith("hang"):
     time.sleep(120)
 out = sys.argv[sys.argv.index("-o") + 1]
 open(out, "w").write("REVIEW OF: " + prompt)
-if mode != "read-nothing" and not (mode == "read-nothing-once" and call == 1):
+if mode == "read-nothing-slowly":
+    time.sleep(3)
+if not mode.startswith("read-nothing") or mode == "read-nothing-once" and call > 1:
     print("exec")
 print("done")
 '''
@@ -135,9 +138,11 @@ class CodexReviewTest(unittest.TestCase):
         self.assertEqual(len(overrides), 4, overrides)
         self.assertIn('mcp_servers.ghidra.enabled_tools=["decompile_function"]', overrides)
         self.assertIn("mcp_servers.node_repl.enabled_tools=[]", overrides)
+        self.assertIn("mcp_servers.cua_repl.enabled=false", args)
+        self.assertEqual(args[args.index("--disable") + 1], "hooks")
         return overrides
 
-    def test_a_review_that_read_nothing_runs_once_more(self):
+    def test_a_review_that_read_nothing_runs_again(self):
         calls = self.env["FAKE_ARGS"] + ".calls"
 
         def run(*extra, mode=""):
@@ -149,17 +154,20 @@ class CodexReviewTest(unittest.TestCase):
 
         code, err, n = run(mode="read-nothing-once")
         self.assertEqual((code, n), (0, 2), err)
-        self.assertIn("running it once more", err)
-        code, err, n = run(mode="read-nothing")  # blind twice: a failure, and Gemini stands in
-        self.assertEqual((code, n), (1, 2), err)
-        self.assertIn("answered twice without reading the repo", err)
+        self.assertIn("(run 1 of 6)", err)
+        code, err, n = run(mode="read-nothing")  # blind every time: a failure, and Gemini stands in
+        self.assertEqual((code, n), (1, 6), err)
+        self.assertIn("answered 6 times without reading the repo", err)
         self.assertIn("Only Gemini reviewed this", err)
+        code, err, n = run("--timeout-min", "0.1", mode="read-nothing-slowly")  # one limit for all runs
+        self.assertEqual(code, 124, err)
+        self.assertLess(n, 6)
         code, err, n = run("--plain", mode="read-nothing")  # analysis may need no repo: warn only
         self.assertEqual((code, n), (0, 1), err)
         self.assertIn("read nothing", err)
         code, err, n = run()
         self.assertEqual((code, n), (0, 1), err)
-        self.assertNotIn("once more", err)
+        self.assertNotIn("without reading", err)
 
     def test_failed_lookup_cannot_widen_ghidra_permissions(self):
         code, err = self.finish(self.start(mode="get-fails"))

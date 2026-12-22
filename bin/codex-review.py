@@ -13,7 +13,7 @@ A review at --effort xhigh or max (money, permissions, migrations, security) als
 review of the same packet under the same frame, in parallel; its answer lands in
 <packet>.gemini.md. When Codex fails at any effort, or the machine has no Codex or its sign-in,
 Gemini reviews alone. Either is reported, never silent. A review in which Codex ran no command
-and called no tool runs once more; a second such answer counts as a failure.
+and called no tool runs again, up to BLIND_RUNS times in all; still blind counts as a failure.
 
 What it fixes (seen in past sessions):
 - `codex exec` waits on stdin forever when the prompt is an argument and stdin stays open:
@@ -23,7 +23,8 @@ What it fixes (seen in past sessions):
 - A stalled run sits silent for hours: its whole process group is stopped after --idle-min
   without output or --timeout-min in total, and when the wrapper itself is cancelled.
 The reviewer keeps the user's MCP servers and plugins for context. Its shell is read-only,
-Coolify, Cloudflare and Ghidra expose only reading tools, and Node REPL exposes none.
+Coolify, Cloudflare and Ghidra expose only reading tools, Node REPL exposes none, and computer
+use and the user's hooks are off.
 These limits apply to this run alone, leaving the user's config untouched.
 Exit codes: 0 done, 2 bad input or setup, 124 stopped by a time limit, 128+N killed by
 signal N, else Codex's own. Run it as a background command and wait for it to finish;
@@ -86,6 +87,10 @@ CHECK_TIMEOUT_S = 60
 REVIEW_MODEL = "gpt-6.2-sol"
 JUDGED = (6, 2)
 GEMINI_MODEL = "gemini-helium-xhigh"
+# Sol often answers from the packet alone (40 of 123 runs, 2026-12-19..22), as others report too
+# (openai/codex#65207). Such a run takes some 12 s, so several are cheap, and the review must not
+# hang on Gemini's quota (owner, 2026-12-22).
+BLIND_RUNS = 6
 # A shell call it cannot get approved ends an agy run with an empty answer.
 GEMINI_ASK = "Run no shell command; read files with your file tools only. Write the review as your final answer."
 ARG_LIMIT = 100_000  # Linux refuses one argument over 128 KiB
@@ -111,6 +116,7 @@ REVIEW_TOOLS = {
         "list_exports", "list_imports", "list_xrefs", "gen_callgraph", "decompile_function",
         "read_bytes", "search_code", "search_strings", "search_symbols_by_name"],
     "node_repl": [],
+    "cua_repl": [],  # computer use: it drives the user's apps and browser, outside the sandbox
 }
 
 
@@ -152,6 +158,10 @@ def read_only_overrides(cwd, *, write):
         if tools is None or not server.get("enabled"):
             continue
         name = server["name"]
+        if name == "cua_repl":
+            # A plugin adds it, so `enabled` alone is refused: an entry of ours needs a command.
+            flags += ["-c", f'mcp_servers.{name}.command="true"', "-c", f"mcp_servers.{name}.enabled=false"]
+            continue
         g = quick(["codex", "mcp", "get", name, "--json"], cwd)
         if g.returncode != 0:
             fail(f"could not read the MCP server {name}")
@@ -187,6 +197,11 @@ def build_command(args, workdir, git_ok, overrides):
     cmd = ["codex", "exec", "--sandbox", sandbox, "--ephemeral", "--color", "never",
            "-c", "approval_policy=never", "-c", f"model_reasoning_effort={args.effort}",
            "-C", workdir, "-o", args.out, *overrides]
+    if not args.write:
+        # Sol read nothing in 17 of 28 runs of one packet; without hooks, computer use or both, in 8
+        # of 32 (2026-12-22). A clean CODEX_HOME did better (1 of 28, Astra's find), but Codex
+        # renames a refreshed auth.json over the link to it, which can sign the user out.
+        cmd += ["--disable", "hooks"]
     if args.model:
         cmd += ["-m", args.model]
     if not git_ok:
@@ -241,7 +256,7 @@ def start_gemini(packet, workdir, out):
 def finish_gemini(proc, out, timeout_s):
     """Wait for the Gemini review and write its answer; returns None or why there is none."""
     # agy prints its JSON only at the end, so silence is not a stall: total time alone counts.
-    code, reason = watch(proc, out + ".json", timeout_s, timeout_s)
+    code, reason = watch(proc, out + ".json", time.monotonic(), timeout_s, timeout_s)
     if reason:
         return f"stopped: it {reason}"
     try:
@@ -280,9 +295,9 @@ def stop_group(proc, grace_s=5.0):
     proc.wait()
 
 
-def watch(proc, log_path, timeout_s, idle_s, poll_s=5.0):
-    """Wait for proc; stop its group on total or idle timeout. Returns (code, reason)."""
-    start = last_change = time.monotonic()
+def watch(proc, log_path, start, timeout_s, idle_s, poll_s=5.0):
+    """Wait for proc; stop its group on idle timeout or timeout_s after start. Returns (code, reason)."""
+    last_change = time.monotonic()
     last_size = -1
     while True:
         code = proc.poll()
@@ -457,15 +472,16 @@ def review(args, running):
             proc = subprocess.Popen(cmd, cwd=workdir, stdin=stdin, stdout=log,
                                     stderr=subprocess.STDOUT, start_new_session=True)
             running.append(proc)
-            return watch(proc, log_path, args.timeout_min * 60, args.idle_min * 60)
+            return watch(proc, log_path, started, args.timeout_min * 60, args.idle_min * 60)
 
+    started = time.monotonic()  # --timeout-min covers the reruns too
     try:
-        code, reason = run_codex()
-        # Sol answered 17 of 42 reviews from the packet alone (2026-12-17..21); a rerun mostly reads.
-        if review_run and not reason and code == 0 and read_nothing(log_path):
-            print("codex-review: Codex answered without reading the repo: running it once more",
-                  file=sys.stderr, flush=True)
+        for run in range(1, BLIND_RUNS + 1):
             code, reason = run_codex()
+            if not review_run or reason or code != 0 or not read_nothing(log_path):
+                break
+            print(f"codex-review: Codex answered without reading the repo (run {run} of {BLIND_RUNS})",
+                  file=sys.stderr, flush=True)
     except OSError as exc:
         fail(f"cannot start Codex: {exc}")
 
@@ -489,7 +505,7 @@ def review(args, running):
     if reason:
         fail(f"stopped: Codex {reason}. Last log lines:\n{tail(log_path)}{alone}", 124)
     if failed:
-        what = "answered twice without reading the repo" if blind else f"exited with {code} and no answer"
+        what = f"answered {BLIND_RUNS} times without reading the repo" if blind else f"exited with {code} and no answer"
         fail(f"Codex {what}. Last log lines:\n{tail(log_path)}{alone}", code or 1)
     if read_nothing(log_path):
         print("codex-review: Codex read nothing (no command, no tool): if the packet needed the "
