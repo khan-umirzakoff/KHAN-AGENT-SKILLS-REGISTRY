@@ -14,7 +14,6 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | Ask "what if this runs twice, or stops halfway?" for payments, webhooks and imports | pstack `principle-make-operations-idempotent` | Stack benchmark task with a retry or duplicate-callback bug | untested |
 | A check goes stale when the code it covers changes: the mutation report keeps a hash of the file | 100x `properties.md` | Mechanical; build only if a stale money test is ever found | untested |
 | Name the one fact a change is safe because of, and prove it by running code | pstack `blast-radius` | Stack benchmark, a risky-change task | untested |
-| Model a flow's states (payment, stage, queue) and let the library try random orders of events, repeats and stops halfway | Lauren Tan (`/statechart`, TLA+ on state machines) | One payment flow with `hypothesis` `RuleBasedStateMachine`, no new tool: does it find a bug, real or planted, that the existing tests miss | untested |
 
 ## Reviews
 
