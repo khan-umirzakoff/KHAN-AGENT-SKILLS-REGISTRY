@@ -19,6 +19,7 @@ Read the matching guide first: each holds what only that task needs, so the rule
 - **Every change:** run the smallest real checks that prove it (typecheck, build, targeted tests), read your diff, and list anything not verified and any known risk.
 - **Tests:** read the existing ones first and extend one for a real gap; a test that proves nothing new is not added (agents pad a diff with them).
 - **A red check is fixed, never quieted** (owner, 2026-12-13): no deleted or skipped test, loosened lint rule, raised limit or added ignore to get green. If the check itself is wrong, say so and change it in its own commit with the reason.
+- **A mistake made twice becomes a check** (owner, 2026-12-22): when a bug, a review finding or a correction repeats, make it impossible in the same change: an API that rules it out, a type, a lint whose message names the right way, or a test, in that order. It must fail on the commit that made the mistake; then fix what else it finds. Fixed only by hand, it comes back.
 - **Money, permissions, state changes:** a check that has never failed proves nothing. Test the refused steps as well as the allowed ones, then break the code on purpose once and see a test fail (restore it); the language's property-testing and mutation libraries do both (Python: `hypothesis`; `mutmut` under pytest, `cosmic-ray` for any other test runner). Then get an independent review: Claude Code runs `codex-review` at `xhigh` effort, which adds a Gemini review (`guides/codex.md`).
 
 ## How we work (owner, 2026-12-06)
