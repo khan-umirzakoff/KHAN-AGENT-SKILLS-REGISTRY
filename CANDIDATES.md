@@ -33,6 +33,14 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | After two failed fixes that share one premise, test the premise, not a third fix | pstack `principle-attack-the-premise` | Stack benchmark, a bug with a misleading first symptom | untested |
 | When evidence refutes a hypothesis, revert what it motivated | pstack `bug-fix` | Stack benchmark | untested |
 | Explain a measured number: what bounds it, why not double, what else it could be measuring | pstack `principle-explain-the-number`, `benchmark-checklist` | A performance task | untested |
+| Debug from facts, not from the code: collect logs, versions and settings first; compare the broken case with one that works (or fails differently); lay hypotheses against facts in a table and keep only the one every fact fits; a repro counts only if it shows the same signal the user's failure showed | [Cindy Sridharan, "How to effectively debug when you no longer understand the code"](https://copyconstruct.medium.com/how-to-effectively-debug-when-you-no-longer-understand-the-code-bd3dcb2c5f7b) | Three past BeeCRM production bugs whose cause is known, given to a fresh session with and without the line: right cause on the first answer, and time to it | untested |
+| Similar errors go into one list and are grouped by cause before any is fixed, so one root fix replaces several patches | Lauren Tan with Matt Pocock (a bot appends findings to a document, read every few days) | The last month of one project's error tracker: how many separate fixes shared a cause | untested |
+
+## Design
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| For an open design: list the ten most common ways to design it, set them aside, build five rough drafts as far from those and from each other as possible behind one switcher, then refine what works | Lauren Tan, 2026-12-16 | One real open screen, drafts made with and without the line; the owner picks blind | untested |
 
 ## Choosing libraries
 
@@ -47,6 +55,7 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | Same model and task with and without the rule, at least two runs each, and nothing tells the agent it is a test | pstack `eval` playbook | This is the stack benchmark's method | testing (stack benchmark) |
 | A judge rates each pair in both orders; a planted-worse control must lose and an identical pair must tie | 100x `evals/PROTOCOL.md` | Use where a test suite cannot grade the result | untested |
 | Turn a rule into a check first, then remove the remaining prose and see whether anything gets worse | pstack `no-prose` | Stack benchmark, one rule at a time | untested |
+| Count from past transcripts which guides and skills were ever opened; what no session opened is cut or moved | Lauren Tan (step 4 of the agent-text audit) | Mechanical: one read-only pass over the session logs of the last month | untested |
 
 ## The codebase as the check
 
@@ -54,7 +63,7 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | --- | --- | --- | --- |
 | A lint allows a code comment only when it links an outside URL (an upstream bug): workaround notes ("the principled fix is X, but a small PR was asked") go stale and mislead later agents. Conflicts with Ponytail's `shortcut:` comments | Lauren Tan on Syntax, "Poteto's secret to quality AI code" | Sort the comments added in the last 50 agent commits of two repos: workaround or stale, restates the code, a real why. Then a stack-benchmark task beside a planted stale workaround comment, with and without the lint | untested |
 | A file's suffix says where its code runs (`.hot` per frame, `.server`, `.worker`) and a lint forbids crossing it: no allocation in `.hot`, no `.server` import from client code. The agent reads the boundary from the path; the lint enforces it | Same | In one game: mark the per-frame files, lint allocations there, count what it finds in existing code and the frame-time spikes (p99) before and after. The web half is already framework convention (`server-only`, import contracts) | untested |
-| Collect the mistakes agents repeat (owner corrections, review findings, follow-up fixes) and turn each one seen twice into a lint, a type or a test | Lauren Tan (`/correct`; sampling merged PRs) | BeeCRM's past sessions, reviews and fix commits, read-only: list what occurs 2+ times and how many a check could catch; then see whether they recur | untested |
+| Collect the mistakes agents repeat (owner corrections, review findings, follow-up fixes) and turn each one seen twice into an API that rules it out, a type, a lint whose message names the right way, or a test, in that order; prove each check on the commit that once made the mistake | Lauren Tan (`/correct`; sampling merged PRs) | BeeCRM's past sessions, reviews and fix commits, read-only: list what occurs 2+ times and how many a check could catch; then see whether they recur | untested |
 | A map of the app's screens for agents (how a user reaches each one, how to drive it, its traps) beside a small command that starts and drives the app, so the agent checks its own work in the running app. It goes stale and needs upkeep | Lauren Tan (`/create-verification-skill`, the feature map) | BeeCRM web, whose e2e backend, seed and sign-in smoke test exist: one UI task with and without the map; compare time, tokens and what the agent verified itself | untested |
 
 ## Where agents run
