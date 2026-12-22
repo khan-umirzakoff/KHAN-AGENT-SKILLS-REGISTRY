@@ -12,6 +12,7 @@ Every screen should feel effortless to a first-time user and look award-level, s
 - **Components give behaviour, not the look:** take them from our libraries (`UI-CATALOG.md`, the `shadcn` search) and dress them in the repo's own `DESIGN.md`; a library's default look is not a design. Take a drawer, toast, rolling number, chart, icon or animation from the catalog too.
 - `impeccable` (where installed) checks finished work: `critique` and `audit`, fix what they rank first, then `polish`. Its hook checks every UI file edit on its own; treat its findings like failing tests. It does not choose the look: in our test its own design flow gave the weakest screen at twice the price.
 - Before calling a visual web change done: check `390px`, `768px` and `1440px`, keyboard focus and `Escape`.
+- **One command shows a screen** (owner, 2026-12-22): a web app we support has Playwright steps that start it, sign in, open each main screen and save it at both widths, shared with the e2e tests so they never go stale (BeeCRM web: `e2e/screens.ts`, `bun run e2e screens`). The first agent that has to find its way to a screen by hand adds the step. The same check then cost a third as much and took under half the time; a written map with two stale lines saved less and led agents wrong.
 
 ## A new look (owner, 2026-12-23)
 

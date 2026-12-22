@@ -33,12 +33,6 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | When evidence refutes a hypothesis, revert what it motivated | pstack `bug-fix` | Stack benchmark | untested |
 | Explain a measured number: what bounds it, why not double, what else it could be measuring | pstack `principle-explain-the-number`, `benchmark-checklist` | A performance task | untested |
 
-## Design
-
-| Idea | Source | How to test it | Status |
-| --- | --- | --- | --- |
-| For an open design: list the ten most common ways to design it, set them aside, build five rough drafts as far from those and from each other as possible behind one switcher, then refine what works | Lauren Tan, 2026-12-16 | One real open screen, drafts made with and without the line; the owner picks blind | untested |
-
 ## Choosing libraries
 
 | Idea | Source | How to test it | Status |
@@ -59,7 +53,6 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | --- | --- | --- | --- |
 | A lint allows a code comment only when it links an outside URL (an upstream bug): workaround notes ("the principled fix is X, but a small PR was asked") go stale and mislead later agents. Conflicts with Ponytail's `shortcut:` comments | Lauren Tan on Syntax, "Poteto's secret to quality AI code" | Sort the comments added in the last 50 agent commits of two repos: workaround or stale, restates the code, a real why. Then a stack-benchmark task beside a planted stale workaround comment, with and without the lint | untested |
 | A file's suffix says where its code runs (`.hot` per frame, `.server`, `.worker`) and a lint forbids crossing it: no allocation in `.hot`, no `.server` import from client code. The agent reads the boundary from the path; the lint enforces it | Same | In one game: mark the per-frame files, lint allocations there, count what it finds in existing code and the frame-time spikes (p99) before and after. The web half is already framework convention (`server-only`, import contracts) | untested |
-| A map of the app's screens for agents (how a user reaches each one, how to drive it, its traps) beside a small command that starts and drives the app, so the agent checks its own work in the running app. It goes stale and needs upkeep | Lauren Tan (`/create-verification-skill`, the feature map) | BeeCRM web, whose e2e backend, seed and sign-in smoke test exist: one UI task with and without the map; compare time, tokens and what the agent verified itself | untested |
 
 ## Where agents run
 
