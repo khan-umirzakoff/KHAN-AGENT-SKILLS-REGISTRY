@@ -43,11 +43,10 @@ Run inside a specific repository only when that task/stack needs it (`apm` commi
 apm install emilkowalski/skills --skill review-animations --skill remove-animations --skill gestures
 apm install jakubkrehel/skills --skill better-typography --skill better-colors --skill explain-interface
 
-# Rich motion with the Motion library (drag, scroll scenes, gestures, reorder): Motion's own free docs and example search.
-# Not for a plain window or list: there it changed nothing (2026-12-23, one run each, same cost, twice the time).
-# Its paid half (Motion+, $399 once: source of 580+ examples, performance audit) waits for the owner.
+# Motion library: its free docs and example search come with `agent-init --stack web|fullstack`; for an older project:
 apm install --mcp motion --url https://mcp.motion.dev
-apm install motiondivision/ai-kit --skill animate --skill docs
+# Scroll-told pages and long timelines (landing, story, product tour): GSAP's own skills
+apm install greensock/gsap-skills --skill gsap-core --skill gsap-scrolltrigger --skill gsap-timeline --skill gsap-react
 
 # Next.js / React performance, UX & Lighthouse CWV audit
 apm install vercel-labs/agent-skills --skill vercel-react-best-practices --skill web-design-guidelines

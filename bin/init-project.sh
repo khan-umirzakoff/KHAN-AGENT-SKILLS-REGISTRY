@@ -100,6 +100,15 @@ else
   echo "NO apm.yml: fix the message above, then run: apm init --yes --target claude,codex,gemini,antigravity"
 fi
 
+# Web projects get Motion's free docs and example search: an agent uses a tool it sees and rarely opens a list to find one.
+if [[ "$STACK" == "web" || "$STACK" == "fullstack" ]] && [[ -f "$TARGET_DIR/apm.yml" ]] && ! grep -q mcp.motion.dev "$TARGET_DIR/apm.yml"; then
+  if (cd "$TARGET_DIR" && bash "$SCRIPT_DIR/apm.sh" install --mcp motion --url https://mcp.motion.dev >/dev/null); then
+    echo "ADDED: Motion MCP (animation docs and examples)"
+  else
+    echo "NO Motion MCP: fix the message above, then run: apm install --mcp motion --url https://mcp.motion.dev"
+  fi
+fi
+
 if [[ -n "$PROFILES" ]]; then
   python3 - "$TARGET_DIR" "$PROFILES_DIR" "$PROFILES" <<'PY'
 import json, shutil, subprocess, sys

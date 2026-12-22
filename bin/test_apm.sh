@@ -35,6 +35,11 @@ cp apm.yml "$S/apm.yml.before"
 expect 0 "re-run of agent-init keeps apm.yml" bash "$B/init-project.sh" .
 expect 0 "apm.yml unchanged" cmp apm.yml "$S/apm.yml.before"
 
+W="$S/web"; mkdir -p "$W"
+expect 0 "agent-init --stack web runs" bash "$B/init-project.sh" "$W" --stack web
+expect 0 "a web project has the Motion MCP" grep -q mcp.motion.dev "$W/.mcp.json"
+expect 1 "a backend project does not" grep -q mcp.motion.dev apm.yml
+
 git add -A && git -c user.name=t -c user.email=t@t commit -qm setup
 git clone -q "$P" "$S/clone" && cd "$S/clone"
 # Every file but APM's own caches, so a needed file that git ignores fails here too.
