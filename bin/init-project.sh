@@ -58,18 +58,15 @@ if [[ -n "$STACK" ]]; then
   copy_tpl "$ROOT_DIR/templates/project-AGENTS.md" "$TARGET_DIR/AGENTS.md"
   case "$STACK" in
     web)
-      copy_tpl "$ROOT_DIR/templates/DESIGN.md" "$TARGET_DIR/DESIGN.md"
       copy_tpl "$ROOT_DIR/templates/UI-CATALOG.md" "$TARGET_DIR/UI-CATALOG.md"
       copy_tpl "$ROOT_DIR/templates/components.json" "$TARGET_DIR/components.json"
       ;;
     fullstack)
-      copy_tpl "$ROOT_DIR/templates/DESIGN.md" "$TARGET_DIR/DESIGN.md"
       copy_tpl "$ROOT_DIR/templates/UI-CATALOG.md" "$TARGET_DIR/UI-CATALOG.md"
       copy_tpl "$ROOT_DIR/templates/BACKEND-CATALOG.md" "$TARGET_DIR/BACKEND-CATALOG.md"
       copy_tpl "$ROOT_DIR/templates/components.json" "$TARGET_DIR/components.json"
       ;;
     mobile)
-      copy_tpl "$ROOT_DIR/templates/DESIGN.md" "$TARGET_DIR/DESIGN.md"
       copy_tpl "$ROOT_DIR/stacks/mobile-expo.md" "$TARGET_DIR/STACK.md"
       ;;
     backend)

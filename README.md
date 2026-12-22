@@ -13,7 +13,7 @@ global/
   linux/           # systemd user timer for Ubuntu
   hooks/           # Deterministic guards: destructive commands and guides not opened yet (PreToolUse), file size 600/1000 (PostToolUse)
   skills-manifest.json   # Every skill, plugin, MCP server, setting and hook in use
-templates/         # Drop-in catalogs & starters: DESIGN.md, UI-CATALOG.md, BACKEND-CATALOG.md, STACK-HUB.md, components.json, SPEC.md, project-AGENTS.md
+templates/         # Drop-in catalogs & starters: UI-CATALOG.md, BACKEND-CATALOG.md, STACK-HUB.md, components.json, SPEC.md, project-AGENTS.md
 stacks/            # Stack playbooks: web-consumer, mobile-expo, backend-api, cloudflare
 profiles/          # Public docs for per-project MCP profiles
 bin/

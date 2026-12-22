@@ -102,16 +102,16 @@ Nine separate npm packages by the maker of the installed `transitions-dev` skill
 
 ## 3. Landing only — selective ("bo'ladi")
 
-Only when lists 1–2 do not cover a landing or marketing need. Always adapt surfaces to `DESIGN.md` (`rounded-3xl`, soft depth, zero boxy `1px` borders).
+Only when lists 1–2 do not cover a landing or marketing need. Always adapt surfaces to `DESIGN.md`.
 
 | Library | Used | Use for | Guidance |
 | :--- | ---: | :--- | :--- |
 | `@magicui` | 11 | Crisp landing accents (`blur-fade`, `marquee`, `bento`) | MIT; max 1–2 accents per landing page |
-| `@aceternity` | 0 | Bold hero visuals and spotlights | Free components only; soften corners to match `DESIGN.md` |
+| `@aceternity` | 0 | Bold hero visuals and spotlights | Free components only; restyle to `DESIGN.md` |
 | `@cult-ui` | 0 | Selective Apple-style cards and showcases | MIT (`family-drawer` uses `vaul`; prefer Base UI Drawer in strict Base UI apps) |
 | `@smoothui` | 0 | Occasional bouncy controls / AI approval blocks | MIT; sparingly, only where lists 1–2 do not fit |
-| `@tailark` | 0 | Fast SaaS landing sections (hero, pricing, FAQ) | Free tier; restyle to consumer rounded surfaces per `DESIGN.md` |
-| `@shadcnblocks` | 0 | Marketing and page scaffolding blocks (115+ free) | Free blocks only; strip boxy borders to match `DESIGN.md` |
+| `@tailark` | 0 | Fast SaaS landing sections (hero, pricing, FAQ) | Free tier; restyle to `DESIGN.md` |
+| `@shadcnblocks` | 0 | Marketing and page scaffolding blocks (115+ free) | Free blocks only; restyle to `DESIGN.md` |
 
 ## 4. Never
 
