@@ -72,5 +72,4 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 
 | Idea | Source | How to test it | Status |
 | --- | --- | --- | --- |
-| In an app used every day, what opens grows out of what was pressed and folds back into it (container transform) | Morefin's plan form, 2026-12-22 | One task (open, edit and delete a row) with and without the line; compare films of the opening | testing (scratch app, 2026-12-23) |
 | Split a finished picture into layers with the hidden parts filled in, so its objects move in depth and its lettering becomes live text | [Ideogram 4.6 Layerize](https://ideogram.ai/models/ideogram-4.6-layerize/), API, $0.04 an image + $0.03 a layer (2026-12-22); Qwen-Image-Layered as the other one | One invitation cover: layers against separately generated objects cut out by us; check edges, shadows, oʻ and gʻ | untested, needs a paid key |
