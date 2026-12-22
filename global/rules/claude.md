@@ -5,7 +5,7 @@
 The main session (Claude Code on Opus) is the architect, implementer, and final integrator.
 
 - **Token budget is a design constraint.** One strong session implementing is faster and better than a crowd of implementer subagents (multi-agent costs ~4x–15x more tokens). Implement normal slices yourself; delegate only when it clearly pays: an independent second-model review (security, migrations, money, non-trivial diffs); wide read-only searches whose raw output should stay out of main context; precisely specified mechanical work verifiable by a gate; genuinely parallel work in isolated git worktrees.
-- **Reviews & safety:** one review per finished non-trivial change against the real diff, by a different model where possible. Agent output is not completion evidence — inspect diffs and run checks yourself. Delegated agents never merge production branches, deploy, mutate production data, or handle production secrets.
+- **Reviews & safety:** one review per finished non-trivial change against the real diff, by a different model where possible (re-checks: `guides/codex.md`). Agent output is not completion evidence — inspect diffs and run checks yourself. Delegated agents never merge production branches, deploy, mutate production data, or handle production secrets.
 
 ### Search
 
