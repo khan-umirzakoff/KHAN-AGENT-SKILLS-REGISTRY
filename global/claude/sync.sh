@@ -25,5 +25,6 @@ bash "$ROOT_DIR/bin/machine-care.sh" || true   # limits and cache prune must nev
 # The agents' keys, encrypted in their own private repository; a changed one reaches the MCP settings just below.
 bash "$ROOT_DIR/bin/sync-keys.sh" || echo "keys not synced ($(date '+%Y-%m-%d %H:%M:%S'))"
 # MCP servers' launch flags and keys back to the manifest in Claude, Codex and Antigravity; retired servers removed.
+# Global skills the manifest lists and this machine lacks are installed.
 python3 "$ROOT_DIR/bin/setup-machine.py" --mcp-args --apply || true
 exec "$ROOT_DIR/bin/sync.sh"

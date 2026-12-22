@@ -33,7 +33,7 @@ It prints the plan and changes nothing. Claude Code and Node are required; the C
 - **Global rules are replaced:** `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`. A file of their own is kept once as `<file>.before-registry`; move what they want to keep into `global/rules/core.md`.
 - **`~/.claude/settings.json`:** the built-in WebSearch is denied (Exa replaces it), two flags and two hooks are added. The old file is kept as `settings.json.bak-setup`.
 - **Skills, plugins and MCP servers** are installed for every project (user scope).
-- **A timer** pulls this repo and re-renders the rules every 30 minutes.
+- **A timer** every 30 minutes pulls this repo, re-renders the rules and installs any global skill newly listed in `global/skills-manifest.json`.
 
 ```bash
 ~/Projects/AGENT-SKILLS-REGISTRY/bin/setup-machine.py --apply

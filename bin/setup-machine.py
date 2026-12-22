@@ -142,9 +142,30 @@ def retire_servers():
             step(f"uninstall {name} (retired)", r["uninstall"].split())
 
 
-# The sync timer runs only this part (`--mcp-args --apply`), so new flags and retirements reach every machine
-# without a full setup.
+def install_skills():
+    """Installs the manifest's global skills this machine lacks (vercel-labs/skills CLI), grouped by source repo."""
+    installed = {p.name for d in (".agents/skills", ".claude/skills") for p in (HOME / d).glob("*") if p.exists()}
+    by_source = {}
+    for s in M["globalSkills"]:
+        if s["name"] in installed:
+            continue
+        if "/" in s["source"] and ":" not in s["source"]:
+            by_source.setdefault(s["source"], []).append(s["name"])
+        else:
+            manual.append(f"Skill {s['name']} ({s['source']}): {s.get('note', 'install by hand')}")
+    for source, names in by_source.items():
+        cmd = ["npx", "-y", "skills", "add", source, "-g", "-y"]
+        for n in names:
+            cmd += ["-s", n]
+        # The timer waits for this: a hung download must not hold up the rules.
+        step(f"skills from {source}: {', '.join(names)}",
+             fn=lambda cmd=cmd: subprocess.run(cmd, check=True, timeout=300, stdin=subprocess.DEVNULL))
+
+
+# The sync timer runs only this part (`--mcp-args --apply`), so new flags, retirements and new skills reach every
+# machine without a full setup.
 if "--mcp-args" in sys.argv:
+    install_skills()
     retire_servers()
     for k in M.get("mcpKeys", []):
         update_key(k)
@@ -180,21 +201,8 @@ for name, script in (("agent-init", "init-project.sh"), ("codex-review", "codex-
             link.symlink_to(target)
         step(f"link {link} -> {target}", fn=make_link)
 
-# 3. Global skills (vercel-labs/skills CLI), grouped by source repo
-installed = {p.name for d in (".agents/skills", ".claude/skills") for p in (HOME / d).glob("*")}
-by_source = {}
-for s in M["globalSkills"]:
-    if s["name"] in installed:
-        continue
-    if "/" in s["source"] and ":" not in s["source"]:
-        by_source.setdefault(s["source"], []).append(s["name"])
-    else:
-        manual.append(f"Skill {s['name']} ({s['source']}): {s.get('note', 'install by hand')}")
-for source, names in by_source.items():
-    cmd = ["npx", "-y", "skills", "add", source, "-g", "-y"]
-    for n in names:
-        cmd += ["-s", n]
-    step(f"skills from {source}: {', '.join(names)}", cmd)
+# 3. Global skills
+install_skills()
 
 # 4. Claude Code: marketplaces, plugins, settings, hooks, MCP servers
 C = M["claude"]
