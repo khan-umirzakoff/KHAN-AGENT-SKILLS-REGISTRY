@@ -33,7 +33,6 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | After two failed fixes that share one premise, test the premise, not a third fix | pstack `principle-attack-the-premise` | Stack benchmark, a bug with a misleading first symptom | untested |
 | When evidence refutes a hypothesis, revert what it motivated | pstack `bug-fix` | Stack benchmark | untested |
 | Explain a measured number: what bounds it, why not double, what else it could be measuring | pstack `principle-explain-the-number`, `benchmark-checklist` | A performance task | untested |
-| Debug from facts, not from the code: collect logs, versions and settings first; compare the broken case with one that works (or fails differently); lay hypotheses against facts in a table and keep only the one every fact fits; a repro counts only if it shows the same signal the user's failure showed | [Cindy Sridharan, "How to effectively debug when you no longer understand the code"](https://copyconstruct.medium.com/how-to-effectively-debug-when-you-no-longer-understand-the-code-bd3dcb2c5f7b) | Three past BeeCRM production bugs whose cause is known, given to a fresh session with and without the line: right cause on the first answer, and time to it | untested |
 
 ## Design
 
