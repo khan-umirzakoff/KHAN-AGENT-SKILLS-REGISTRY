@@ -9,7 +9,7 @@ Lean, 2026-grade global rules, curated UI catalog, MCP profiles, and anti-rot to
 ```text
 global/
   rules/           # core.md + per-agent adapters (claude.md, codex.md, gemini.md)
-  claude/sync.sh   # Timer bridge (launchd on the Mac, systemd on Ubuntu), every 30 min: git pull, machine care, MCP launch flags back to the manifest and retired servers removed in Claude, Codex and Antigravity, then bin/sync.sh
+  claude/sync.sh   # Timer bridge (launchd on the Mac, systemd on Ubuntu), every 30 min: git pull, machine care, the agents' keys through `bin/sync-keys.sh` (encrypted, in a private repository), MCP launch flags and keys back to the manifest and retired servers removed in Claude, Codex and Antigravity, then bin/sync.sh
   linux/           # systemd user timer for Ubuntu
   hooks/           # Deterministic guards: destructive commands and guides not opened yet (PreToolUse), file size 600/1000 (PostToolUse)
   skills-manifest.json   # Every skill, plugin, MCP server, setting and hook in use

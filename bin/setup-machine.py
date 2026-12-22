@@ -11,6 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from mcp_key import key_value
+
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
 APPLY = "--apply" in sys.argv
@@ -87,6 +89,40 @@ def update_args(agent, s):
         block.group(0), re.sub(r"^args = .*$", line, block.group(0), count=1, flags=re.M))))
 
 
+def update_key(k):
+    """An installed server gets the key its file holds (bin/sync-keys.sh brings the file), in every agent."""
+    name, header = k["name"], k["header"]
+    value = key_value(k)
+    if not value:
+        return
+
+    # Claude Code asks bin/mcp_key.py at each connection, so its settings hold no key and need no later update.
+    claude = read_json(HOME / ".claude.json").get("mcpServers", {}).get(name, {})
+    if header in claude.get("headers", {}):
+        rest = {h: v for h, v in claude["headers"].items() if h != header}
+        entry = {x: v for x, v in claude.items() if x != "headers"}
+        entry |= {"headers": rest} if rest else {}
+        entry["headersHelper"] = f"{ROOT / 'bin/mcp_key.py'} {name}"
+        step(f"claude mcp {name}: key from its file", fn=lambda: [
+            subprocess.run(["claude", "mcp", "remove", "-s", "user", name], check=True),
+            subprocess.run(["claude", "mcp", "add-json", "-s", "user", name, json.dumps(entry)], check=True)])
+
+    codex_path = HOME / ".codex/config.toml"
+    codex = codex_path.read_text() if codex_path.exists() else ""
+    line = re.compile(rf'(^\[mcp_servers\.{re.escape(name)}\.http_headers\]\n(?:(?!^\[).*\n)*?"?{re.escape(header)}"? = )(".*")', re.M)
+    found = line.search(codex)
+    if found and found.group(2) != json.dumps(value):
+        step(f"codex mcp {name}: new key", fn=lambda: codex_path.write_text(
+            codex[:found.start(2)] + json.dumps(value) + codex[found.end(2):]))
+
+    if read_json(AG_MCP).get("mcpServers", {}).get(name, {}).get("headers", {}).get(header, value) != value:
+        def ag_key():
+            data = read_json(AG_MCP)
+            data["mcpServers"][name]["headers"][header] = value
+            AG_MCP.write_text(json.dumps(data, indent=2) + "\n")
+        step(f"antigravity mcp {name}: new key", fn=ag_key)
+
+
 def retire_servers():
     """Servers in the manifest's retiredMcp leave every agent's config, and their tool is uninstalled."""
     for r in M.get("retiredMcp", []):
@@ -110,6 +146,8 @@ def retire_servers():
 # without a full setup.
 if "--mcp-args" in sys.argv:
     retire_servers()
+    for k in M.get("mcpKeys", []):
+        update_key(k)
     for srv in M["mcp"]:
         if "command" not in srv:
             continue

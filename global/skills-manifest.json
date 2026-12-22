@@ -342,6 +342,24 @@
       "purpose": "Backup search and live Google check"
     }
   ],
+  "mcpKeys": [
+    {
+      "name": "context7",
+      "file": "~/.config/context7/api-key",
+      "header": "Authorization",
+      "prefix": "Bearer "
+    },
+    {
+      "name": "exa",
+      "file": "~/.config/exa/api-key",
+      "header": "x-api-key"
+    },
+    {
+      "name": "glitchtip",
+      "file": "~/.config/khan-agent-profiles/glitchtip.mcp.json",
+      "header": "Authorization"
+    }
+  ],
   "retiredMcp": [
     {
       "name": "serena",
@@ -353,7 +371,7 @@
   "manualSteps": [
     "Sign in: `claude`, `codex login`, `gh auth login`; in Claude Code run /mcp and authorize exa.",
     "Private marketplace buzzi-skills: `claude plugin marketplace add <the private repo>` then `claude plugin install buzzi-security@buzzi-skills`.",
-    "MCP profiles with secrets: copy ~/.config/khan-agent-profiles/ from the old machine by hand (chmod 700); never through git.",
+    "Keys: `chezmoi age-keygen --output ~/.config/chezmoi/key.txt`, run `bin/sync-keys.sh allow <its public key>` on a laptop that has the keys, then `bin/sync-keys.sh join` here. Telegram: sign in on each laptop separately, never copy a session.",
     "Codex: open /hooks once and trust the new hooks."
   ]
 }

@@ -22,6 +22,8 @@ if [[ -d "$HOME/PROJECTS/agent-benchmarks/.git" ]]; then
     || echo "agent-benchmarks not synced ($(date '+%Y-%m-%d %H:%M:%S'))"
 fi
 bash "$ROOT_DIR/bin/machine-care.sh" || true   # limits and cache prune must never stop the render
-# MCP servers' launch flags back to the manifest in Claude, Codex and Antigravity; retired servers removed.
+# The agents' keys, encrypted in their own private repository; a changed one reaches the MCP settings just below.
+bash "$ROOT_DIR/bin/sync-keys.sh" || echo "keys not synced ($(date '+%Y-%m-%d %H:%M:%S'))"
+# MCP servers' launch flags and keys back to the manifest in Claude, Codex and Antigravity; retired servers removed.
 python3 "$ROOT_DIR/bin/setup-machine.py" --mcp-args --apply || true
 exec "$ROOT_DIR/bin/sync.sh"

@@ -9,3 +9,4 @@ archive/
 node_modules/
 global/rules/local.md
 .obsidian/
+__pycache__/
