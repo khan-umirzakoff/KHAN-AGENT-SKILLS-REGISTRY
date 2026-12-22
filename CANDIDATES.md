@@ -14,6 +14,7 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | Ask "what if this runs twice, or stops halfway?" for payments, webhooks and imports | pstack `principle-make-operations-idempotent` | Stack benchmark task with a retry or duplicate-callback bug | untested |
 | A check goes stale when the code it covers changes: the mutation report keeps a hash of the file | 100x `properties.md` | Mechanical; build only if a stale money test is ever found | untested |
 | Name the one fact a change is safe because of, and prove it by running code | pstack `blast-radius` | Stack benchmark, a risky-change task | untested |
+| Model a flow's states (payment, stage, queue) and let the library try random orders of events, repeats and stops halfway | Lauren Tan (`/statechart`, TLA+ on state machines) | One payment flow with `hypothesis` `RuleBasedStateMachine`, no new tool: does it find a bug, real or planted, that the existing tests miss | untested |
 
 ## Reviews
 
@@ -53,6 +54,8 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | --- | --- | --- | --- |
 | A lint allows a code comment only when it links an outside URL (an upstream bug): workaround notes ("the principled fix is X, but a small PR was asked") go stale and mislead later agents. Conflicts with Ponytail's `shortcut:` comments | Lauren Tan on Syntax, "Poteto's secret to quality AI code" | Sort the comments added in the last 50 agent commits of two repos: workaround or stale, restates the code, a real why. Then a stack-benchmark task beside a planted stale workaround comment, with and without the lint | untested |
 | A file's suffix says where its code runs (`.hot` per frame, `.server`, `.worker`) and a lint forbids crossing it: no allocation in `.hot`, no `.server` import from client code. The agent reads the boundary from the path; the lint enforces it | Same | In one game: mark the per-frame files, lint allocations there, count what it finds in existing code and the frame-time spikes (p99) before and after. The web half is already framework convention (`server-only`, import contracts) | untested |
+| Collect the mistakes agents repeat (owner corrections, review findings, follow-up fixes) and turn each one seen twice into a lint, a type or a test | Lauren Tan (`/correct`; sampling merged PRs) | BeeCRM's past sessions, reviews and fix commits, read-only: list what occurs 2+ times and how many a check could catch; then see whether they recur | untested |
+| A map of the app's screens for agents (how a user reaches each one, how to drive it, its traps) beside a small command that starts and drives the app, so the agent checks its own work in the running app. It goes stale and needs upkeep | Lauren Tan (`/create-verification-skill`, the feature map) | BeeCRM web, whose e2e backend, seed and sign-in smoke test exist: one UI task with and without the map; compare time, tokens and what the agent verified itself | untested |
 
 ## Where agents run
 
