@@ -219,6 +219,11 @@
         "script": "global/hooks/guard-destructive.sh"
       },
       {
+        "event": "PreToolUse",
+        "matcher": "Agent|mcp__ccd_session__start_session|Write|Edit",
+        "script": "global/hooks/guide-reminder.py"
+      },
+      {
         "event": "PostToolUse",
         "matcher": "Write|Edit",
         "script": "global/hooks/file-size-guard.py"

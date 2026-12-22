@@ -34,7 +34,6 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | When evidence refutes a hypothesis, revert what it motivated | pstack `bug-fix` | Stack benchmark | untested |
 | Explain a measured number: what bounds it, why not double, what else it could be measuring | pstack `principle-explain-the-number`, `benchmark-checklist` | A performance task | untested |
 | Debug from facts, not from the code: collect logs, versions and settings first; compare the broken case with one that works (or fails differently); lay hypotheses against facts in a table and keep only the one every fact fits; a repro counts only if it shows the same signal the user's failure showed | [Cindy Sridharan, "How to effectively debug when you no longer understand the code"](https://copyconstruct.medium.com/how-to-effectively-debug-when-you-no-longer-understand-the-code-bd3dcb2c5f7b) | Three past BeeCRM production bugs whose cause is known, given to a fresh session with and without the line: right cause on the first answer, and time to it | untested |
-| Similar errors go into one list and are grouped by cause before any is fixed, so one root fix replaces several patches | Lauren Tan with Matt Pocock (a bot appends findings to a document, read every few days) | The last month of one project's error tracker: how many separate fixes shared a cause | untested |
 
 ## Design
 
@@ -55,7 +54,6 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | Same model and task with and without the rule, at least two runs each, and nothing tells the agent it is a test | pstack `eval` playbook | This is the stack benchmark's method | testing (stack benchmark) |
 | A judge rates each pair in both orders; a planted-worse control must lose and an identical pair must tie | 100x `evals/PROTOCOL.md` | Use where a test suite cannot grade the result | untested |
 | Turn a rule into a check first, then remove the remaining prose and see whether anything gets worse | pstack `no-prose` | Stack benchmark, one rule at a time | untested |
-| Count from past transcripts which guides and skills were ever opened; what no session opened is cut or moved | Lauren Tan (step 4 of the agent-text audit) | Mechanical: one read-only pass over the session logs of the last month | untested |
 
 ## The codebase as the check
 
