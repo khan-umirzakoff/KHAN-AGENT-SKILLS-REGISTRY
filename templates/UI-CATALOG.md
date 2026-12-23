@@ -30,7 +30,7 @@ _Filled by `node scripts/ui-catalog.mjs`, which `add-gates --ui` installs with a
 | `recharts` | 26 | Charts engine | |
 | `@evilcharts` (`evilcharts.com`) | 9 | Animated interactive charts on Recharts / Apache ECharts styled for shadcn | Public source |
 | `cmdk` | 19 | Command palette (`Cmd+K`): fast keyboard filtering, accessible combobox | |
-| `input-otp` | 11 | OTP / PIN inputs: accessible paste, autofill, keyboard navigation | or `@beui` OTP Input |
+| `input-otp` | 11 | OTP / PIN inputs: accessible paste, autofill, keyboard navigation | Draw the slots yourself, see "Small moments". `@beui` OTP Input looks good but reads digits from `keydown`, which Android keyboards often do not name (read in its source, 2026-12-24): take its motion, not its input |
 | `vaul` | 10 | Drawers and bottom sheets with native-feeling swipe/snap | Prefer `Base UI Drawer` in strict Base UI apps (`vaul` is mature but low-maintenance); also `@beui`; paid alternative if ever needed: `silkhq.com` |
 | `@number-flow/react` (`NumberFlow`) | 9 | Animated numbers / balances / prices: exact Cash App/Apple digit spin | Dependency-free, `Intl.NumberFormat` |
 | `@paper-design/shaders-react` | 3 | Lightweight GPU backgrounds: canvas `MeshGradient` and `DotOrbit` without Three.js weight | Apache 2.0, zero-dep |
@@ -83,6 +83,19 @@ Favourites by taste (Apple / Cash App / high-craft). Use them when they fit; a l
 | `@openuidev/react-ui` (`openui.com`, `thesysdev/openui`) | 0 | Generative UI alternative: `OpenUI Lang` saves ~67% tokens vs raw JSON | MIT |
 | ElevenLabs UI (`ui.elevenlabs.io`, `elevenlabs/ui`) | 0 | Voice / audio AI primitives: waveform players, agent orbs, push-to-talk recording controls; or `@beui` `voice-note` / `voice-orb` | MIT |
 | Mobile (Expo / React Native) | – | `beUI` RN (76 Reanimated components), `HeroUI Native` (`@heroui/native-mcp`), `morphicons/react-native`: matching consumer Apple craft on iOS/Android | |
+
+### Small moments that lift a screen
+
+Each was built and checked in one of our apps (2026-12-24, Chrome at 390 and 320 px). Use one where the screen already has that step; do not add a step to show an effect. All are off under reduced motion.
+
+| The step | Build it from | What makes it work |
+| :--- | :--- | :--- |
+| A price or total changes | `@number-flow/react` | Digits roll to the new value instead of swapping |
+| Typing a card, phone or other number | `smooth-caret-input` of Relic UI (`relicui/relic-ui`, MIT, a young project: copy the file) as `customInput` of `react-number-format` | A real `<input>`, so autofill and the number keyboard stay. Merge its `ref` (it overwrites its own). Show the rest of the pattern faintly behind what is typed. `NumberFlowInput` is for amounts: it is `contenteditable` and holds a number, not a card number |
+| Entering a bank card | A form drawn as the card itself | A tap anywhere on it starts typing; the first digits (Humo `9860`; Uzcard `8600`, `5614`, `6262`) tint the card and leave one bank logo |
+| The code from an SMS | `input-otp` for the field, `motion` for the slots | One ring glides between slots (`layoutId`), digits roll in, a wrong code clears and shakes the row and keeps the focus, a right one lights up. Submits on the last digit. An unclear answer to a payment (a timeout) says "waiting", never "wrong code" |
+| One line written by hand | `tegaki` (MIT) | Any font as pen strokes; oʻ and gʻ need checking. About 60 KB gzip: load it lazily, on the first visit only |
+| A bottom sheet with a field | Base UI `Drawer` | The keyboard covers the button on phones: lift the sheet by `innerHeight - visualViewport.height`. `Drawer.Viewport` of 1.4.1 dropped `style`, pass it through `render` |
 
 ### AI-product effects (`libraries.dev`)
 
