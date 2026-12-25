@@ -220,12 +220,12 @@
       },
       {
         "event": "PreToolUse",
-        "matcher": "Agent|mcp__ccd_session__start_session|Write|Edit",
+        "matcher": "Agent|mcp__ccd_session__start_session|Write|Edit|Bash",
         "script": "global/hooks/guide-reminder.py"
       },
       {
         "event": "PostToolUse",
-        "matcher": "Write|Edit",
+        "matcher": "Write|Edit|Bash",
         "script": "global/hooks/file-size-guard.py"
       }
     ]

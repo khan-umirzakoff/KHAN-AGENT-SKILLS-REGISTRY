@@ -11,13 +11,16 @@ from pathlib import Path
 GUIDES = Path(__file__).resolve().parents[1] / "rules/guides"
 LOOKUPS = {"Explore", "web-fetch", "claude-code-guide", "statusline-setup", "fork"}  # their brief is a question
 UI = re.compile(r"\.(tsx|jsx|css|scss|vue|svelte)$")
+SHELL_WRITE = re.compile(r"""(?:>\s*|\btee\s+(?:-a\s+)?|\bsed\s+[^\n;&|]*-i[^\n;&|]*\s)["']?"""
+                         r"""([^\s"'<>|;&]+\.(?:tsx|jsx|css|scss|vue|svelte))\b""")
 TEST = re.compile(r"\.(test|spec|stories)\.|(^|/)(tests?|__tests__|e2e|node_modules|dist)/")
 
 
 def guide_for(tool, args):
     if tool in ("Agent", "mcp__ccd_session__start_session"):
         return "briefs.md" if args.get("prompt") and args.get("subagent_type") not in LOOKUPS else None
-    path = args.get("file_path") or ""
+    path = args.get("file_path") or next(
+        (p for p in SHELL_WRITE.findall(args.get("command") or "") if not TEST.search(p)), "")
     return "ui.md" if UI.search(path) and not TEST.search(path) else None
 
 

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""PostToolUse hook (Claude Code Write|Edit, Codex apply_patch): tells the agent when an edit
+"""PostToolUse hook (Claude Code Write|Edit|Bash, Codex apply_patch): tells the agent when an edit
 pushes a source file past 600 lines (aim) or 1000 lines (cap). Silent for files that were
-already over the line in git HEAD and did not grow, so legacy files do not nag on every edit."""
+already over the line in git HEAD and did not grow, so legacy files do not nag on every edit.
+The shell counts too: 84% of a month's edits went through it (2026-12-26)."""
 import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 AIM, CAP = 600, 1000
@@ -14,14 +16,28 @@ CODE = {".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".py", ".go", ".rs", ".swi
 SKIP = re.compile(r"(^|/)(node_modules|vendor|dist|build|migrations|generated|__generated__|\.next|\.venv)/"
                   r"|\.(min|gen|generated)\.|\.d\.ts$|_pb2\.py$|\.lock$")
 
+SHELL_WRITE = re.compile(r""">\s*[\w"'$./~-]|\bsed\b[^\n|]* -i|\btee\b|write_text|writeFile|open\([^)]*["'][wa]""")
+NAMED = re.compile(r"[\w@~.()\[\]/-]+\.[a-z]{1,6}\b")
 
-def edited_paths(payload):
+
+def written_by_shell(command, cwd):
+    """Source files a command names and has just changed, also after a `cd` inside it."""
+    if not SHELL_WRITE.search(command):
+        return []
+    folders = [cwd] + [cwd / Path(d).expanduser() for d in re.findall(r"""\bcd\s+["']?([^\s"';&|]+)""", command)]
+    named = [Path(n).expanduser() for n in set(NAMED.findall(command)) if Path(n).suffix in CODE]
+    files = {(folder / n).resolve() for folder in folders for n in named}
+    return sorted(str(p) for p in files if p.is_file() and time.time() - p.stat().st_mtime < 60)
+
+
+def edited_paths(payload, cwd):
     tool_input = payload.get("tool_input") or {}
     if tool_input.get("file_path"):
         return [tool_input["file_path"]]
     # Codex sends the raw patch: "*** Add File: p", "*** Update File: p", "*** Move to: p"
-    patch = tool_input.get("command") or ""
-    return re.findall(r"^\*\*\* (?:Add File|Update File|Move to): (.+)$", patch, re.M)
+    command = tool_input.get("command") or ""
+    return (re.findall(r"^\*\*\* (?:Add File|Update File|Move to): (.+)$", command, re.M)
+            or written_by_shell(command, cwd))
 
 
 def head_lines(path):
@@ -45,7 +61,7 @@ def main():
         return
     cwd = Path(payload.get("cwd") or ".")
     notes = []
-    for raw in edited_paths(payload):
+    for raw in edited_paths(payload, cwd):
         path = Path(raw) if Path(raw).is_absolute() else cwd / raw
         if path.suffix not in CODE or SKIP.search(path.as_posix()) or not path.is_file():
             continue

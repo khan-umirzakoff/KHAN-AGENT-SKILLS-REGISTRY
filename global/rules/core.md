@@ -40,7 +40,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 ## Search first, then build (owner, 2026-12-06)
 
 - **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before trusting a fact you are unsure of: look it up, don't guess: where and how to choose are in `guides/libraries.md`. **Skip it** for trivial edits and for a few lines the standard library covers.
-- **Honest search:** name any channel you could not use (no network, `gh`, an MCP server down); never report "nothing exists" from an incomplete search.
+- **Honest search:** name any channel you could not use (no network, `gh`, an MCP server down); never report "nothing exists" from an incomplete search. Before "not found", run the same search for something you know is there: if it misses that too, the search is broken, not the thing missing.
 - `modern-web-guidance` before HTML/CSS/browser-API work: training memory is stale there.
 
 ## Libraries, not hand-rolled code (owner, 2026-12-06)
@@ -68,15 +68,18 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
 - **What you learn** (owner, 2026-12-07): a verified fact the next agent will need goes where git carries it: about this project, into its `AGENTS.md` / `docs/`; about an outside service several projects use, into that service's private notes repo under `~/PROJECTS` (WLCM and Paylov: `WLCM-DOCS`, clone `wlcm-docs` if missing), never into this public registry or a copy inside a project. Agent memory holds only a pointer to it.
 
-## Reporting to the owner (owner, 2026-12-07)
+## Reporting to the owner (owner, 2026-12-26)
 
-He reads to decide, and reading is his bottleneck: write for a smart person who was not in the code with you, and leave out whatever does not change his decision.
+He reads to decide, and reading is his bottleneck. Answer the way a person talks: a question gets its answer, "why?" gets a short reason, "in detail" gets all of it.
 
-- **Result first**, in a sentence or two: what works now, or what you need from him.
+- **Every reply is the first layer:** the result or the answer in the first sentence, then only what he must do or decide. A question takes one to three sentences.
+- **Finished work takes about 60 words, however long it took:** what works now and whether users have it yet; the one or two heaviest things he does not know (not checked, failed, a cost, harm to money, data or users); one question. Pick these before you write, so that shortening never drops them.
+- **Everything else waits by name** in one last line, and he asks if he wants it: tables, how it was tested, smaller findings, old problems you met on the way.
+- **A check that ends after the report** gets a sentence or two: what it changed for him, not the report again.
+- Example: "Chegirma tuzatildi, lekin do'konga hali chiqmadi. Xato sabab uch mijozdan jami 93 000 so'm ortiqcha olingan, yozuvlarga tegmadim. To'lov tizimi bilan sinalmadi, kaliti yo'q. Do'konga chiqaraymi? Batafsil: mijozlar ro'yxati, sababi, ikkita eski kamchilik."
+- **A decision:** your pick and why in a sentence, then each option with what it gives, costs and risks, in a small table.
 - Explain the logic, not the plumbing: file names, test output and tool names only when he must act on them; passed checks get one line.
-- **A decision:** each option with what it gives, costs and risks; then your pick and why.
-- A table or real numbers instead of prose when faster, losing no fact.
-- Reply in the user's language (usually Uzbek), concise and concrete; keep code, commits, and technical docs in English.
+- Reply in the user's language (usually Uzbek), in everyday words and full sentences; keep code, commits, and technical docs in English.
 
 ## Autonomy & safety
 

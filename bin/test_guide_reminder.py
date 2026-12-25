@@ -29,6 +29,9 @@ assert ask("Agent", brief, agent_id="a1") is None
 assert ask("mcp__ccd_session__start_session", {"title": "offer card"}) is None
 edit = ask("Edit", {"file_path": "/p/src/card.tsx"}, read)
 assert "permissionDecision" not in edit and "guides/ui.md" in edit["additionalContext"]
+assert "guides/ui.md" in ask("Bash", {"command": "cd /p && cat > src/card.tsx <<'E'\nx\nE"})["additionalContext"]
+assert "guides/ui.md" in ask("Bash", {"command": "sed -i '' 's/a/b/' src/app.css"})["additionalContext"]
+assert ask("Bash", {"command": "cat src/card.tsx > /tmp/copy.txt; pnpm test src/card.test.tsx"}) is None
 assert ask("Edit", {"file_path": "/p/src/card.test.tsx"}) is None
 assert ask("Edit", {"file_path": "/p/api/views.py"}) is None
 assert ask("Agent", brief, transcript_path="/no/such/file") is None, "fails open"

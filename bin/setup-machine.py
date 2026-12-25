@@ -232,7 +232,9 @@ for k, v in C["settings"]["env"].items():
 for h in C["hooks"]:
     script = str(ROOT / h["script"])
     groups = settings.setdefault("hooks", {}).setdefault(h["event"], [])
-    if not any(Path(x.get("command", "")).name == Path(script).name for g in groups for x in g.get("hooks", [])):
+    ours = [g for g in groups for x in g.get("hooks", []) if Path(x.get("command", "").strip('"')).name == Path(script).name]
+    if len(ours) != 1 or ours[0].get("matcher") != h["matcher"]:  # missing, there twice, or with an old matcher
+        groups[:] = [g for g in groups if g not in ours]
         groups.append({"matcher": h["matcher"], "hooks": [{"type": "command", "command": script}]})
 if json.dumps(settings, sort_keys=True) != before:
     def write_settings():

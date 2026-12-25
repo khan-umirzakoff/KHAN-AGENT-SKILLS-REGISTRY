@@ -30,6 +30,9 @@ if [[ "$(uname)" == "Darwin" ]]; then
   # zsh reads ~/.zshenv for every shell, including the ones agents start.
   grep -qs "agent-limits.env" "$HOME/.zshenv" || \
     echo '[ -f "$HOME/.config/agent-limits.env" ] && { set -a; . "$HOME/.config/agent-limits.env"; set +a; }' >> "$HOME/.zshenv"
+  # A pattern that matches nothing stops the whole command in zsh, and the agent writes it again (1837 times in a
+  # month, 2026-12-26). Agents' shells pass it on as bash does; the owner's own terminal keeps zsh's behaviour.
+  grep -qs "nonomatch" "$HOME/.zshenv" || echo '[[ -o interactive ]] || setopt nonomatch' >> "$HOME/.zshenv"
 else
   # systemd gives environment.d to every process of the user session (after the next login).
   mkdir -p "$HOME/.config/environment.d"
