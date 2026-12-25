@@ -56,6 +56,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 - **A tool we rely on fails** (an MCP server, search, docs, a build, a sign-in): say in one line what failed and what it blocks, try the known backup (`Exa` → `Serper`; `context7` → the official docs), and carry on only if the result is still trustworthy. Never slide silently onto a weaker path: coding from memory, skipping the check, guessing an API.
 - **Something the task really needs is not installed** (a skill, plugin, MCP server, CLI or library): install it and use it, scoped to **this project** (skills and keyless MCP servers: `apm install`, as in `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`; `claude plugin install <id> --scope local`; the project's package manager), and say what you installed in one line. Global installs, paid services and anything that needs a new account or secret wait for the owner.
+- **Done twice by hand, the third time is a tool** (owner, 2026-12-26): when a workaround or a run of commands repeats, or will clearly be needed again, make it permanent: extend what we have → install a ready one (MCP server, skill, CLI) → adapt it → build the smallest one. A tool for one project lives in that project, for several in this registry, with one line where agents look saying when to use it: a tool nobody knows of is done by hand again. A true one-off stays a one-off.
 
 ## Engineering & verification
 
