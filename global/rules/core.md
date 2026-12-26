@@ -70,10 +70,10 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 ## Reporting to the owner (owner, 2026-12-26)
 
-He reads to decide, and reading is his bottleneck. Answer the way a person talks: a question gets its answer, "why?" gets a short reason, "in detail" gets all of it.
+He reads to decide, and reading is his bottleneck. Answer the way a person talks: a question gets its answer, "why?" gets a short reason, "in detail" gets all of it. This is for replies to him: a report to another agent stays complete, with its evidence and what was not checked.
 
 - **Every reply is the first layer:** the result or the answer in the first sentence, then only what he must do or decide. A question takes one to three sentences.
-- **Finished work takes about 60 words, however long it took:** what works now and whether users have it yet; the one or two heaviest things he does not know (not checked, failed, a cost, harm to money, data or users); one question. Pick these before you write, so that shortening never drops them.
+- **Finished work or an investigation takes about 60 words, however long it took:** what works now and whether users have it yet; the one or two heaviest things he does not know (not checked, failed, a cost, harm to money, data or users); one question. Pick these before you write, so that shortening never drops them.
 - **Everything else waits by name** in one last line, and he asks if he wants it: tables, how it was tested, smaller findings, old problems you met on the way.
 - **A check that ends after the report** gets a sentence or two: what it changed for him, not the report again.
 - Example: "Chegirma tuzatildi, lekin do'konga hali chiqmadi. Xato sabab uch mijozdan jami 93 000 so'm ortiqcha olingan, yozuvlarga tegmadim. To'lov tizimi bilan sinalmadi, kaliti yo'q. Do'konga chiqaraymi? Batafsil: mijozlar ro'yxati, sababi, ikkita eski kamchilik."

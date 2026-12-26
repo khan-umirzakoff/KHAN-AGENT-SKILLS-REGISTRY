@@ -60,4 +60,14 @@ with tempfile.TemporaryDirectory() as d:
     os.utime(big, (1, 1))
     assert size({"command": "cat src/big.py > /tmp/copy.txt"}) == ""
 assert run("guard-destructive.sh", {}).returncode == 0
+
+# The reply reminder: for the owner's messages and finished background work, not for agents or `claude -p`.
+def reminded(prompt, entry="claude-desktop", **more):
+    return bool(subprocess.run([HOOKS / "reply-length.py"], input=json.dumps({"prompt": prompt, **more}), text=True,
+                               capture_output=True, env={**os.environ, "CLAUDE_CODE_ENTRYPOINT": entry}).stdout)
+
+
+assert reminded("nima bo'ldi?") and reminded("<task-notification>done") and reminded("fix it", entry="cli")
+assert not reminded("[crosstalk from codex] check this") and not reminded("fix it", agent_id="a1")
+assert not reminded("fix it", entry="sdk-cli")
 print("ok")
