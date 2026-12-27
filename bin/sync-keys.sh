@@ -58,7 +58,7 @@ cz init  # its settings from the repository, where a new laptop's public key may
 
 # Telegram sessions stay out: Telegram drops a session used from two machines. So do profiles with a machine's own paths.
 KEYS=("$HOME"/.config/{context7,exa,serper}/api-key "$HOME"/.local/share/coolify-mcp/credentials/*
-      "$P"/*.{token,secret,url} "$P"/*.{bot-token,chat-id,topics.json} "$P"/{glitchtip,cloudflare}.mcp.json)
+      "$P"/*.{token,secret,url} "$P"/*.{bot-token,chat-id,topics.json} "$P"/{glitchtip,cloudflare,coolify,coolify-uz}.mcp.json)
 managed="$(cz managed --include files --path-style absolute)"
 for file in "${KEYS[@]}"; do
   [[ -f "$file" ]] && ! grep -qxF "$file" <<<"$managed" && cz add --encrypt "$file"

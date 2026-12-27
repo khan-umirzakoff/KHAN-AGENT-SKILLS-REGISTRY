@@ -18,7 +18,8 @@ What it does, idempotently (a second run changes nothing):
 The DSN and every token stay out of the output. Settings live outside this public repo:
 - ~/.config/khan-agent-profiles/glitchtip.mcp.json: the GlitchTip URL (its MCP server's URL)
 - ~/.config/khan-agent-profiles/glitchtip-admin.token: an API token with org/team/project write
-- ~/.config/khan-agent-profiles/coolify*.mcp.json: Coolify base URLs and token files
+- ~/.config/khan-agent-profiles/coolify*.mcp.json: the Coolify URLs (their MCP servers' URLs)
+- ~/.local/share/coolify-mcp/credentials/{de,khan,uz}-token: the Coolify API tokens
 - ~/.config/khan-agent-profiles/glitchtip-relay.{url,secret}: the Telegram relay (tools/glitchtip-telegram-relay)
 Exit codes: 0 done, 2 bad input or missing settings, 1 an API refused a step.
 """
@@ -72,9 +73,9 @@ def settings_coolify(context):
         raise SystemExit(f"unknown Coolify context {context!r}; use one of {', '.join(COOLIFY)}")
     name, server = COOLIFY[context]
     with open(os.path.join(PROFILES, name)) as f:
-        env = json.load(f)["mcpServers"][server]["env"]
-    with open(os.path.expanduser(env["COOLIFY_ACCESS_TOKEN_FILE"])) as f:
-        return env["COOLIFY_BASE_URL"].rstrip("/"), f.read().strip()
+        url = json.load(f)["mcpServers"][server]["url"]
+    with open(os.path.expanduser(f"~/.local/share/coolify-mcp/credentials/{context}-token")) as f:
+        return url.rsplit("/mcp", 1)[0], f.read().strip()
 
 
 def ensure_project(gt, token, org, project, platform, dry):

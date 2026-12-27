@@ -96,15 +96,26 @@ GEMINI_ASK = "Run no shell command; read files with your file tools only. Write 
 ARG_LIMIT = 100_000  # Linux refuses one argument over 128 KiB
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
 # so a tool added by an update stays hidden from reviewers until it is listed here.
-# Coolify: tools annotated readOnlyHint in @masonator/coolify-mcp 3.10.1 (TOOL_ANNOTATIONS).
+# Coolify: tools its own MCP (4.7.13) annotates readOnlyHint, without `get_env_values`, which prints secrets.
+# Its address is private, so it is known by the helper that gives it its key.
 # Cloudflare: tools whose descriptions only read; `execute` and `submit_feedback` are left out.
 READ_TOOLS = {
-    "@masonator/coolify-mcp": [
-        "get_version", "get_mcp_version", "list_instances", "get_infrastructure_overview",
-        "list_servers", "list_applications", "list_databases", "list_services",
-        "list_deployments", "get_server", "get_application", "get_database", "get_service",
-        "server_resources", "server_domains", "list_destinations", "diagnose_app", "coolify_url",
-        "diagnose_server", "find_issues", "search_docs", "application_logs", "logs", "teams"],
+    "mcp_key.py coolify_": [
+        "coolify_help", "get_infrastructure_overview", "search_resources",
+        "list_unhealthy_resources", "get_current_team", "list_team_members", "list_servers",
+        "get_server", "get_server_domains", "get_server_resources", "list_destinations",
+        "get_destination", "list_projects", "get_project", "get_environment",
+        "list_resources", "list_applications", "get_application",
+        "list_application_previews", "list_databases", "get_database",
+        "list_database_backups", "list_backup_executions", "list_services", "get_service",
+        "list_service_applications", "get_service_application", "list_service_databases",
+        "get_service_database", "list_deployments", "get_deployment", "get_logs",
+        "list_env_keys", "list_shared_env_keys", "list_storages", "list_resource_tags",
+        "list_scheduled_tasks", "list_scheduled_task_executions", "list_tags",
+        "list_github_apps", "list_github_repositories", "list_github_branches",
+        "get_database_import", "list_service_templates", "get_application_preview",
+        "list_rollback_images", "list_audit_events", "get_server_metrics",
+        "get_vulnerabilities"],
     "mcp.cloudflare.com": ["d1_studio", "docs", "search", "usage_alert", "whoami"],
 }
 

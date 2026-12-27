@@ -10,7 +10,7 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `shadcn`, `shad
 
 | Profile | Servers it attaches | When to attach |
 | :--- | :--- | :--- |
-| `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway. Runs `@masonator/coolify-mcp@latest` through `npx-mcp`, so it updates itself |
+| `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway. Coolify's own MCP (`<server>/mcp`) since 2026-12-28, so it is always as new as the server and runs no local process |
 | `coolify-uz` | `coolify_uz_write` | Only when a task needs the uz server (rarely) |
 | `glitchtip` | `glitchtip` | **Global**, like `coolify`: errors of every deployed project |
 | `mobile` | `mobile-mcp` | Expo / React Native / iOS / Android repos |
@@ -27,4 +27,4 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `shadcn`, `shad
 
 This adds the selected profiles' servers to Claude Code at local scope (`claude mcp add-json --scope local`, kept in `~/.claude.json` for that folder), never to the repo's `.mcp.json`: APM commits that file. Codex has no local project scope, so the script prints the `-c mcp_servers.<name>.enabled=true` flags to start it with (the servers are defined, disabled, in `~/.codex/config.toml`).
 
-Coolify tokens live in `~/.local/share/coolify-mcp/credentials/<server>-token` (`chmod 600`) and the profiles point at them with `COOLIFY_ACCESS_TOKEN_FILE`, so what `--profile` attaches holds a path, never a token.
+Coolify tokens live in `~/.local/share/coolify-mcp/credentials/<server>-token` (`chmod 600`). The profiles hold the server's URL and a `headersHelper` (`bin/mcp_key.py <name>`; in Codex `http_headers_helper`) that reads the token at each connection, so no agent's settings hold it. A server's MCP is switched on in Settings > Advanced.

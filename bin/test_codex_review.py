@@ -17,9 +17,11 @@ if sys.argv[1:3] == ["login", "status"]:
 if sys.argv[1:4] == ["mcp", "list", "--json"]:
     print(json.dumps([
         {"name": "ops_a", "enabled": True,
-         "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
+         "transport": {"type": "streamable_http", "url": "https://ops.test/mcp",
+                       "http_headers_helper": "python3 ~/r/bin/mcp_key.py coolify_de_write"}},
         {"name": "ops_off", "enabled": False,
-         "transport": {"type": "stdio", "args": ["-y", "@masonator/coolify-mcp@latest"]}},
+         "transport": {"type": "streamable_http", "url": "https://ops.test/mcp",
+                       "http_headers_helper": "python3 ~/r/bin/mcp_key.py coolify_de_write"}},
         {"name": "cloudflare", "enabled": True,
          "transport": {"type": "streamable_http", "url": "https://mcp.cloudflare.com/mcp"}},
         {"name": "ghidra", "enabled": True,
@@ -192,6 +194,7 @@ class CodexReviewTest(unittest.TestCase):
         allowed = json.loads(coolify[1])
         self.assertIn("list_applications", allowed)
         self.assertNotIn("deploy", allowed)
+        self.assertNotIn("get_env_values", allowed)
         # the user had narrowed Cloudflare already: keep only the overlap, never widen
         self.assertEqual(overrides[1], 'mcp_servers.cloudflare.enabled_tools=["whoami"]')
 

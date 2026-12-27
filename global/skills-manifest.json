@@ -359,6 +359,24 @@
       "name": "glitchtip",
       "file": "~/.config/khan-agent-profiles/glitchtip.mcp.json",
       "header": "Authorization"
+    },
+    {
+      "name": "coolify_khan_write",
+      "file": "~/.local/share/coolify-mcp/credentials/khan-token",
+      "header": "Authorization",
+      "prefix": "Bearer "
+    },
+    {
+      "name": "coolify_de_write",
+      "file": "~/.local/share/coolify-mcp/credentials/de-token",
+      "header": "Authorization",
+      "prefix": "Bearer "
+    },
+    {
+      "name": "coolify_uz_write",
+      "file": "~/.local/share/coolify-mcp/credentials/uz-token",
+      "header": "Authorization",
+      "prefix": "Bearer "
     }
   ],
   "retiredMcp": [

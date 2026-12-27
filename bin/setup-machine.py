@@ -188,10 +188,10 @@ for t in missing:
 if not have("claude") or not have("node"):
     sys.exit("Install the missing tools above, then run this again.")
 
-# 2. agent-init, add-gates, apm, codex-review, heavy-slot, obs-connect and relay-deploy commands
+# 2. agent-init, add-gates, apm, codex-review, coolify-on, heavy-slot, obs-connect and relay-deploy commands
 for name, script in (("agent-init", "init-project.sh"), ("codex-review", "codex-review.py"), ("obs-connect", "obs-connect.py"),
                      ("relay-deploy", "relay-deploy.py"), ("add-gates", "add-gates.sh"), ("apm", "apm.sh"),
-                     ("heavy-slot", "heavy-slot.py")):
+                     ("heavy-slot", "heavy-slot.py"), ("coolify-on", "coolify-on.py")):
     link, target = HOME / ".local/bin" / name, ROOT / "bin" / script
     if not link.exists():  # also true for a dangling link, which is replaced
         def make_link(link=link, target=target):
@@ -200,6 +200,11 @@ for name, script in (("agent-init", "init-project.sh"), ("codex-review", "codex-
                 link.unlink()
             link.symlink_to(target)
         step(f"link {link} -> {target}", fn=make_link)
+
+# The official Coolify CLI, which coolify-on runs.
+if not have("coolify"):
+    step("install the Coolify CLI", ["brew", "install", "coollabsio/coolify-cli/coolify-cli"] if platform.system() == "Darwin" else
+         ["bash", "-c", "curl -fsSL https://raw.githubusercontent.com/coollabsio/coolify-cli/main/scripts/install.sh | bash -s -- --user"])
 
 # 3. Global skills
 install_skills()
