@@ -124,6 +124,9 @@
       "trailofbits/skills"
     ]
   },
+  "globalProfiles": [
+    "coolify"
+  ],
   "profileMcps": {
     "coolify": [
       "coolify_khan_write",

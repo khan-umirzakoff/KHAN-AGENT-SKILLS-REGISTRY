@@ -123,6 +123,22 @@ def update_key(k):
         step(f"antigravity mcp {name}: new key", fn=ag_key)
 
 
+def attach_profiles():
+    """The manifest's globalProfiles reach Claude Code and Codex once the synced keys bring their files here."""
+    for profile in M.get("globalProfiles", []):
+        path = HOME / f".config/khan-agent-profiles/{profile}.mcp.json"
+        for name, entry in read_json(path).get("mcpServers", {}).items():
+            if have("claude") and name not in read_json(HOME / ".claude.json").get("mcpServers", {}):
+                step(f"claude mcp {name}", ["claude", "mcp", "add-json", "-s", "user", name, json.dumps(entry)])
+            config = HOME / ".codex/config.toml"
+            text = config.read_text() if config.exists() else ""
+            if have("codex") and f"[mcp_servers.{name}]" not in text:
+                block = (f"\n[mcp_servers.{name}]\nurl = {json.dumps(entry['url'])}\n"
+                         f"http_headers_helper = {json.dumps(entry['headersHelper'])}\n")
+                step(f"codex mcp {name}", fn=lambda config=config, text=text, block=block: [
+                    config.parent.mkdir(exist_ok=True), config.write_text(text.rstrip("\n") + "\n" + block)])
+
+
 def retire_servers():
     """Servers in the manifest's retiredMcp leave every agent's config, and their tool is uninstalled."""
     for r in M.get("retiredMcp", []):
@@ -167,6 +183,7 @@ def install_skills():
 if "--mcp-args" in sys.argv:
     install_skills()
     retire_servers()
+    attach_profiles()
     for k in M.get("mcpKeys", []):
         update_key(k)
     for srv in M["mcp"]:
@@ -298,6 +315,7 @@ for s in M["mcp"]:
             cmd = ["codex", "mcp", "add", s["name"], "--"] + s["command"]
         step(f"{agent} mcp {s['name']}", cmd)
 retire_servers()
+attach_profiles()
 
 # 5. Codex: marketplace, plugin, hooks
 if have("codex"):

@@ -10,7 +10,7 @@ Global MCP configs stay lean (Core: `context7`, `exa`, `serper`, `shadcn`, `shad
 
 | Profile | Servers it attaches | When to attach |
 | :--- | :--- | :--- |
-| `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway. Coolify's own MCP (`<server>/mcp`) since 2026-12-28, so it is always as new as the server and runs no local process |
+| `coolify` | `coolify_khan_write`, `coolify_de_write` | **Global** (Claude user scope, enabled in `~/.codex/config.toml`) on the owner's machines since 2026-12-07: one token reaches every app on its server anyway. Coolify's own MCP (`<server>/mcp`) since 2026-12-28, so it is always as new as the server and runs no local process. On a new laptop `setup-machine` installs the CLI, and the sync timer attaches these servers once the keys have arrived |
 | `coolify-uz` | `coolify_uz_write` | Only when a task needs the uz server (rarely) |
 | `glitchtip` | `glitchtip` | **Global**, like `coolify`: errors of every deployed project |
 | `mobile` | `mobile-mcp` | Expo / React Native / iOS / Android repos |
