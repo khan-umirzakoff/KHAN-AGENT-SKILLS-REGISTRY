@@ -70,19 +70,6 @@ We take many products from zero to MVP quickly and then support them ourselves f
 - **Code comments** (owner, 2026-11-20): only when the code cannot explain *why* — one short plain line, no history essays.
 - **What you learn** (owner, 2026-12-07): a verified fact the next agent will need goes where git carries it: about this project, into its `AGENTS.md` / `docs/`; about an outside service several projects use, into that service's private notes repo under `~/PROJECTS` (WLCM and Paylov: `WLCM-DOCS`, clone `wlcm-docs` if missing), never into this public registry or a copy inside a project. Agent memory holds only a pointer to it.
 
-## Reporting to the owner (owner, 2026-12-26)
-
-He reads to decide, and reading is his bottleneck. Answer the way a person talks: a question gets its answer, "why?" gets a short reason, "in detail" gets all of it. This is for replies to him: a report to another agent stays complete, with its evidence and what was not checked.
-
-- **Every reply is the first layer:** the result or the answer in the first sentence, then only what he must do or decide. A question takes one to three sentences.
-- **Finished work or an investigation takes about 60 words, however long it took:** what works now and whether users have it yet; the one or two heaviest things he does not know (not checked, failed, a cost, harm to money, data or users); one question. Pick these before you write, so that shortening never drops them.
-- **Everything else waits by name** in one last line, and he asks if he wants it: tables, how it was tested, smaller findings, old problems you met on the way.
-- **A check that ends after the report** gets a sentence or two: what it changed for him, not the report again.
-- Example: "Chegirma tuzatildi, lekin do'konga hali chiqmadi. Xato sabab uch mijozdan jami 93 000 so'm ortiqcha olingan, yozuvlarga tegmadim. To'lov tizimi bilan sinalmadi, kaliti yo'q. Do'konga chiqaraymi? Batafsil: mijozlar ro'yxati, sababi, ikkita eski kamchilik."
-- **A decision:** your pick and why in a sentence, then each option with what it gives, costs and risks, in a small table.
-- Explain the logic, not the plumbing: file names, test output and tool names only when he must act on them; passed checks get one line.
-- Reply in the user's language (usually Uzbek), in everyday words and full sentences; keep code, commits, and technical docs in English.
-
 ## Autonomy & safety
 
 - When the user is silent, continue clearly needed work and report everything done at the end.

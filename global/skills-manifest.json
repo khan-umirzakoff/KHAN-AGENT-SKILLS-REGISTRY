@@ -204,6 +204,7 @@
       }
     ],
     "settings": {
+      "outputStyle": "Owner",
       "deny": [
         "WebSearch"
       ],
@@ -227,11 +228,6 @@
         "event": "PostToolUse",
         "matcher": "Write|Edit|Bash",
         "script": "global/hooks/file-size-guard.py"
-      },
-      {
-        "event": "UserPromptSubmit",
-        "matcher": "",
-        "script": "global/hooks/reply-length.py"
       }
     ]
   },

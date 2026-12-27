@@ -229,6 +229,12 @@ for name, source in C["marketplaces"].items():
     known_mkt.setdefault(name, {"source": src})["autoUpdate"] = True
 for k, v in C["settings"]["env"].items():
     settings.setdefault("env", {}).setdefault(k, v)
+settings["outputStyle"] = C["settings"]["outputStyle"]
+for event, groups in list(settings.get("hooks", {}).items()):  # a hook this registry no longer has
+    groups[:] = [g for g in groups if not any("AGENT-SKILLS-REGISTRY/global/hooks/" in x.get("command", "")
+                 and not (ROOT / "global/hooks" / Path(x["command"].strip('"')).name).exists() for x in g.get("hooks", []))]
+    if not groups:
+        del settings["hooks"][event]
 for h in C["hooks"]:
     script = str(ROOT / h["script"])
     groups = settings.setdefault("hooks", {}).setdefault(h["event"], [])
@@ -242,7 +248,7 @@ if json.dumps(settings, sort_keys=True) != before:
             shutil.copy(settings_path, settings_path.with_suffix(".json.bak-setup"))
         settings_path.parent.mkdir(parents=True, exist_ok=True)
         settings_path.write_text(json.dumps(settings, indent=2) + "\n")
-    step("claude settings: deny built-in WebSearch, Tool Search + Code Mode flags, registry hooks", fn=write_settings)
+    step("claude settings: deny built-in WebSearch, Tool Search + Code Mode flags, output style, registry hooks", fn=write_settings)
 
 claude_mcp = read_json(HOME / ".claude.json").get("mcpServers", {})
 
