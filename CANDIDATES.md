@@ -15,6 +15,12 @@ Status: `untested`, `testing (where)`, `rejected (date, why)`.
 | A check goes stale when the code it covers changes: the mutation report keeps a hash of the file | 100x `properties.md` | Mechanical; build only if a stale money test is ever found | untested |
 | Name the one fact a change is safe because of, and prove it by running code | pstack `blast-radius` | Stack benchmark, a risky-change task | untested |
 
+## Interfaces people find easy
+
+| Idea | Source | How to test it | Status |
+| --- | --- | --- | --- |
+| A short "Easy to use" section in `guides/ui.md`, from what Apple's and Google's guidelines share and the guide lacks: undo instead of a confirmation, which stays for what cannot be undone; every screen shows where I am and how to get out; one main action, the most visible thing on the screen; familiar controls stay where users expect them and the bold idea lives in content; a press answers at once; touch targets of 44px or more; text survives a larger system size | `apple-design` section 16 (already installed, opened in 2 of 72 UI sessions in 31 days), Apple HIG, Material 3 | One everyday app task, two runs with and two without; the same user steps walked at `390px` (mistakes, dead ends, steps), then the owner picks blind | untested |
+
 ## Reviews
 
 | Idea | Source | How to test it | Status |
