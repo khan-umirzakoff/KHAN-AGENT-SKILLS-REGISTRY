@@ -21,3 +21,13 @@ Read when the search reaches "the live registry": these sources rank or hand-pic
 | Unity | `https://package.openupm.com/-/v1/search?text=<words>` | Open-source packages; no quality signal, check the repo |
 
 Not here on purpose: lists of lists (`sindresorhus/awesome`, `best-of-lists/best-of`), which search already reaches, and npm's own search score, which returns 1 for everything.
+
+## Learning from another project's code (owner, 2026-12-29)
+
+Before porting from a large public repo or copying its architecture, go from the map to the code. All three steps are free and need no key.
+
+1. **One page:** `https://gitdiagram.com/<owner>/<repo>.md` gives the main parts, a Mermaid diagram and links to files. A 404 means nobody has made it yet: opening the page without `.md` in a browser makes it.
+2. **How it works inside:** DeepWiki, MCP `https://mcp.deepwiki.com/mcp` (`read_wiki_structure`, `read_wiki_contents`, `ask_wiki_question`).
+3. **The code and its tests decide.** Both maps are written by AI and can lag behind the repo: open every file you rely on. Read the licence before copying a line.
+
+Both are outside services: public repos only, and nothing about our own project in a question. "No callers" in a code graph is not proof that code is unused: a framework that calls methods by name (Frappe's `run_method`) hides them from the graph.
