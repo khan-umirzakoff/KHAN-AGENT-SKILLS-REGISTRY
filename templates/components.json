@@ -25,6 +25,8 @@
     "@kokonutui": "https://kokonutui.com/r/{name}.json",
     "@hairline": "https://hairlineui.com/r/{name}.json",
     "@uiarc": "https://uiarc.dev/r/{name}.json",
+    "@tentui": "https://tentui.com/r/{name}.json",
+    "@bencho": "https://bencho.dev/r/{name}.json",
     "@beautifului": "https://www.beautifului.dev/r/{name}.json",
     "@monstarx": "https://monstarx.com/ui/r/{name}.json",
     "@assistant-ui": "https://r.assistant-ui.com/styles/{style}/{name}.json",
