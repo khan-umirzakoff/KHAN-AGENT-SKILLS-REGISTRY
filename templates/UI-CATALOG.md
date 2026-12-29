@@ -87,6 +87,7 @@ Favourites by taste (Apple / Cash App / high-craft). Use them when they fit; a l
 | `@openuidev/react-ui` (`openui.com`, `thesysdev/openui`) | 0 | Generative UI alternative: `OpenUI Lang` saves ~67% tokens vs raw JSON | MIT |
 | ElevenLabs UI (`ui.elevenlabs.io`, `elevenlabs/ui`) | 0 | Voice / audio AI primitives: waveform players, agent orbs, push-to-talk recording controls; or `@beui` `voice-note` / `voice-orb` | MIT |
 | Mobile (Expo / React Native) | – | `beUI` RN (76 Reanimated components), `HeroUI Native` (`@heroui/native-mcp`), `morphicons/react-native`: matching consumer Apple craft on iOS/Android | |
+| Kinetik UI (`kinetik-ui.dev`, `NURULLAHTURGUT/kinetikui`), Expo only | 0 | About 130 motion parts, steered by finger: `morph-sheet` (the screen sinks behind a sheet), `expand-card`, `swipe-row`, `wallet-stack`, `peek-folder`, `vital-arcs`, `time-wheel`, `hold-to-confirm`, charts drawn with Skia | MIT, copied into the app: `npx kinetik-ui init`, then `add <name>`; MCP `npx -y kinetik-ui mcp`. Needs Expo SDK 54+, the New Architecture and a development build. Tried on SDK 58 (2026-12-29): six parts installed, the iOS bundle built, `swipe-row` and `morph-sheet` moved well in Chrome, nothing tried on a phone. `morph-sheet` fails the type check there (the ref type of `BlurTargetView`): fix it in the copied file. Skia parts leave a web page blank until CanvasKit is loaded. One author, two months old, so take parts, never the foundation; that stays `HeroUI Native` |
 
 ### Small moments that lift a screen
 
