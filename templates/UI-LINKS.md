@@ -35,11 +35,13 @@ For agents: need a part, an effect, icons or a font, or the owner asks for examp
 | – | [Peel UI](https://github.com/killersumit/peel-ui) | Small mechanical parts | Free |
 | – | [Rare UI](https://rareui.com) | Large calm cards, glass | Free |
 | – | [Relic UI](https://github.com/relicui/relic-ui) | Fields with a smooth caret | Free |
+| – | [Silk](https://silkhq.com) | Sheets and pages swiped as on an iPhone | Paid for business use, from €299 once |
 | – | [Skiper UI](https://skiper-ui.com) | Apple-like showcases | Part paid |
 | – | [Space UI](https://www.spaceui.one) | Parts that change shape | Part closed |
 | – | [TentUI](https://tentui.com) | Cards, sheets and boards moved by hand | Free |
 | – | [tuls.dev](https://tuls.dev) | Parts answered by touch | Part paid |
 | – | [UI Layouts](https://www.ui-layouts.com) | Menus, drawers, sections | Part paid |
+| – | [Vaul](https://vaul.emilkowal.ski) | A sheet pulled up from the bottom, the free way to do what Silk does | Free |
 
 ## Landing pages
 
