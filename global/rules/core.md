@@ -61,7 +61,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 - Read the existing code and the repo's `AGENTS.md` / `CLAUDE.md` before changing anything.
 - A 1-page `SPEC.md` skeleton and working vertical slices beat multi-page upfront specs.
-- **Data outlives code** (owner, 2026-12-13): code is cheap to rewrite; stored data and what integrators receive are not. Settle the tables, their relations and the public contract before the code around them, and let the database refuse wrong data (required columns, unique and foreign keys, checks) rather than trust every caller.
+- **Data outlives code** (owner, 2026-12-13): code is cheap to rewrite; stored data and what integrators receive are not. What is dear to change later is got right from the start; what is cheap is written simply, in a part of its own that is easy to swap. Settle the tables, their relations and the public contract before the code around them, and let the database refuse wrong data (required columns, unique and foreign keys, checks) rather than trust every caller.
 - Files stay modular: aim under 600 lines, cap 1000.
 - **Git:** `git status --short --branch` before the first edit, then a new short-lived branch, never `main`; a worktree when work runs in parallel; unrelated changes stay untouched; stage explicit paths. Never force-push or skip git hooks (`--no-verify`).
 - **Production** (the production branch, deploys, live data, migrations on a live database) moves only with the owner's yes in this session. Migrations are additive, and their SQL is read before it runs.
