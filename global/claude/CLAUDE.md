@@ -38,6 +38,7 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 - **It removes a step someone would repeat** (OAuth instead of a pasted key, a webhook the app registers itself instead of a copied URL, an API call instead of a console click): build it, the way the leaders in the niche do. That is the smallest complete change, not an extra.
 - **It removes no one's work and prevents no failure anyone will meet** (options, abstractions, far edge cases, "for later"): leave it out, whoever asks for it, a reviewer included.
+- **Easy to change, without a setting for everything** (owner, 2026-12-30): what may change later (a price, percent, limit, date, provider, text) stands once, in one named place or in the database, never repeated through the code or tied to one customer. It gets a setting on a screen only when someone will really change it without us.
 - **A manual step that has to stay** (no API, an approval we lack, a one-off): name it and its reason in one line; never leave it silently.
 
 ## Search first, then build (owner, 2026-12-06)

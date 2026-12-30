@@ -12,17 +12,22 @@ The wait gives up after HEAVY_TIMEOUT seconds (default 90 min) with exit 75, the
 Same interface as mokevnin/heavy, which can replace this once it has a track record.
 Exit: the command's own; 128+N when signal N ended it; 127 when it does not exist.
 """
-import fcntl
 import json
 import os
 import random
+import shutil
 import signal
 import stat
 import subprocess
 import sys
 import time
 
-DIR = os.environ.get("HEAVY_DIR") or f"/tmp/heavy-slot-{os.getuid()}"
+try:
+    import fcntl
+except ImportError:
+    fcntl = None  # Windows
+
+DIR = os.environ.get("HEAVY_DIR") or f"/tmp/heavy-slot-{os.getuid() if fcntl else 0}"
 
 
 def slots_for(ram_bytes):
@@ -88,6 +93,9 @@ def main():
         args = args[1:]
     if not args:
         sys.exit(__doc__)
+    if fcntl is None:
+        # shortcut: no slots on Windows, the command just runs; add msvcrt locks when two heavy runs meet there.
+        sys.exit(subprocess.call([shutil.which(args[0]) or args[0], *args[1:]]))
     # kept open until exit: closing it would free the slot
     _slot = None if os.environ.get("HEAVY_HELD") else acquire(" ".join(args), timeout)
     try:

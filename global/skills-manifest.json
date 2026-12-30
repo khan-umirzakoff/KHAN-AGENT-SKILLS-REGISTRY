@@ -38,11 +38,6 @@
       "purpose": "Select vetted specialist UI libraries instead of hand-rolling"
     },
     {
-      "name": "animate",
-      "source": "emilkowalski/skills",
-      "purpose": "Build spring/ease animations with proper interruption & exit"
-    },
-    {
       "name": "better-ui",
       "source": "jakubkrehel/skills",
       "purpose": "Concentric border radius, optical alignment, soft shadows, icons"

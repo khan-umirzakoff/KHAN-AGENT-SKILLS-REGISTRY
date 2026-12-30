@@ -87,6 +87,12 @@ class HeavySlotTest(unittest.TestCase):
         cases = {8: 1, 15.4: 1, 16: 1, 31.3: 2, 64: 4, 62.6: 4}
         self.assertEqual({k: heavy.slots_for(k * gib) for k in cases}, cases)
 
+    def test_windows_runs_the_command_without_a_slot(self):
+        # as Python there: no fcntl module, no getuid or sysconf
+        as_windows = ("import os, runpy, sys; sys.modules['fcntl'] = None; del os.getuid, os.sysconf; "
+                      f"sys.argv = ['heavy-slot', '--', 'sh', '-c', 'exit 3']; runpy.run_path({TOOL!r}, run_name='__main__')")
+        self.assertEqual(subprocess.run([sys.executable, "-c", as_windows], env=self.env).returncode, 3)
+
 
 if __name__ == "__main__":
     unittest.main()
