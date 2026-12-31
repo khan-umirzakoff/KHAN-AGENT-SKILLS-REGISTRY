@@ -91,8 +91,10 @@ GEMINI_MODEL = "gemini-helium-xhigh"
 # (openai/codex#65207). Such a run takes some 12 s, so several are cheap, and the review must not
 # hang on Gemini's quota (owner, 2026-12-22).
 BLIND_RUNS = 6
-# A shell call it cannot get approved ends an agy run with an empty answer.
-GEMINI_ASK = "Run no shell command; read files with your file tools only. Write the review as your final answer."
+# A shell call or a read it cannot get approved ends an agy run with an empty answer.
+GEMINI_ASK = ("Run no shell command, git included; read files with your file tools only, inside the "
+              "folders you were given, and never open .git: one refused read ends this run with no "
+              "answer. Write the review as your final answer.")
 ARG_LIMIT = 100_000  # Linux refuses one argument over 128 KiB
 # Reading tools per server, matched by what the server runs rather than its name. An allow-list,
 # so a tool added by an update stays hidden from reviewers until it is listed here.
@@ -282,6 +284,28 @@ def finish_gemini(proc, out, timeout_s):
     return None
 
 
+def answer_gemini(proc, packet, workdir, out, running, deadline):
+    """finish_gemini, run once more when agy ended on a refused read (5 of 41 reviews, 2026-12)."""
+    note = finish_gemini(proc, out, max(1.0, deadline - time.monotonic()))
+    try:
+        with open(out + ".json") as fh:
+            refused = json.load(fh).get("denied_actions")
+    except (OSError, ValueError, AttributeError):
+        refused = None
+    if not (note and refused) or time.monotonic() >= deadline:
+        return note
+    print("codex-review: Gemini was refused a read and gave no answer; it runs once more",
+          file=sys.stderr, flush=True)
+    try:
+        proc, note = start_gemini(packet, workdir, out)
+    except OSError as exc:
+        return f"cannot start agy: {exc}"
+    if not proc:
+        return note
+    running.append(proc)
+    return finish_gemini(proc, out, max(1.0, deadline - time.monotonic()))
+
+
 def stop_group(proc, grace_s=5.0):
     """INT the whole group (Codex then stops its own commands), TERM, KILL, reap the leader.
 
@@ -419,7 +443,8 @@ def gemini_alone(packet, workdir, args, running, why):
     if proc:
         running.append(proc)
         print(f"codex-review: {why}; {GEMINI_MODEL} reviews alone -> {out}", flush=True)
-        note = finish_gemini(proc, out, args.timeout_min * 60)
+        note = answer_gemini(proc, packet, workdir, out, running,
+                             time.monotonic() + args.timeout_min * 60)
     if note:
         fail(f"{why}, and no Gemini review either ({note})")
     print(f"codex-review: {why}: Gemini reviewed alone -> {out}: tell the owner",
@@ -505,7 +530,7 @@ def review(args, running):
         # Codex down (a spent limit, a sign-in): another vendor still reviews, never silently.
         deadline = run_gemini()
     if gemini:
-        gemini_note = finish_gemini(gemini, gemini_out, max(1.0, deadline - time.monotonic()))
+        gemini_note = answer_gemini(gemini, packet, workdir, gemini_out, running, deadline)
     if gemini_note:
         print(f"codex-review: no Gemini review ({gemini_note}): tell the owner",
               file=sys.stderr, flush=True)

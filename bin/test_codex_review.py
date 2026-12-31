@@ -66,6 +66,13 @@ json.dump(sys.argv[1:], open(os.environ["FAKE_AGY_ARGS"], "w"))
 if os.environ.get("FAKE_MODE") == "agy-fails":
     print("Waiting for authentication (timeout 60s)", file=sys.stderr)
     sys.exit(1)
+calls = os.environ["FAKE_AGY_ARGS"] + ".calls"
+call = int(open(calls).read()) + 1 if os.path.exists(calls) else 1
+open(calls, "w").write(str(call))
+mode = os.environ.get("FAKE_MODE")
+if mode == "agy-refused" or mode == "agy-refused-once" and call == 1:
+    print(json.dumps({"status": "SUCCESS", "response": "", "denied_actions": [{"action": "read_file"}]}))
+    sys.exit(0)
 print(json.dumps({"status": "success", "response": "GEMINI SAW: " + sys.argv[sys.argv.index("-p") + 1]}))
 '''
 
@@ -302,6 +309,21 @@ class CodexReviewTest(unittest.TestCase):
         self.assertIn("Waiting for authentication", err)
         self.assertFalse(os.path.exists(stale))  # never passes an old answer off as this run's
         self.assertTrue(os.path.exists(self.packet + ".codex.md"))
+
+    def test_a_refused_read_reruns_gemini_once(self):
+        # agy ends a whole run with no answer after one refused read, mostly of .git (5 of 41 reviews)
+        code, err = self.finish(self.start("--effort", "xhigh", mode="agy-refused-once"))
+        self.assertEqual(code, 0, err)
+        self.assertNotIn("no Gemini review", err)
+        args = self.agy_args()
+        self.assertIn("never open .git", args[args.index("-p") + 1])
+        with open(self.packet + ".gemini.md") as fh:
+            self.assertIn("check the diff", fh.read())
+        os.remove(self.env["FAKE_AGY_ARGS"] + ".calls")
+        code, err = self.finish(self.start("--effort", "xhigh", mode="agy-refused"))
+        self.assertIn("no Gemini review", err)
+        with open(self.env["FAKE_AGY_ARGS"] + ".calls") as fh:
+            self.assertEqual(fh.read(), "2")
 
     def test_codex_failure_hands_the_review_to_gemini(self):
         code, err = self.finish(self.start(mode="codex-fails"))
