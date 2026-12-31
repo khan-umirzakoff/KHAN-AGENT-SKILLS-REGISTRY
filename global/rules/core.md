@@ -8,7 +8,7 @@ Read the matching guide first: each holds what only that task needs, so the rule
 
 - **UI** (a screen, component, copy, motion, or a mock to build from): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/ui.md`
 - **Starting a frontend, or adding a part it lacks** (framework, router, data layer, forms, tables, languages): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/frontend.md`
-- **A new project, a fresh clone, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
+- **A new project or domain, a site some visitors cannot open, a fresh clone, missing catalogs, or a missing MCP server**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/setup.md`
 - **Choosing a library, tool or engine add-on, or learning from another project's code**: `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/libraries.md` (where to search, how to choose, ranked sources, code maps)
 - **Handing a task to another agent** (subagent, Codex, `agy`, a new session, a step you would ask the owner to do by hand; which Claude model): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/briefs.md`
 - **Using Codex** (a review, an analysis, a task): `~/Projects/AGENT-SKILLS-REGISTRY/global/rules/guides/codex.md`
