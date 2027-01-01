@@ -11,7 +11,7 @@ global/
   rules/           # core.md + per-agent adapters (claude.md, codex.md, gemini.md)
   claude/sync.sh   # Timer bridge (launchd on the Mac, systemd on Ubuntu), every 30 min: git pull, machine care, the agents' keys through `bin/sync-keys.sh` (encrypted, in a private repository), MCP launch flags and keys back to the manifest and retired servers removed in Claude, Codex and Antigravity, then bin/sync.sh
   linux/           # systemd user timer for Ubuntu
-  hooks/           # Deterministic guards: destructive commands and guides not opened yet (PreToolUse), file size 600/1000 (PostToolUse)
+  hooks/           # Deterministic guards: destructive commands, guides not opened yet, a new file nothing was looked up for (PreToolUse), file size 600/1000 (PostToolUse)
   skills-manifest.json   # Every skill, plugin, MCP server, setting and hook in use
 templates/         # Drop-in catalogs & starters: UI-CATALOG.md, UI-LINKS.md (every UI site, by tier), BACKEND-CATALOG.md, STACK-HUB.md, components.json, SPEC.md, project-AGENTS.md
 stacks/            # Stack playbooks: web-consumer, mobile-expo, backend-api, cloudflare

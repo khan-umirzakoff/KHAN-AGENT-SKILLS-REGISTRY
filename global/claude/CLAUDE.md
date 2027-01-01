@@ -43,7 +43,8 @@ We take many products from zero to MVP quickly and then support them ourselves f
 
 ## Search first, then build (owner, 2026-12-06)
 
-- **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates), and before trusting a fact you are unsure of: look it up, don't guess: where and how to choose are in `guides/libraries.md`. **Skip it** for trivial edits and for a few lines the standard library covers.
+- **No guessing, in any decision** (owner, 2027-01-01): research outweighs writing. In code, game development, 3D modelling, design or anything else, what you choose (a tool, a method, a format, a number) was looked up or measured; what could be neither is called a guess where you use it.
+- **When:** before adding a dependency, an integration, a UI component, or any mechanism that probably exists already (retries, queues, parsers, auth, uploads, dates): where and how to choose are in `guides/libraries.md`. For each new part, not once a session: the rule fades as a session grows. **Skip it** for trivial edits and for a few lines the standard library covers.
 - **Honest search:** name any channel you could not use (no network, `gh`, an MCP server down); never report "nothing exists" from an incomplete search. Before "not found", run the same search for something you know is there: if it misses that too, the search is broken, not the thing missing.
 - `modern-web-guidance` before HTML/CSS/browser-API work: training memory is stale there.
 

@@ -34,5 +34,21 @@ assert "guides/ui.md" in ask("Bash", {"command": "sed -i '' 's/a/b/' src/app.css
 assert ask("Bash", {"command": "cat src/card.tsx > /tmp/copy.txt; pnpm test src/card.test.tsx"}) is None
 assert ask("Edit", {"file_path": "/p/src/card.test.tsx"}) is None
 assert ask("Edit", {"file_path": "/p/api/views.py"}) is None
+new = {"file_path": "/no/such/mesh.py", "content": "x = 1\n" * 400}
+shell = {"command": "cd /p && cat > src/new/mesh.mjs <<'E'\n" + "let x = 1;\n" * 300 + "E\nnode src/new/mesh.mjs"}
+call = '{"type":"tool_use","name":"Read","input":{}}\n'
+search = '{"type":"tool_use","name":"mcp__exa__web_search_exa","input":{}}\n'
+stopped = ask("Write", new, call)
+assert stopped["permissionDecision"] == "deny" and "search-reminder" in stopped["permissionDecisionReason"]
+assert ask("Bash", shell, call)["permissionDecision"] == "deny"
+assert ask("Write", new, call + json.dumps(stopped) + "\n") is None, "sent again, it goes through"
+assert ask("Write", new, search + call * 20) is None, "looked up shortly before"
+assert ask("Write", new, search + call * 60), "the look was long ago"
+assert ask("Write", {**new, "content": "x = 1\n"}, call) is None, "a few lines"
+assert ask("Write", {**new, "file_path": str(HOOK)}, call) is None, "not a new file"
+assert ask("Write", {**new, "file_path": "/no/tests/test_mesh.py"}, call) is None
+assert ask("Write", {**new, "file_path": "/w/fix-test/mesh.py"}, call, cwd="/w/fix-test"), "only the folders inside the project count"
+assert ask("Write", {**new, "file_path": "/no/such/notes.md"}, call) is None
+assert ask("Write", new, call, agent_id="a1") is None
 assert ask("Agent", brief, transcript_path="/no/such/file") is None, "fails open"
 print("ok")
