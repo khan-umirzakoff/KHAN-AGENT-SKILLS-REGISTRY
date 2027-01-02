@@ -104,6 +104,7 @@ beUI and HeroUI above have Expo versions too.
 | Tier | Site | What | Price |
 | :---: | :--- | :--- | :--- |
 | – | [21st.dev](https://21st.dev) | Search over many component sites | Part paid, sign-in |
+| – | [OpenDesign](https://opendesign.myclaudeapp.com) | Search over 680 shadcn registries, 21st.dev and UIverse; agents have it as the `opendesign` MCP | Free |
 | – | [browsable.dev](https://browsable.dev) | Search over many component sites | Free |
 | – | [Crafthings](https://crafthings.xyz) | Shaders, motion, craft tools | Free |
 | – | [Mobbin](https://mobbin.com) | Screens of real apps | Paid, sign-in |

@@ -284,6 +284,22 @@
       "purpose": "Search ~90 shadcn registries by meaning, with screenshots"
     },
     {
+      "name": "opendesign",
+      "command": [
+        "npx",
+        "-y",
+        "--min-release-age=3",
+        "@mishafyi/opendesign-mcp"
+      ],
+      "env": {
+        "DO_NOT_TRACK": "1"
+      },
+      "agents": [
+        "claude"
+      ],
+      "purpose": "Search 200 000 components of 680 shadcn registries, 21st.dev and UIverse by word, offline; a new version waits three days (npm 11), one person's young project"
+    },
+    {
       "name": "shadcn",
       "command": [
         "npx",

@@ -59,6 +59,10 @@ def write_ag_server(name, command, args):
     AG_MCP.write_text(json.dumps(data, indent=2) + "\n")
 
 
+def env_flags(s):
+    return [f"--env={k}={v}" for k, v in s.get("env", {}).items()]
+
+
 def update_args(agent, s):
     """An installed server whose arguments drifted from the manifest gets the manifest's (e.g. new flags)."""
     want = s["command"][1:]
@@ -76,7 +80,7 @@ def update_args(agent, s):
             return
         step(f"claude mcp {name}: update args", fn=lambda: [
             subprocess.run(["claude", "mcp", "remove", "-s", "user", name], check=True),
-            subprocess.run(["claude", "mcp", "add", "-s", "user", name, "--", s["command"][0], *want], check=True)])
+            subprocess.run(["claude", "mcp", "add", "-s", "user", name, *env_flags(s), "--", s["command"][0], *want], check=True)])
         return
     # Codex: rewrite only the args line, so per-tool approvals under the server stay.
     path = HOME / ".codex/config.toml"
@@ -308,11 +312,11 @@ for s in M["mcp"]:
         if agent == "claude" and "url" in s:
             cmd = ["claude", "mcp", "add", "-s", "user", "-t", "http", s["name"], s["url"]]
         elif agent == "claude":
-            cmd = ["claude", "mcp", "add", "-s", "user", s["name"], "--"] + s["command"]
+            cmd = ["claude", "mcp", "add", "-s", "user", s["name"], *env_flags(s), "--"] + s["command"]
         elif "url" in s:
             cmd = ["codex", "mcp", "add", s["name"], "--url", s["url"]]
         else:
-            cmd = ["codex", "mcp", "add", s["name"], "--"] + s["command"]
+            cmd = ["codex", "mcp", "add", s["name"], *env_flags(s), "--"] + s["command"]
         step(f"{agent} mcp {s['name']}", cmd)
 retire_servers()
 attach_profiles()
